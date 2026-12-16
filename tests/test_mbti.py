@@ -142,3 +142,30 @@ def test_mbti_missing_or_incomplete_signal():
     score, strengths, dynamics = calculate_mbti_compatibility_signal(None, None)
     assert score == 0.5
     assert len(dynamics) > 0
+
+
+def test_balanced_margin_sets_dominant_pole_to_x_and_is_neutral():
+    # All neutral answers (3) -> score_a == 0.5, margin == 0.0 -> dominant_pole == "X"
+    balanced_answers = {q.id: 3 for q in HORIZON_MBTI_QUESTIONS}
+    balanced_res = MBTIEngine.score_assessment(balanced_answers)
+
+    assert balanced_res.is_complete is True
+    assert balanced_res.type_code == "XXXX"
+    for dim in ["EI", "SN", "TF", "JP"]:
+        assert balanced_res.dimension_scores[dim].dominant_pole == "X"
+        assert balanced_res.dimension_scores[dim].margin == 0.0
+
+    # Mixed balanced vs definite INTJ should treat "X" as neutral (no mutual or opposite claims for X dims)
+    intj_answers = {q.id: (5 if q.dimension in ("EI", "SN") else 1) for q in HORIZON_MBTI_QUESTIONS}
+    intj_res = MBTIEngine.score_assessment(intj_answers)
+
+    score, strengths, dynamics = calculate_mbti_compatibility_signal(balanced_res, intj_res)
+    assert 0.5 <= score <= 1.0
+    assert strengths == []
+    assert dynamics == []
+
+    # Balanced vs Balanced should also produce no mutual-pole or opposite-pole claims
+    score_bb, strengths_bb, dynamics_bb = calculate_mbti_compatibility_signal(balanced_res, balanced_res)
+    assert score_bb == 1.0
+    assert strengths_bb == []
+    assert dynamics_bb == []

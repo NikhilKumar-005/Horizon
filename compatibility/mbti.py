@@ -45,7 +45,7 @@ class MBTIResult(BaseModel):
     )
 
 
-# 16-question validated questionnaire (4 per dimension)
+# 16-question HORIZON-developed questionnaire (4 per dimension)
 HORIZON_MBTI_QUESTIONS: List[MBTIQuestion] = [
     # Extraversion (E) vs Introversion (I)
     MBTIQuestion(
@@ -289,10 +289,9 @@ class MBTIEngine:
 
             margin = abs(avg_pole_a - avg_pole_b)
 
-            # Determine dominant pole; tie-breaker defaults to balanced marker if margin is very small
+            # Determine dominant pole; assign "X" (balanced) when margin < 0.02
             if margin < 0.02:
-                # Nearly exact tie: tie-breaker tilts to second pole as nuance marker, but marked balanced
-                dominant = pole_a if avg_pole_a >= 0.5 else pole_b
+                dominant = "X"
             elif avg_pole_a > avg_pole_b:
                 dominant = pole_a
             else:
@@ -370,12 +369,12 @@ def calculate_mbti_compatibility_signal(
             ei_compat = 1.0 - (diff * 0.3)  # subtle penalty only if extreme opposites (e.g. 1.0 vs 0.0)
             eval_scores.append(ei_compat)
 
-            if ei_a.dominant_pole == ei_b.dominant_pole and ei_a.dominant_pole != "?":
+            if ei_a.dominant_pole == ei_b.dominant_pole and ei_a.dominant_pole not in ("?", "X"):
                 if ei_a.dominant_pole == "I":
                     strengths.append("Mutual introversion preference: shared comfort with quiet focus and independent space")
                 else:
                     strengths.append("Mutual extraversion preference: shared enthusiasm for lively, active exchanges")
-            elif ei_a.dominant_pole != "?" and ei_b.dominant_pole != "?":
+            elif ei_a.dominant_pole not in ("?", "X") and ei_b.dominant_pole not in ("?", "X"):
                 dynamics.append("Complementary social energy: one brings outward momentum while the other brings grounding reflection")
 
     # 2. S vs N (Information Processing & Abstraction)
@@ -392,7 +391,7 @@ def calculate_mbti_compatibility_signal(
                 strengths.append("Shared intuitive focus: both enjoy exploring theories, patterns, and big-picture possibilities")
             elif sn_a.dominant_pole == sn_b.dominant_pole and sn_a.dominant_pole == "S":
                 strengths.append("Shared sensing focus: both ground conversations in concrete realities and practical details")
-            elif sn_a.dominant_pole != "?" and sn_b.dominant_pole != "?":
+            elif sn_a.dominant_pole not in ("?", "X") and sn_b.dominant_pole not in ("?", "X"):
                 dynamics.append("Bridging perspectives: one grounds the dialogue in facts while the other connects conceptual possibilities")
 
     # 3. T vs F (Decision-Making & Feedback Approach)
@@ -405,9 +404,9 @@ def calculate_mbti_compatibility_signal(
             tf_compat = 1.0 - (diff * 0.35)
             eval_scores.append(tf_compat)
 
-            if tf_a.dominant_pole == tf_b.dominant_pole and tf_a.dominant_pole != "?":
+            if tf_a.dominant_pole == tf_b.dominant_pole and tf_a.dominant_pole not in ("?", "X"):
                 strengths.append(f"Aligned decision-making orientation ({'impartial logic' if tf_a.dominant_pole == 'T' else 'empathy and values'})")
-            elif tf_a.dominant_pole != "?" and tf_b.dominant_pole != "?":
+            elif tf_a.dominant_pole not in ("?", "X") and tf_b.dominant_pole not in ("?", "X"):
                 dynamics.append("Complementary decision styles: balancing analytical systems logic with relational empathy")
 
     # 4. J vs P (Structure vs Spontaneity)
@@ -420,9 +419,9 @@ def calculate_mbti_compatibility_signal(
             jp_compat = 1.0 - (diff * 0.25)
             eval_scores.append(jp_compat)
 
-            if jp_a.dominant_pole == jp_b.dominant_pole and jp_a.dominant_pole != "?":
+            if jp_a.dominant_pole == jp_b.dominant_pole and jp_a.dominant_pole not in ("?", "X"):
                 strengths.append(f"Shared workflow tempo ({'structured milestones' if jp_a.dominant_pole == 'J' else 'fluid adaptation'})")
-            elif jp_a.dominant_pole != "?" and jp_b.dominant_pole != "?":
+            elif jp_a.dominant_pole not in ("?", "X") and jp_b.dominant_pole not in ("?", "X"):
                 dynamics.append("Synergistic execution tempo: structure and forward planning balanced by flexibility")
 
     if not eval_scores:

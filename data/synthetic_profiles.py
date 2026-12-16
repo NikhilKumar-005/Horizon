@@ -42,8 +42,10 @@ def get_synthetic_profiles() -> Dict[str, UnifiedProfile]:
         bio_headline="CS student exploring neural models & philosophy of mind",
         active_matching_modes=["friendship", "project_collaborator", "study_partner"],
         hard_constraints=HardConstraints(
-            city="Boston",
-            campus="Northeastern",
+            university="Horizon University",
+            department="Computer Science",
+            city="Horizon City",
+            campus="North Campus",
             mode_preference="hybrid",
             age=21,
             target_age_range=(19, 25),
@@ -117,7 +119,7 @@ def get_synthetic_profiles() -> Dict[str, UnifiedProfile]:
         name="Blake Vance",
         bio_headline="Competitive gamer and ML fast-scaler",
         active_matching_modes=["friendship", "project_collaborator"],
-        hard_constraints=HardConstraints(city="Boston", campus="Northeastern", age=22),
+        hard_constraints=HardConstraints(university="Horizon University", department="Computer Science", city="Horizon City", campus="North Campus", age=22),
         interests=[
             InterestSignal(name="Machine Learning", category="technology", curiosity_level="deep_dive", importance=0.9),
             InterestSignal(name="Competitive Gaming", category="gaming", curiosity_level="deep_dive", importance=0.9),
@@ -162,7 +164,7 @@ def get_synthetic_profiles() -> Dict[str, UnifiedProfile]:
         name="Charlie Moreau",
         bio_headline="Cellist & acoustic design student studying sound aesthetics",
         active_matching_modes=["friendship", "project_collaborator", "creative_partner"],
-        hard_constraints=HardConstraints(city="Boston", campus="Berklee / Northeastern joint", age=21),
+        hard_constraints=HardConstraints(university="Horizon University", department="Acoustic Design", city="Horizon City", campus="Arts & Sound Quad", age=21),
         interests=[
             InterestSignal(name="Classical Cello", category="arts", curiosity_level="deep_dive", importance=0.9),
             InterestSignal(name="Acoustic Physics", category="science", curiosity_level="deep_dive", importance=0.8),
@@ -214,7 +216,7 @@ def get_synthetic_profiles() -> Dict[str, UnifiedProfile]:
         name="Dan K.",
         bio_headline="Distributed systems & database enthusiast",
         active_matching_modes=["project_collaborator", "friendship"],
-        hard_constraints=HardConstraints(city="Boston", campus="Northeastern", age=22),
+        hard_constraints=HardConstraints(university="Horizon University", department="Computer Science", city="Horizon City", campus="North Campus", age=22),
         interests=[
             InterestSignal(name="Distributed Systems", category="technology", curiosity_level="deep_dive", importance=0.9),
             InterestSignal(name="Bouldering", category="sports", curiosity_level="active_hobby", importance=0.7),
@@ -247,7 +249,7 @@ def get_synthetic_profiles() -> Dict[str, UnifiedProfile]:
         name="Elena Rostova",
         bio_headline="Product designer crafting fluid human interfaces",
         active_matching_modes=["project_collaborator", "creative_partner"],
-        hard_constraints=HardConstraints(city="Boston", campus="MIT", age=23),
+        hard_constraints=HardConstraints(university="Horizon University", department="Design", city="Horizon City", campus="Design Annex", age=23),
         interests=[
             InterestSignal(name="Design Systems", category="design", curiosity_level="deep_dive", importance=0.9),
             InterestSignal(name="Bouldering", category="sports", curiosity_level="active_hobby", importance=0.7),
@@ -279,21 +281,23 @@ def get_synthetic_profiles() -> Dict[str, UnifiedProfile]:
         profile_id="usr_fiona",
         name="Fiona Minimal",
         active_matching_modes=["friendship"],
-        hard_constraints=HardConstraints(city="Boston"),
+        hard_constraints=HardConstraints(university="Horizon University", department="Data Science", city="Horizon City"),
         interests=[
             InterestSignal(name="Machine Learning", category="technology", curiosity_level="casual", importance=0.5, confidence=0.5),
         ],
         # Values, coping, communication, goals, MBTI omitted
     )
 
-    # 7. GEORGE STERLING: Location constraint mismatch (London vs Boston)
+    # 7. GEORGE STERLING: Location constraint mismatch (Away City vs Horizon City)
     profiles["george"] = UnifiedProfile(
         profile_id="usr_george",
         name="George Sterling",
         bio_headline="Philosopher of cognitive systems",
         active_matching_modes=["friendship"],
         hard_constraints=HardConstraints(
-            city="London",
+            university="Horizon University",
+            department="Philosophy",
+            city="Away City",
             must_have_in_person=True,
             age=22,
         ),
@@ -307,7 +311,7 @@ def get_synthetic_profiles() -> Dict[str, UnifiedProfile]:
         name="Maya Lin",
         bio_headline="Urban ecology student & ceramicist",
         active_matching_modes=["friendship", "creative_partner"],
-        hard_constraints=HardConstraints(city="Boston", campus="Harvard", age=22),
+        hard_constraints=HardConstraints(university="Horizon University", department="Urban Ecology", city="Horizon City", campus="South Campus", age=22),
         interests=[
             InterestSignal(name="Urban Ecology", category="science", curiosity_level="deep_dive", importance=0.85),
             InterestSignal(name="Ceramic Pottery", category="craft", curiosity_level="active_hobby", importance=0.75),
@@ -332,7 +336,7 @@ def get_synthetic_profiles() -> Dict[str, UnifiedProfile]:
         name="Sam Taylor",
         bio_headline="Robotics engineering student",
         active_matching_modes=["project_collaborator"],
-        hard_constraints=HardConstraints(city="Boston", age=20),
+        hard_constraints=HardConstraints(university="Horizon University", department="Robotics", city="Horizon City", age=20),
         interests=[InterestSignal(name="Competitive Gaming", category="gaming")],
         communication=CommunicationProfile(cadence="daily_casual", directness="high_blunt"),
         coping_and_regulation=CopingProfile(
@@ -348,7 +352,7 @@ def get_synthetic_profiles() -> Dict[str, UnifiedProfile]:
         name="Jordan Lee",
         bio_headline="Student founder & hackathon organizer",
         active_matching_modes=["project_collaborator"],
-        hard_constraints=HardConstraints(city="Boston", age=21),
+        hard_constraints=HardConstraints(university="Horizon University", department="Computer Science", city="Horizon City", age=21),
         interests=[InterestSignal(name="Machine Learning", category="technology")],
         values_and_philosophy=[ValueSignal(dimension="craftsmanship", summary="High standards.", stance=0.75)],
         coping_and_regulation=CopingProfile(
@@ -369,7 +373,7 @@ def get_synthetic_profiles() -> Dict[str, UnifiedProfile]:
         name="Priya Patel",
         bio_headline="Cognitive neuroscience researcher",
         active_matching_modes=["friendship", "study_partner"],
-        hard_constraints=HardConstraints(city="Boston", age=22),
+        hard_constraints=HardConstraints(university="Horizon University", department="Cognitive Neuroscience", city="Horizon City", age=22),
         interests=[
             InterestSignal(name="Machine Learning", category="technology"),
             InterestSignal(name="Cognitive Science", category="science"),
@@ -386,7 +390,7 @@ def get_synthetic_profiles() -> Dict[str, UnifiedProfile]:
         name="Liam O'Connor",
         bio_headline="Literature and philosophy double major",
         active_matching_modes=["friendship"],
-        hard_constraints=HardConstraints(city="Boston", age=21),
+        hard_constraints=HardConstraints(university="Horizon University", department="Literature & Philosophy", city="Horizon City", age=21),
         interests=[
             InterestSignal(name="Cyberpunk Fiction", category="literature", curiosity_level="deep_dive"),
             InterestSignal(name="Philosophy of Mind", category="humanities", curiosity_level="deep_dive"),
@@ -409,7 +413,7 @@ def get_synthetic_profiles() -> Dict[str, UnifiedProfile]:
         name="Zoe Adams",
         bio_headline="CS & AI researcher",
         active_matching_modes=["friendship", "project_collaborator"],
-        hard_constraints=HardConstraints(city="Boston", campus="Northeastern", age=21),
+        hard_constraints=HardConstraints(university="Horizon University", department="Computer Science", city="Horizon City", campus="North Campus", age=21),
         interests=[
             InterestSignal(name="Machine Learning", category="technology", curiosity_level="deep_dive"),
             InterestSignal(name="Competitive Gaming", category="gaming", curiosity_level="active_hobby"),
@@ -434,7 +438,7 @@ def get_synthetic_profiles() -> Dict[str, UnifiedProfile]:
         profile_id="usr_noah",
         name="Noah Green",
         active_matching_modes=["friendship"],
-        hard_constraints=HardConstraints(city="Boston"),
+        hard_constraints=HardConstraints(university="Horizon University", department="Computer Science", city="Horizon City"),
         interests=[
             InterestSignal(name="Machine Learning", category="technology", confidence=0.3, user_verified=False),
         ],
@@ -449,7 +453,7 @@ def get_synthetic_profiles() -> Dict[str, UnifiedProfile]:
         name="Chloe Kim",
         bio_headline="Open-source tooling builder",
         active_matching_modes=["project_collaborator"],
-        hard_constraints=HardConstraints(mode_preference="remote", must_have_in_person=False),
+        hard_constraints=HardConstraints(university="Horizon University", department="Computer Science", mode_preference="remote", must_have_in_person=False),
         interests=[InterestSignal(name="Machine Learning", category="technology", curiosity_level="deep_dive")],
         goals=[
             GoalSignal(
@@ -468,7 +472,7 @@ def get_synthetic_profiles() -> Dict[str, UnifiedProfile]:
         name="Marcus Wright",
         bio_headline="Applied math student studying optimization",
         active_matching_modes=["study_partner"],
-        hard_constraints=HardConstraints(city="Boston", campus="Northeastern", age=20),
+        hard_constraints=HardConstraints(university="Horizon University", department="Applied Mathematics", city="Horizon City", campus="North Campus", age=20),
         interests=[
             InterestSignal(name="Machine Learning", category="technology"),
             InterestSignal(name="Linear Algebra", category="mathematics"),
@@ -484,7 +488,7 @@ def get_synthetic_profiles() -> Dict[str, UnifiedProfile]:
         name="Sofia Rossi",
         bio_headline="Sound artist and generative music composer",
         active_matching_modes=["creative_partner"],
-        hard_constraints=HardConstraints(city="Boston", age=22),
+        hard_constraints=HardConstraints(university="Horizon University", department="Sound Art", city="Horizon City", age=22),
         interests=[
             InterestSignal(name="Acoustic Physics", category="arts"),
             InterestSignal(name="Generative Art", category="arts"),
@@ -506,7 +510,7 @@ def get_synthetic_profiles() -> Dict[str, UnifiedProfile]:
         name="Ethan Hunt",
         bio_headline="Tech fellow and AI ethics researcher",
         active_matching_modes=["professional_networking"],
-        hard_constraints=HardConstraints(city="Boston", age=24),
+        hard_constraints=HardConstraints(university="Horizon University", department="AI Ethics", city="Horizon City", age=24),
         interests=[InterestSignal(name="Machine Learning", category="technology")],
         values_and_philosophy=[
             ValueSignal(dimension="intellectual_humility", summary="Long-term research ethics.", stance=0.8),
@@ -523,7 +527,7 @@ def get_synthetic_profiles() -> Dict[str, UnifiedProfile]:
         name="Ava Martinez",
         bio_headline="Senior researcher",
         active_matching_modes=["friendship"],
-        hard_constraints=HardConstraints(city="Boston", age=32),
+        hard_constraints=HardConstraints(university="Horizon University", department="Data Science", city="Horizon City", age=32),
         interests=[InterestSignal(name="Machine Learning", category="technology")],
     )
 
@@ -533,7 +537,7 @@ def get_synthetic_profiles() -> Dict[str, UnifiedProfile]:
         name="Lucas Silva",
         bio_headline="Community organizer & psychology student",
         active_matching_modes=["friendship"],
-        hard_constraints=HardConstraints(city="Boston", age=21),
+        hard_constraints=HardConstraints(university="Horizon University", department="Psychology", city="Horizon City", age=21),
         interests=[InterestSignal(name="Competitive Gaming", category="gaming")],
         coping_and_regulation=CopingProfile(
             stress_response=StressResponse(primary_mode="structured_analysis", description="Plans with empathy."),
@@ -550,7 +554,7 @@ def get_synthetic_profiles() -> Dict[str, UnifiedProfile]:
         name="Harper Davis",
         bio_headline="Game dev & modder",
         active_matching_modes=["friendship"],
-        hard_constraints=HardConstraints(city="Boston", age=22),
+        hard_constraints=HardConstraints(university="Horizon University", department="Interactive Media", city="Horizon City", age=22),
         interests=[
             InterestSignal(name="Machine Learning", category="technology"),
             InterestSignal(name="Competitive Gaming", category="gaming"),
@@ -564,7 +568,7 @@ def get_synthetic_profiles() -> Dict[str, UnifiedProfile]:
         name="Oliver Brown",
         bio_headline="Curious explorer of speculative systems",
         active_matching_modes=["friendship", "project_collaborator"],
-        hard_constraints=HardConstraints(city="Boston", campus="Northeastern", age=21),
+        hard_constraints=HardConstraints(university="Horizon University", department="Philosophy & Systems", city="Horizon City", campus="North Campus", age=21),
         interests=[
             InterestSignal(name="Cyberpunk Fiction", category="literature", curiosity_level="deep_dive"),
             InterestSignal(name="Philosophy of Mind", category="humanities", curiosity_level="deep_dive"),
@@ -589,7 +593,7 @@ def get_synthetic_profiles() -> Dict[str, UnifiedProfile]:
         name="Emma Wilson",
         bio_headline="Biology & healthcare student",
         active_matching_modes=["friendship"],
-        hard_constraints=HardConstraints(city="Boston", age=21),
+        hard_constraints=HardConstraints(university="Horizon University", department="Biology", city="Horizon City", age=21),
         interests=[InterestSignal(name="Bouldering", category="sports")],
         mbti=make_mbti("ISFJ"),
     )
@@ -599,17 +603,17 @@ def get_synthetic_profiles() -> Dict[str, UnifiedProfile]:
         profile_id="usr_benjamin",
         name="Benjamin Clark",
         active_matching_modes=["friendship"],
-        hard_constraints=HardConstraints(city="Boston"),
+        hard_constraints=HardConstraints(university="Horizon University", department="Undecided", city="Horizon City"),
         availability=AvailabilityProfile(weekly_hours_capacity=5),
     )
 
-    # 25. MIA ROBINSON: Same city, different campus (Northeastern vs Boston University)
+    # 25. MIA ROBINSON: Same city, different campus (North Campus vs West Campus)
     profiles["mia"] = UnifiedProfile(
         profile_id="usr_mia",
         name="Mia Robinson",
         bio_headline="Cognitive science student",
         active_matching_modes=["friendship", "study_partner"],
-        hard_constraints=HardConstraints(city="Boston", campus="Boston University", must_have_in_person=True, age=21),
+        hard_constraints=HardConstraints(university="Horizon University", department="Cognitive Science", city="Horizon City", campus="West Campus", must_have_in_person=True, age=21),
         interests=[InterestSignal(name="Machine Learning", category="technology")],
         mbti=make_mbti("INTJ"),
     )

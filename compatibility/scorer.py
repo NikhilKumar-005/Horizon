@@ -3,7 +3,8 @@ from typing import Optional, List, Dict, Literal
 from pydantic import BaseModel, Field
 from .models import UnifiedProfile, MatchingMode
 from .context_weights import CONTEXT_WEIGHTS
-from .dimensions import PairEvaluation, evaluate_pair
+from .dimensions import DimensionResult, PairEvaluation, evaluate_pair
+from .constants import HIGH_CONFIDENCE_THRESHOLD, MODERATE_CONFIDENCE_THRESHOLD
 
 
 ConfidenceTier = Literal["high", "moderate", "preliminary"]
@@ -31,7 +32,8 @@ class ScoredCandidate(BaseModel):
         "preliminary_match",
         "filtered_constraint",
         "insufficient_evidence",
-        "below_threshold"
+        "below_threshold",
+        "not_opted_in",
     ]
     filter_reason: Optional[str] = None
 
@@ -57,6 +59,45 @@ class CompatibilityEngine:
         b: UnifiedProfile,
         mode: MatchingMode = "friendship"
     ) -> ScoredCandidate:
+        # 0. Matching mode opt-in eligibility check (before scoring)
+        missing_opt_in = [p.name for p in (a, b) if mode not in p.active_matching_modes]
+        if missing_opt_in:
+            if len(missing_opt_in) == 1:
+                reason = f"{missing_opt_in[0]} has not opted into {mode}"
+            else:
+                reason = f"{missing_opt_in[0]} and {missing_opt_in[1]} have not opted into {mode}"
+            empty_dim = DimensionResult(is_evaluated=False, score=None)
+            empty_eval = PairEvaluation(
+                similarity=empty_dim,
+                alignment=empty_dim,
+                complementarity=empty_dim,
+                practical_fit=empty_dim,
+                evidence_confidence=DimensionResult(
+                    is_evaluated=False,
+                    score=0.0,
+                    evidence=[reason],
+                ),
+                hard_constraints_passed=True,
+                evaluated_dimensions_count=0,
+                all_unknowns=[],
+            )
+            return ScoredCandidate(
+                profile_a_id=a.profile_id,
+                profile_b_id=b.profile_id,
+                target_name=b.name,
+                matching_mode=mode,
+                compatibility_score=0.0,
+                confidence_score=0.0,
+                confidence_tier="preliminary",
+                internal_rank_score=0.0,
+                evaluation=empty_eval,
+                evaluated_dimensions=[],
+                unknowns=[],
+                is_recommended=False,
+                recommendation_status="not_opted_in",
+                filter_reason=reason,
+            )
+
         eval_result = evaluate_pair(a, b, mode=mode)
 
         # 1. Hard constraint check
@@ -95,9 +136,9 @@ class CompatibilityEngine:
         }
 
         conf_score = eval_result.evidence_confidence.score or 0.0
-        if conf_score >= 0.70:
+        if conf_score >= HIGH_CONFIDENCE_THRESHOLD:
             conf_tier = "high"
-        elif conf_score >= 0.45:
+        elif conf_score >= MODERATE_CONFIDENCE_THRESHOLD:
             conf_tier = "moderate"
         else:
             conf_tier = "preliminary"

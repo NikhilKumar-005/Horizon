@@ -2,3 +2,10 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+horizon.db
+horizon.db-*
+web/node_modules/
+web/.next/
+web/out/
+web/test-results/
+web/playwright-report/
