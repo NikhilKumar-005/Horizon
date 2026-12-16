@@ -17,6 +17,8 @@ LocationMode = Literal["in_person", "remote", "hybrid"]
 
 
 class HardConstraints(BaseModel):
+    university: Optional[str] = None
+    department: Optional[str] = None
     city: Optional[str] = None
     campus: Optional[str] = None
     mode_preference: LocationMode = "hybrid"

@@ -1,105 +1,155 @@
-# HORIZON — Compatibility Engine V1.1
+# HORIZON — Campus Compatibility Discovery Platform
 
-HORIZON is a compatibility-driven social discovery engine designed to help people discover others with whom they share a meaningful connection—evaluating inner-world alignment, coping dynamics, communication rhythms, and complementary traits rather than superficial keyword overlap.
+HORIZON is a university-centered, non-gender-biased people-discovery web application that helps students find meaningful friends, study partners, project collaborators, creative partners, and peer mentors through deeper compatibility — **without photos, popularity feeds, swiping, or numeric scores**.
+
+---
 
 ## Core Design Principles
 
-1. **Similarity ≠ Compatibility**: Two people can share identical hobbies yet possess clashing values, conflicting conflict styles, and incompatible communication rhythms.
-2. **Internal Scoring Only**: Compatibility mathematics and multidimensional ranking exist strictly under the hood for ranking and filtering. Users never see gamified percentages (e.g., "94% compatible") or ordinal ranks ("Rank #1").
-3. **Qualitative Discovery Cards**: Matches are presented through evidence-grounded narratives:
-   - Shared Ground & Aligned Perspectives
-   - Complementary Dynamics (Where You Balance Each Other)
+1. **Similarity ≠ Compatibility**: Two students can share hobbies yet clash in values, conflict resolution, or communication rhythms. HORIZON evaluates shared interests alongside values, goal complementarity, coping dynamics, and practical schedules.
+2. **Zero Score Leakage to Users**: All compatibility mathematics, dimension weights, and rankings stay strictly server-side (`compatibility/*`). User-facing APIs and the Next.js UI never return or display numeric scores, percentages, or rank positions.
+3. **Evidence-Grounded Match Cards**: Each match card presents qualitative explanations grounded only in shared/verified reflections:
+   - Shared Ground
+   - Aligned Perspectives
+   - Complementary Dynamics & Differences Worth Exploring
    - Practical Readiness
-   - Differences Worth Exploring
-   - Thoughtful, Grounded Conversation Starters
-4. **Input Optionality & Dynamic Weight Renormalization**: Most profile sections (values, coping, goals, MBTI, schedules) are strictly optional. Missing fields are never treated as disagreement or penalized with zero scores. Weights dynamically renormalize across observed dimensions.
-5. **Separation of Compatibility from Confidence**: The engine distinguishes compatibility evidence from data confidence and explicitly communicates unknowns.
-6. **"Run Before You Walk"**: The core matching intelligence is proven and tested against realistic synthetic archetypes before building large infrastructure or UI shells.
+   - Thoughtful Conversation Starters
+   - A shared life lesson (only when the owner explicitly enables it and permits showing that section on cards)
+   - A plain-language **"How much we know"** note
+4. **Rule-Based Conversational Onboarding & Privacy Controls**: Questions adapt deterministically via a JSON question bank (`backend/onboarding_bank.json`) without any LLM/AI. Every optional question is skippable with zero penalty, and every profile section has independent **"Use for matching"** and **"Show on match cards"** switches.
+5. **Intentional Discovery Limits**: Each student receives **2 discovery opportunities per year** (persisted in SQLite `discovery_runs` and enforced server-side), returning up to **3 matches** per run. After the second use, discovery locks until exactly 1 year after the second run.
 
 ---
 
-## MBTI-Style Assessment & Scientific Limitations
+## Architecture & Database Schema
 
-HORIZON includes a 16-question **HORIZON-developed MBTI-style assessment** (`compatibility/mbti.py`) measuring four continuous preference dimensions:
-- Extraversion (E) vs Introversion (I)
-- Sensing (S) vs Intuition (N)
-- Thinking (T) vs Feeling (F)
-- Judging (J) vs Perceiving (P)
-
-### Psychometric & Scientific Limitations:
-- **Disclaimer**: This is a HORIZON-developed assessment for conversational discovery, not an official Myers-Briggs Type Indicator instrument, and does not constitute a clinical or psychometric diagnosis.
-- **Continuous Distribution vs Categorical Dichotomies**: Real psychological traits fall along continuous bell curves. Four-letter types artificially split people near the median (e.g. 51% vs 49% preferences).
-- **Test-Retest Variability**: Self-reported typologies fluctuate based on mood, context, and time.
-- **No Inherent Relational Determinism**: A shared or complementary type never guarantees relational success. HORIZON evaluates continuous dimension margins and treats MBTI as one contextual signal among values, coping, and goals. When MBTI is omitted, the engine evaluates available dimensions with zero penalty.
-
----
-
-## Architecture V1.1
-
-```
-User A + User B
-      │
-      ▼
-[ Hard Constraints Check ] (Configurable by context: location, campus, age bounds)
-      │
-      ▼
-[ 4-Dimension Evaluation + Confidence Tracking ]
-   1. Similarity (S)          : Shared active interests & cadence
-   2. Alignment (A)           : Values, philosophy, goals, & conflict style
-   3. Complementarity (C)     : Synergistic skills, coping balance, & MBTI dynamics
-   4. Practical Fit (P)       : Availability overlap & communication channels
-   ─────────────────────────────────────────────────────────────
-   • Evidence Confidence (E)  : Coverage & depth (tracked separately)
-   • Unknowns List            : Explicit list of omitted/private sections
-      │
-      ▼
-[ Dynamic Weight Renormalization ] (Over observed dimensions only)
-      │
-      ▼
-[ Context-Aware Internal Ranking ] (Friendship, project, study, creative, networking)
-      │
-      ▼
-[ Match Explainer ] (Generates qualitative MatchDiscoveryCard; zero score leakage)
-```
+- **Matching Engine (`compatibility/*`)**: Deterministic Python engine (`dimensions.py`, `scorer.py`, `explainer.py`, `mbti.py`, `context_weights.py`) — single source of truth for scoring and explanation generation.
+- **Backend (`server.py`, `backend/*`)**: FastAPI + SQLAlchemy 2.x + SQLite (`horizon.db` by default).
+  - `users` (`id`, `university_email` unique, `display_name`, `university`, `campus`, `department`, `is_demo_account`, `created_at`)
+  - `sessions` (`id`, `token_hash`, `user_id`, `created_at`, `expires_at` — `httpOnly` cookie auth)
+  - `auth_challenges` (`id`, `university_email`, `display_name`, `code`, `created_at`, `expires_at`, `consumed_at` — demo verification code `123456`)
+  - `profiles` (`user_id`, `profile_json` = serialized `UnifiedProfile`, `assessment_state_json`, `updated_at`)
+  - `privacy_settings` (`user_id`, `section_name`, `use_for_matching`, `show_on_match_cards`, `updated_at`)
+  - `discovery_runs` (`id`, `user_id`, `mode`, `created_at`, `results_json`)
+  - `saved_matches` (`user_id`, `matched_user_id`, `mode`, `discovery_run_id`, `created_at`)
+- **Frontend (`/web`)**: Next.js (App Router) + TypeScript + Tailwind CSS + shadcn/ui primitives + Framer Motion (`reducedMotion="user"`) + TanStack Query, typed via `openapi-typescript` from FastAPI's OpenAPI schema (`web/src/lib/api-types.ts`). Design spec lives in [web/DESIGN.md](web/DESIGN.md).
+- **Developer Lab (`/lab`)**: Legacy internal diagnostics UI and `/api/lab/*` endpoints are disabled (`404`) unless `HORIZON_LAB=1`.
 
 ---
 
-## Running the Benchmark Experiment & Web Testing Lab
+## Quick Start (One Command Each)
 
+### 0. Install dependencies (first-time setup)
 ```bash
-# Set up virtual environment
+# Backend
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-# Option 1: Start the Interactive Web Testing Lab
-uvicorn server:app --reload --port 8000
-# Open http://127.0.0.1:8000 in your browser!
+# Frontend
+cd web && npm install && cd ..
+```
 
-# Option 2: Run the CLI benchmark experiment
-python run_experiment.py
+### 1. Seed the 25 demo accounts (Horizon University)
+```bash
+.venv/bin/python -m scripts.seed_demo
+# To wipe & re-seed demo accounts:
+# .venv/bin/python -m scripts.seed_demo --reset
+```
 
-# Option 3: Run the full automated test suite (21 tests)
-pytest -v
+### 2. Run the FastAPI backend (port 8000)
+```bash
+HORIZON_DEMO=1 .venv/bin/uvicorn server:app --reload --port 8000
+```
+*(Set `HORIZON_LAB=1` too if you want developer diagnostics at `/lab`.)*
+
+### 3. Run the Next.js frontend (port 3000)
+```bash
+cd web && npm run dev
+```
+Open **http://localhost:3000** (or `http://127.0.0.1:3000`).
+
+---
+
+## API Endpoints
+
+### User-Facing Endpoints (Zero Numeric Scores or Ranks)
+- `GET /api/health` — Service status, allowed email domains, and `demo_mode` / `lab_enabled` flags.
+- `POST /api/auth/request-code` — Validates university email domain (`HORIZON_ALLOWED_DOMAINS`, default `demo-university.edu`) and creates a demo verification challenge (`123456`).
+- `POST /api/auth/verify` — Verifies code, creates/fetches user & profile, sets `httpOnly` session cookie.
+- `GET /api/auth/demo-accounts` & `POST /api/auth/demo-login` — Available only when `HORIZON_DEMO=1` for signing into seeded accounts.
+- `POST /api/auth/logout` — Clears session cookie and deletes session token.
+- `GET /api/me` — Current user summary, onboarding completion status, opted-in modes, and discovery quota (`runs_used`, `runs_remaining`, `is_locked`, `unlock_at`).
+- `GET /api/onboarding/next` — Returns next unanswered/adaptive question (or `done: true`), `"learned_summary"`, and plain-language completion guidance.
+- `POST /api/onboarding/answer` — Persists an answer or skip (`"Prefer not to say"`) and returns the next adaptive question.
+- `GET /api/profile` & `PATCH /api/profile` — View/update profile sections and per-section privacy switches (`use_for_matching`, `show_on_match_cards`).
+- `DELETE /api/profile/data` — Clears profile reflections, onboarding state, privacy overrides, and saved matches (preserves discovery quota).
+- `DELETE /api/account` — Permanently deletes the account and all associated rows.
+- `POST /api/discover` — Runs compatibility matching for a selected opted-in mode (enforces the 2-use / 1-year rule server-side) and saves up to 3 matches.
+- `GET /api/discover/latest` — Returns the latest saved discovery run (rehydrated against owners' current `show_on_match_cards` settings; never spends a discovery).
+- `GET /api/matches`, `POST /api/matches`, `DELETE /api/matches/{matched_user_id}` — Manage saved match cards.
+
+### Developer Lab Endpoints (Hidden unless `HORIZON_LAB=1`)
+- `GET /lab`, `GET /api/lab/profiles`, `GET /api/lab/profiles/{profile_id}`, `GET /api/lab/modes`, `POST /api/lab/evaluate`, `GET /api/lab/rank/{user_id}`, `GET /api/lab/top/{user_id}`, `GET /api/lab/mbti/questions`, `POST /api/lab/mbti/score`.
+
+---
+
+## Automated Tests & Benchmark
+
+```bash
+# Backend + Engine + API tests (42 tests)
+.venv/bin/pytest -v
+
+# CLI heuristic benchmark (24 synthetic candidates against Alex Chen in project_collaborator mode)
+.venv/bin/python run_experiment.py
+
+# End-to-end Playwright smoke test (in /web)
+cd web && npm run build && NO_PROXY=127.0.0.1,localhost npm run test:e2e
 ```
 
 ---
 
 ## 25-Profile Benchmark Summary
 
-Running `python run_experiment.py` benchmarks 24 varied candidate archetypes against **Alex Chen** (INTJ, CS student, values intellectual humility & craftsmanship, calm reflection under stress):
+Running `python run_experiment.py` evaluates all 24 synthetic candidates against **Alex Chen** (INTJ, CS student, opted into `friendship`, `project_collaborator`, and `study_partner`) using mode **`project_collaborator`**.
 
-| Candidate | Archetype | Naive Overlap | HORIZON Score | Confidence | Status |
-| :--- | :--- | :---: | :---: | :---: | :--- |
-| **Blake Vance [ESTP]** | *Superficial Trap* (same hobbies, clashing values) | **100.0%** | **34.9%** | High | **Below Threshold** (Value clash) |
-| **Charlie Moreau [INFJ]** | *Hidden Gem* (disjoint hobbies, high alignment & audio/AI synergy) | **0.0%** | **87.8%** | High | **Recommended** (Top match) |
-| **Dan K. [ISTJ]** | *Complementary Backend Dev* | **0.0%** | **56.9%** | High | **Recommended** |
-| **Elena Rostova [ENFP]** | *Frontend/UI Designer* (Design/AI synergy) | **0.0%** | **64.5%** | High | **Recommended** |
-| **Maya Lin [INTJ]** | *Different Hobbies, Aligned Philosophy* | **0.0%** | **81.8%** | High | **Recommended** |
-| **Liam O'Connor [No MBTI]** | *Missing MBTI, Rich Values* | **25.0%** | **77.6%** | High | **Recommended** (Smooth evaluation) |
-| **Priya Patel [IN??]** | *Incomplete MBTI* (2 dimensions) | **25.0%** | **67.6%** | Moderate | **Recommended** |
-| **Chloe Kim [INTP]** | *Missing Location Info* (Remote project collaborator) | **33.3%** | **89.8%** | Moderate | **Recommended** (Not filtered) |
-| **Fiona Minimal** | *Sparse Profile* (1 hobby, high unknowns) | **33.3%** | **7.0%** | Preliminary | **Below Threshold** |
-| **Benjamin Clark** | *Only Availability Provided* | **0.0%** | **60.9%** | Preliminary | **Preliminary Match** |
-| **George Sterling** | *Incompatible Location* (London vs Boston in-person) | **33.3%** | **0.0%** | Preliminary | **Filtered (Constraint)** |
-| **Ava Martinez** | *Incompatible Age* (Age 32 vs target range 19-25) | **33.3%** | **0.0%** | Preliminary | **Filtered (Constraint)** |
+> **Note:** All compatibility and confidence scores below are **heuristic and unvalidated**, produced by rule-based scoring over synthetic archetypes. Candidates who have not opted into `project_collaborator` are marked `not_opted_in` with `0.0%` prior to scoring.
+
+| Candidate | Naive Overlap | HORIZON Score | Confidence | Tier | Status |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **Blake Vance [ESTP]** | 100.0% | 41.7% | 100.0% | high | BELOW THRESHOLD |
+| **Charlie Moreau [INFJ]** | 0.0% | 89.6% | 100.0% | high | RECOMMENDED |
+| **Dan K. [ISTJ]** | 0.0% | 59.4% | 96.4% | high | RECOMMENDED |
+| **Elena Rostova [ENFP]** | 0.0% | 66.4% | 96.4% | high | RECOMMENDED |
+| **Fiona Minimal [No MBTI]** | 33.3% | 0.0% | 0.0% | preliminary | not_opted_in |
+| **George Sterling [No MBTI]** | 33.3% | 0.0% | 0.0% | preliminary | not_opted_in |
+| **Maya Lin [INTJ]** | 0.0% | 0.0% | 0.0% | preliminary | not_opted_in |
+| **Sam Taylor [No MBTI]** | 33.3% | 60.6% | 77.6% | high | RECOMMENDED |
+| **Jordan Lee [ENTJ]** | 33.3% | 86.2% | 71.9% | high | RECOMMENDED |
+| **Priya Patel [IN??]** | 25.0% | 0.0% | 0.0% | preliminary | not_opted_in |
+| **Liam O'Connor [No MBTI]** | 25.0% | 0.0% | 0.0% | preliminary | not_opted_in |
+| **Zoe Adams [INTJ]** | 100.0% | 97.1% | 95.6% | high | RECOMMENDED |
+| **Noah Green [No MBTI]** | 33.3% | 0.0% | 0.0% | preliminary | not_opted_in |
+| **Chloe Kim [INTP]** | 33.3% | 97.4% | 68.7% | moderate | RECOMMENDED |
+| **Marcus Wright [INTJ]** | 25.0% | 0.0% | 0.0% | preliminary | not_opted_in |
+| **Sofia Rossi [INFP]** | 0.0% | 0.0% | 0.0% | preliminary | not_opted_in |
+| **Ethan Hunt [INTJ]** | 33.3% | 0.0% | 0.0% | preliminary | not_opted_in |
+| **Ava Martinez [No MBTI]** | 33.3% | 0.0% | 0.0% | preliminary | not_opted_in |
+| **Lucas Silva [ENFJ]** | 33.3% | 0.0% | 0.0% | preliminary | not_opted_in |
+| **Harper Davis [ISTP]** | 66.7% | 0.0% | 0.0% | preliminary | not_opted_in |
+| **Oliver Brown [ENFP]** | 25.0% | 86.2% | 94.1% | high | RECOMMENDED |
+| **Emma Wilson [ISFJ]** | 0.0% | 0.0% | 0.0% | preliminary | not_opted_in |
+| **Benjamin Clark [No MBTI]** | 0.0% | 0.0% | 0.0% | preliminary | not_opted_in |
+| **Mia Robinson [INTJ]** | 33.3% | 0.0% | 0.0% | preliminary | not_opted_in |
+
+---
+
+## Current Limitations & Out-of-Scope Items
+
+- **Demo authentication only:** Campus emails are domain-checked against `HORIZON_ALLOWED_DOMAINS` using the fixed demo verification code `123456`; no real email is sent.
+- **Rule-based, hand-tuned matching:** Compatibility weights, thresholds, and adaptive onboarding branches are deterministic, manually tuned rules — no LLM or ML-trained ranking is used.
+- **Exact-string matching of interests and skills:** Interests and skill tags use exact case-insensitive string equality without synonym expansion.
+- **Unvalidated MBTI-style reflection:** The 16-item reflection (`compatibility/mbti.py`) is a HORIZON-developed conversational guide, not a psychometrically validated MBTI instrument.
+- **Synthetic demo dataset:** Seeded accounts represent 25 fictional Horizon University students, not real campus users.
+- **No in-app messaging or photos:** Students copy conversation starters to reach out offline or via university channels; photos, gender, and appearance are intentionally not collected.
+- **Developer lab diagnostics:** When `HORIZON_LAB=1`, `/lab` and `/api/lab/*` expose internal numeric diagnostics strictly for developer testing.

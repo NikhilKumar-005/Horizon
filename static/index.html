@@ -28,6 +28,9 @@
         <button class="nav-tab" data-tab="discovery-grid" id="tab-grid-btn">
           <span class="tab-icon">🌌</span> Candidate Discovery
         </button>
+        <button class="nav-tab" data-tab="top-matches" id="tab-top-btn">
+          <span class="tab-icon">✨</span> Top 3 Matches
+        </button>
         <button class="nav-tab" data-tab="mbti-lab" id="tab-mbti-btn">
           <span class="tab-icon">🧭</span> MBTI Assessment Lab
         </button>
@@ -142,7 +145,7 @@
             <p class="subtitle">Ranked candidates for <strong id="grid-anchor-name">Alex Chen</strong> based on internal multi-dimensional scoring.</p>
           </div>
           <div class="filter-pills">
-            <button class="filter-pill active" data-filter="all">All (24)</button>
+            <button class="filter-pill active" data-filter="all" id="filter-pill-all">All</button>
             <button class="filter-pill" data-filter="recommended">Recommended</button>
             <button class="filter-pill" data-filter="preliminary">Preliminary / Sparse</button>
             <button class="filter-pill" data-filter="filtered">Filtered Out</button>
@@ -151,6 +154,18 @@
         <div class="candidate-grid" id="candidate-cards-grid">
           <!-- Dynamic candidate cards rendered here -->
         </div>
+      </section>
+
+      <!-- TAB: TOP 3 MATCHES -->
+      <section class="tab-pane" id="pane-top-matches">
+        <div class="grid-header-bar">
+          <div>
+            <h2>Top 3 Matches</h2>
+            <p class="subtitle">Curated discovery cards for <strong id="top-anchor-name">Alex Chen</strong> in <code id="top-mode-label">project_collaborator</code>.</p>
+          </div>
+        </div>
+        <div id="top-matches-notice" class="mode-info-banner" style="display: none; margin-bottom: 20px;"></div>
+        <div id="top-matches-list" style="display: flex; flex-direction: column; gap: 24px;"></div>
       </section>
 
       <!-- TAB 3: MBTI ASSESSMENT LAB -->
@@ -222,7 +237,7 @@
 
     <!-- Footer -->
     <footer class="app-footer">
-      <span>HORIZON Engine V1.1 • Compatibility Over Similarity • All Numerical Scores Kept Internal</span>
+      <span>Scores are never shown on discovery cards (diagnostics tab is for testers)</span>
     </footer>
   </div>
 

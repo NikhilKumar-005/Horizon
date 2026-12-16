@@ -6,11 +6,13 @@ let mbtiAnswers = {};
 let currentMode = "project_collaborator";
 let currentFilter = "all";
 let cachedRankings = [];
+let latestEvaluateRequestId = 0;
 
 document.addEventListener("DOMContentLoaded", async () => {
   initTabs();
   initPresets();
   initViewSwitch();
+  initDelegatedHandlers();
   await loadProfiles();
   await loadModes();
   await loadMBTIQuestions();
@@ -19,6 +21,29 @@ document.addEventListener("DOMContentLoaded", async () => {
   selectDefaultPair();
   evaluateCurrentPair();
 });
+
+function initDelegatedHandlers() {
+  document.querySelector(".main-content").addEventListener("click", (e) => {
+    const btn = e.target.closest(".btn-copy-starter");
+    if (btn) {
+      copyStarter(btn.dataset.starter || "", btn);
+    }
+  });
+
+  document.getElementById("candidate-cards-grid").addEventListener("click", (e) => {
+    const card = e.target.closest(".candidate-card");
+    if (card && card.dataset.profileId) {
+      selectCandidateFromGrid(card.dataset.profileId);
+    }
+  });
+
+  document.getElementById("mbti-questions-list").addEventListener("click", (e) => {
+    const btn = e.target.closest(".likert-btn");
+    if (btn && btn.dataset.qid && btn.dataset.val) {
+      setMBTIAnswer(btn.dataset.qid, parseInt(btn.dataset.val, 10));
+    }
+  });
+}
 
 // Tab Navigation
 function initTabs() {
@@ -34,6 +59,8 @@ function initTabs() {
 
       if (targetPane === "discovery-grid") {
         loadCandidateGrid();
+      } else if (targetPane === "top-matches") {
+        loadTopMatches();
       } else if (targetPane === "profile-viewer") {
         inspectCurrentProfile();
       }
@@ -102,10 +129,16 @@ function initPresets() {
     if (document.getElementById("pane-discovery-grid").classList.contains("active")) {
       loadCandidateGrid();
     }
+    if (document.getElementById("pane-top-matches").classList.contains("active")) {
+      loadTopMatches();
+    }
   });
 
   document.getElementById("select-user-a").addEventListener("change", () => {
     evaluateCurrentPair();
+    if (document.getElementById("pane-top-matches").classList.contains("active")) {
+      loadTopMatches();
+    }
   });
 
   document.getElementById("select-user-b").addEventListener("change", () => {
@@ -131,7 +164,7 @@ function setPair(idA, idB, mode) {
 // Load profiles list
 async function loadProfiles() {
   try {
-    const res = await fetch("/api/profiles");
+    const res = await fetch("/api/lab/profiles");
     allProfiles = await res.json();
 
     const selA = document.getElementById("select-user-a");
@@ -151,15 +184,24 @@ async function loadProfiles() {
       selB.appendChild(optB);
       selInspect.appendChild(optInspect);
     });
+
+    updateAllFilterLabel(Math.max(allProfiles.length - 1, 0));
   } catch (err) {
     console.error("Failed to load profiles:", err);
+  }
+}
+
+function updateAllFilterLabel(count) {
+  const allPill = document.getElementById("filter-pill-all");
+  if (allPill) {
+    allPill.textContent = `All (${count})`;
   }
 }
 
 // Load matching modes metadata
 async function loadModes() {
   try {
-    const res = await fetch("/api/modes");
+    const res = await fetch("/api/lab/modes");
     window.modesMeta = await res.json();
     updateModeBanner();
   } catch (err) {
@@ -183,6 +225,7 @@ function selectDefaultPair() {
 
 // Evaluate Current Pair
 async function evaluateCurrentPair() {
+  const requestId = ++latestEvaluateRequestId;
   const userAId = document.getElementById("select-user-a").value;
   const userBId = document.getElementById("select-user-b").value;
   const mode = document.getElementById("select-matching-mode").value;
@@ -190,45 +233,63 @@ async function evaluateCurrentPair() {
   const cardContainer = document.getElementById("discovery-card");
   const diagContainer = document.getElementById("diagnostics-card");
 
+  if (userAId === userBId) {
+    cardContainer.innerHTML = `<div class="card-loading">Please select two different profiles to evaluate compatibility.</div>`;
+    diagContainer.innerHTML = `<div class="diag-loading">Self-evaluation is disabled; choose two distinct profiles.</div>`;
+    return;
+  }
+
   cardContainer.innerHTML = `<div class="card-loading">Evaluating compatibility between profiles...</div>`;
   diagContainer.innerHTML = `<div class="diag-loading">Computing multi-dimensional feature vectors...</div>`;
 
   try {
-    const res = await fetch("/api/evaluate", {
+    const res = await fetch("/api/lab/evaluate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ user_a_id: userAId, user_b_id: userBId, mode }),
     });
+
+    if (requestId !== latestEvaluateRequestId) return;
 
     if (!res.ok) {
       throw new Error("Evaluation request failed");
     }
 
     const data = await res.json();
+    if (requestId !== latestEvaluateRequestId) return;
+
     renderDiscoveryCard(data.discovery_card, data.diagnostics);
     renderDiagnostics(data.diagnostics, data.user_a_summary, data.user_b_summary);
   } catch (err) {
+    if (requestId !== latestEvaluateRequestId) return;
     cardContainer.innerHTML = `<div class="card-loading error">Error evaluating pair: ${err.message}</div>`;
     diagContainer.innerHTML = `<div class="diag-loading error">Error computing diagnostics.</div>`;
   }
 }
 
 // Render Public Match Discovery Card (Zero score leakage)
-function renderDiscoveryCard(card, diag) {
-  const container = document.getElementById("discovery-card");
+function renderDiscoveryCard(card, diag, targetContainer = null) {
+  const container = targetContainer || document.getElementById("discovery-card");
 
   let badgeClass = "rec";
   let badgeText = "Recommended";
-  if (!diag.hard_constraints_passed) {
+  if (diag.recommendation_status === "not_opted_in") {
+    badgeClass = "filtered";
+    badgeText = "Not opted in";
+  } else if (diag.hard_constraints_passed === false) {
     badgeClass = "filtered";
     badgeText = "Location / Constraint Filtered";
   } else if (diag.confidence_tier === "preliminary") {
     badgeClass = "preliminary";
     badgeText = "Preliminary Discovery";
-  } else if (!diag.is_recommended) {
+  } else if (diag.is_recommended === false) {
     badgeClass = "filtered";
     badgeText = "Below Exploratory Threshold";
   }
+
+  const isRejected = ["filtered_constraint", "below_threshold", "not_opted_in"].includes(
+    diag.recommendation_status
+  );
 
   let html = `
     <div class="card-hero">
@@ -238,9 +299,21 @@ function renderDiscoveryCard(card, diag) {
       </div>
       <div class="card-badge ${badgeClass}">${badgeText}</div>
     </div>
-
-    <div class="card-sections-grid">
   `;
+
+  if (isRejected) {
+    const reasonText = diag.filter_reason || card.transparency_note || "Not recommended for this matching mode.";
+    html += `
+      <div class="card-transparency-footer">
+        <span>🛡️</span>
+        <span>${escapeHtml(reasonText)}</span>
+      </div>
+    `;
+    container.innerHTML = html;
+    return;
+  }
+
+  html += `<div class="card-sections-grid">`;
 
   // Shared Ground
   if (card.shared_ground && card.shared_ground.length > 0) {
@@ -323,7 +396,7 @@ function renderDiscoveryCard(card, diag) {
           ${card.conversation_starters.map((starter, idx) => `
             <div class="starter-item">
               <span>"${escapeHtml(starter)}"</span>
-              <button class="btn-copy-starter" onclick="copyStarter('${escapeJsString(starter)}', this)">Copy</button>
+              <button type="button" class="btn-copy-starter" data-starter="${escapeHtml(starter)}">Copy</button>
             </div>
           `).join("")}
         </div>
@@ -392,11 +465,17 @@ function renderDiagnostics(diag, userA, userB) {
     </div>
   `;
 
-  // Hard constraint violations notice if any
+  // Hard constraint violations or mode eligibility notice if any
   if (!diag.hard_constraints_passed) {
     html += `
       <div style="background: rgba(244, 63, 94, 0.1); border: 1px solid rgba(244, 63, 94, 0.3); border-radius: var(--radius-md); padding: 14px; margin-bottom: 24px; color: #fecdd3; font-size: 13px;">
         <strong>Constraint Violation:</strong> ${escapeHtml(diag.filter_reason || '')}
+      </div>
+    `;
+  } else if (diag.recommendation_status === "not_opted_in") {
+    html += `
+      <div style="background: rgba(244, 63, 94, 0.1); border: 1px solid rgba(244, 63, 94, 0.3); border-radius: var(--radius-md); padding: 14px; margin-bottom: 24px; color: #fecdd3; font-size: 13px;">
+        <strong>Mode Eligibility:</strong> ${escapeHtml(diag.filter_reason || '')}
       </div>
     `;
   }
@@ -409,7 +488,7 @@ function renderDiagnostics(diag, userA, userB) {
         <tr>
           <th>Dimension</th>
           <th>Status</th>
-          <th>Weight</th>
+          <th>Configured / Effective weight</th>
           <th>Score</th>
           <th>Visual Meter</th>
         </tr>
@@ -418,21 +497,29 @@ function renderDiagnostics(diag, userA, userB) {
   `;
 
   const dims = diag.dimension_breakdown;
+  const activeWeightSum = Object.values(dims).reduce((sum, dimData) => {
+    const isEval = dimData.is_evaluated && dimData.score !== null;
+    return isEval ? sum + (dimData.weight || 0) : sum;
+  }, 0);
+
   for (const [dimKey, dimData] of Object.entries(dims)) {
     const isEval = dimData.is_evaluated && dimData.score !== null;
     const scoreVal = isEval ? (dimData.score * 100).toFixed(1) + "%" : "Omitted / Unknown";
     const barWidth = isEval ? (dimData.score * 100).toFixed(0) + "%" : "0%";
-    const weightVal = (dimData.weight * 100).toFixed(0) + "%";
+    const configuredWeightVal = (dimData.weight * 100).toFixed(0) + "%";
+    const effectiveWeightVal = isEval && activeWeightSum > 0
+      ? ((dimData.weight / activeWeightSum) * 100).toFixed(1) + "%"
+      : "—";
 
     html += `
       <tr>
-        <td style="font-weight: 600; text-transform: capitalize;">${dimKey.replace('_', ' ')}</td>
+        <td style="font-weight: 600; text-transform: capitalize;">${escapeHtml(dimKey.replaceAll('_', ' '))}</td>
         <td>
           <span style="font-size: 11px; padding: 2px 6px; border-radius: 4px; background: ${isEval ? 'rgba(16, 185, 129, 0.15); color: var(--accent-emerald);' : 'rgba(245, 158, 11, 0.15); color: var(--accent-amber);'}">
             ${isEval ? 'Evaluated' : 'Unobserved'}
           </span>
         </td>
-        <td style="font-family: var(--font-mono);">${weightVal}</td>
+        <td style="font-family: var(--font-mono);">${configuredWeightVal} / ${effectiveWeightVal}</td>
         <td style="font-family: var(--font-mono); font-weight: 600;">${scoreVal}</td>
         <td class="dim-bar-cell">
           <div class="progress-track">
@@ -460,6 +547,56 @@ function renderDiagnostics(diag, userA, userB) {
   container.innerHTML = html;
 }
 
+// Top 3 Matches View
+async function loadTopMatches() {
+  const userAId = document.getElementById("select-user-a").value;
+  const userA = allProfiles.find(p => p.profile_id === userAId) || allProfiles[0];
+  document.getElementById("top-anchor-name").textContent = userA.name;
+  document.getElementById("top-mode-label").textContent = currentMode;
+
+  const listContainer = document.getElementById("top-matches-list");
+  const noticeEl = document.getElementById("top-matches-notice");
+  noticeEl.style.display = "none";
+  noticeEl.innerHTML = "";
+  listContainer.innerHTML = `<div class="card-loading">Loading top matches for ${escapeHtml(userA.name)}...</div>`;
+
+  try {
+    const res = await fetch(`/api/lab/top/${userA.profile_id}?mode=${currentMode}`);
+    if (!res.ok) throw new Error("Failed to fetch top matches");
+    const items = await res.json();
+
+    listContainer.innerHTML = "";
+
+    if (items.length < 3) {
+      const noun = items.length === 1 ? "match" : "matches";
+      const reasonMsg =
+        items.length === 0
+          ? "No candidates qualified because others either did not opt into this mode, did not meet hard constraints, or did not meet exploratory compatibility criteria."
+          : "No other candidates qualified because the remaining profiles either did not opt into this mode, did not meet hard constraints, or did not meet exploratory compatibility criteria.";
+      noticeEl.innerHTML = `<span class="info-icon">ℹ️</span><span>Showing ${items.length} qualifying ${noun} (fewer than 3). ${reasonMsg}</span>`;
+      noticeEl.style.display = "flex";
+    }
+
+    items.forEach(item => {
+      const cardEl = document.createElement("div");
+      cardEl.className = "discovery-card";
+      renderDiscoveryCard(
+        item.discovery_card,
+        {
+          recommendation_status: item.recommendation_status,
+          confidence_tier: item.confidence_tier,
+          hard_constraints_passed: true,
+          is_recommended: true,
+        },
+        cardEl
+      );
+      listContainer.appendChild(cardEl);
+    });
+  } catch (err) {
+    listContainer.innerHTML = `<div class="card-loading error">Error loading top matches: ${escapeHtml(err.message)}</div>`;
+  }
+}
+
 // Candidate Discovery Grid
 async function loadCandidateGrid() {
   const userAId = document.getElementById("select-user-a").value;
@@ -470,7 +607,7 @@ async function loadCandidateGrid() {
   gridContainer.innerHTML = `<div class="card-loading">Ranking candidates for ${escapeHtml(userA.name)}...</div>`;
 
   try {
-    const res = await fetch(`/api/rank/${userA.profile_id}?mode=${currentMode}`);
+    const res = await fetch(`/api/lab/rank/${userA.profile_id}?mode=${currentMode}`);
     if (!res.ok) throw new Error("Failed to fetch candidate rankings");
     cachedRankings = await res.json();
     renderFilteredGrid();
@@ -482,6 +619,7 @@ async function loadCandidateGrid() {
 function renderFilteredGrid() {
   const gridContainer = document.getElementById("candidate-cards-grid");
   const filterPills = document.querySelectorAll(".filter-pill");
+  updateAllFilterLabel(cachedRankings.length);
 
   filterPills.forEach(pill => {
     pill.classList.remove("active");
@@ -491,7 +629,7 @@ function renderFilteredGrid() {
   const filtered = cachedRankings.filter(c => {
     if (currentFilter === "recommended") return c.is_recommended && c.recommendation_status === "recommended";
     if (currentFilter === "preliminary") return c.recommendation_status === "preliminary_match";
-    if (currentFilter === "filtered") return !c.is_recommended;
+    if (currentFilter === "filtered") return !c.is_recommended || c.recommendation_status === "not_opted_in";
     return true;
   });
 
@@ -503,7 +641,10 @@ function renderFilteredGrid() {
   gridContainer.innerHTML = filtered.map(c => {
     let badgeClass = "rec";
     let badgeText = "Recommended";
-    if (c.recommendation_status === "filtered_constraint") {
+    if (c.recommendation_status === "not_opted_in") {
+      badgeClass = "filtered";
+      badgeText = "Not opted in";
+    } else if (c.recommendation_status === "filtered_constraint") {
       badgeClass = "filtered";
       badgeText = "Filtered (Location/Age)";
     } else if (c.recommendation_status === "preliminary_match") {
@@ -515,7 +656,7 @@ function renderFilteredGrid() {
     }
 
     return `
-      <div class="candidate-card" onclick="selectCandidateFromGrid('${c.profile_id}')">
+      <div class="candidate-card" data-profile-id="${escapeHtml(c.profile_id)}">
         <div>
           <div class="cand-top">
             <span class="cand-name">${escapeHtml(c.name)}</span>
@@ -549,7 +690,7 @@ function selectCandidateFromGrid(candidateId) {
 // MBTI Assessment Lab
 async function loadMBTIQuestions() {
   try {
-    const res = await fetch("/api/mbti/questions");
+    const res = await fetch("/api/lab/mbti/questions");
     mbtiQuestions = await res.json();
     renderMBTIQuestions();
   } catch (err) {
@@ -569,10 +710,10 @@ function renderMBTIQuestions() {
           <div class="likert-scale">
             ${[1, 2, 3, 4, 5].map(val => `
               <button 
+                type="button"
                 class="likert-btn ${currentVal === val ? 'active' : ''}" 
-                data-qid="${q.id}" 
-                data-val="${val}"
-                onclick="setMBTIAnswer('${q.id}', ${val})">
+                data-qid="${escapeHtml(q.id)}" 
+                data-val="${val}">
                 ${val}
               </button>
             `).join("")}
@@ -608,7 +749,7 @@ function updateMBTIProgress() {
 
 async function recalculateLiveMBTI() {
   try {
-    const res = await fetch("/api/mbti/score", {
+    const res = await fetch("/api/lab/mbti/score", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ answers: mbtiAnswers }),
@@ -669,7 +810,7 @@ async function inspectCurrentProfile() {
   const container = document.getElementById("profile-details-display");
 
   try {
-    const res = await fetch(`/api/profiles/${profileId}`);
+    const res = await fetch(`/api/lab/profiles/${profileId}`);
     if (!res.ok) throw new Error("Could not load profile details");
     const p = await res.json();
 
@@ -691,7 +832,7 @@ async function inspectCurrentProfile() {
         <div class="section-box">
           <h4>Interests (${p.interests.length})</h4>
           <ul>
-            ${p.interests.map(i => `<li><strong>${escapeHtml(i.name)}</strong> (${i.curiosity_level.replace('_', ' ')})</li>`).join("") || '<li>None listed</li>'}
+            ${p.interests.map(i => `<li><strong>${escapeHtml(i.name)}</strong> (${escapeHtml(i.curiosity_level.replaceAll('_', ' '))})</li>`).join("") || '<li>None listed</li>'}
           </ul>
         </div>
 
@@ -705,9 +846,9 @@ async function inspectCurrentProfile() {
         <div class="section-box">
           <h4>Coping & Conflict</h4>
           ${p.coping_and_regulation ? `
-            <p style="font-size: 13px; margin-bottom: 6px;"><strong>Stress Mode:</strong> ${escapeHtml(p.coping_and_regulation.stress_response.primary_mode.replace('_', ' '))}</p>
-            <p style="font-size: 13px; margin-bottom: 6px;"><strong>Desired Support:</strong> ${escapeHtml(p.coping_and_regulation.desired_support_from_others.primary_style.replace('_', ' '))}</p>
-            <p style="font-size: 13px;"><strong>Conflict Style:</strong> ${escapeHtml(p.coping_and_regulation.conflict_style.disposition.replace('_', ' '))}</p>
+            <p style="font-size: 13px; margin-bottom: 6px;"><strong>Stress Mode:</strong> ${escapeHtml(p.coping_and_regulation.stress_response.primary_mode.replaceAll('_', ' '))}</p>
+            <p style="font-size: 13px; margin-bottom: 6px;"><strong>Desired Support:</strong> ${escapeHtml(p.coping_and_regulation.desired_support_from_others.primary_style.replaceAll('_', ' '))}</p>
+            <p style="font-size: 13px;"><strong>Conflict Style:</strong> ${escapeHtml(p.coping_and_regulation.conflict_style.disposition.replaceAll('_', ' '))}</p>
           ` : '<p style="color: var(--text-dim); font-size: 13px;">Omitted / Kept private</p>'}
         </div>
 
@@ -729,12 +870,12 @@ async function inspectCurrentProfile() {
 // Utilities
 function escapeHtml(str) {
   if (!str) return "";
-  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
-
-function escapeJsString(str) {
-  if (!str) return "";
-  return str.replace(/'/g, "\\'");
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function copyStarter(text, btn) {

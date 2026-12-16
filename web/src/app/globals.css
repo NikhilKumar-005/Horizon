@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+
+  --bg-canvas: #faf7f2;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f2ece3;
+  --border-hairline: #e4ddd2;
+  --text-primary: #1f1a17;
+  --text-secondary: #5a524b;
+  --text-muted: #756c63;
+  --accent: #b34e32;
+  --accent-hover: #9a4128;
+  --accent-foreground: #ffffff;
+  --accent-soft: #f6e6e0;
+  --status-warm: #2f6f5e;
+  --status-warm-soft: #e6f2ee;
+  --status-caution: #9a5b13;
+  --status-caution-soft: #fbf0e1;
+  --danger: #a63329;
+  --danger-soft: #fae8e6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg-canvas: #151311;
+    --bg-surface: #1e1b18;
+    --bg-subtle: #28231f;
+    --border-hairline: #352f2a;
+    --text-primary: #f4efe8;
+    --text-secondary: #c2b9ae;
+    --text-muted: #9d9388;
+    --accent: #e07a5f;
+    --accent-hover: #ec8f76;
+    --accent-foreground: #151311;
+    --accent-soft: #33211b;
+    --status-warm: #6fb59f;
+    --status-warm-soft: #1a2d27;
+    --status-caution: #e3a857;
+    --status-caution-soft: #302415;
+    --danger: #ea786c;
+    --danger-soft: #331c1a;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: #151311;
+  --bg-surface: #1e1b18;
+  --bg-subtle: #28231f;
+  --border-hairline: #352f2a;
+  --text-primary: #f4efe8;
+  --text-secondary: #c2b9ae;
+  --text-muted: #9d9388;
+  --accent: #e07a5f;
+  --accent-hover: #ec8f76;
+  --accent-foreground: #151311;
+  --accent-soft: #33211b;
+  --status-warm: #6fb59f;
+  --status-warm-soft: #1a2d27;
+  --status-caution: #e3a857;
+  --status-caution-soft: #302415;
+  --danger: #ea786c;
+  --danger-soft: #331c1a;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+html {
+  accent-color: var(--accent);
+}
+
+body {
+  background-color: var(--bg-canvas);
+  background-image: radial-gradient(
+    ellipse 80% 50% at 50% -10%,
+    color-mix(in srgb, var(--accent) 7%, transparent),
+    transparent
+  );
+  color: var(--text-primary);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+.font-serif-display {
+  font-family: var(--font-serif), Georgia, serif;
+}
+
+.editorial-prose {
+  max-width: 65ch;
+  text-wrap: pretty;
+}
+
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
