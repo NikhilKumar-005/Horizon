@@ -408,7 +408,7 @@ const HeroScene: React.FC<HeroSceneProps> = ({
   );
 };
 
-export interface HeroCanvasProps {
+interface HeroCanvasProps {
   heroProgressRef: React.MutableRefObject<number>;
   heroOpacityRef: React.MutableRefObject<number>;
   dawnProgressRef: React.MutableRefObject<number>;
@@ -418,7 +418,7 @@ export interface HeroCanvasProps {
   reducedMotion: boolean;
 }
 
-export const HeroCanvas: React.FC<HeroCanvasProps> = (props) => {
+const HeroCanvas: React.FC<HeroCanvasProps> = (props) => {
   return (
     <Canvas
       dpr={[1, 1.75]}

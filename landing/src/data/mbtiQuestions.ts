@@ -500,7 +500,7 @@ export const DIMENSION_LABELS: Record<
   },
 };
 
-export function clarityFromMagnitude(absLean: number): MbtiClarity {
+function clarityFromMagnitude(absLean: number): MbtiClarity {
   if (absLean >= 0.58) return 'Clear';
   if (absLean >= 0.28) return 'Moderate';
   return 'Slight';

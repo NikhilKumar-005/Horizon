@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export const pointFieldVertexShader = /* glsl */ `
+const pointFieldVertexShader = /* glsl */ `
   attribute float aScale;
   attribute float aTone;
   attribute float aPhase;
@@ -44,7 +44,7 @@ export const pointFieldVertexShader = /* glsl */ `
   }
 `;
 
-export const pointFieldFragmentShader = /* glsl */ `
+const pointFieldFragmentShader = /* glsl */ `
   precision highp float;
 
   varying float vAlpha;

@@ -43,8 +43,14 @@ export const DemoMatchPage: React.FC = () => {
   const judgeMode = useDemoStore((s) => s.judgeMode);
   const setInspectingStudentId = useDemoStore((s) => s.setInspectingStudentId);
 
-  const baseAnchor = resolveEffectiveAnchor({ activeUserId, customProfile, profileOverrides: {} });
-  const effectiveAnchor = resolveEffectiveAnchor({ activeUserId, customProfile, profileOverrides });
+  const baseAnchor = useMemo(
+    () => resolveEffectiveAnchor({ activeUserId, customProfile, profileOverrides: {} }),
+    [activeUserId, customProfile]
+  );
+  const effectiveAnchor = useMemo(
+    () => resolveEffectiveAnchor({ activeUserId, customProfile, profileOverrides }),
+    [activeUserId, customProfile, profileOverrides]
+  );
   const candidate = id ? findStudentById(id) : undefined;
 
   const [activeTab, setActiveTab] = useState<MatchLensTabId>('sharedGround');

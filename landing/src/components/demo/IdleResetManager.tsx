@@ -2,8 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDemoStore } from '../../store/demoStore';
 
-export const IDLE_TIMEOUT_MS = 20 * 60 * 1000;
-export const IDLE_WARNING_SECONDS = 30;
+const IDLE_TIMEOUT_MS = 20 * 60 * 1000;
+const IDLE_WARNING_SECONDS = 30;
 
 export const IdleResetManager: React.FC<{
   idleTimeoutMs?: number;

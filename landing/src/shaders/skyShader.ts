@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export const skyVertexShader = /* glsl */ `
+const skyVertexShader = /* glsl */ `
   varying vec2 vUv;
 
   void main() {
@@ -9,7 +9,7 @@ export const skyVertexShader = /* glsl */ `
   }
 `;
 
-export const skyFragmentShader = /* glsl */ `
+const skyFragmentShader = /* glsl */ `
   precision highp float;
 
   varying vec2 vUv;

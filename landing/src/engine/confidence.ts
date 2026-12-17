@@ -92,9 +92,9 @@ export function evaluatePairConfidence(
   const candDepth =
     (candidate.insights?.length ?? 0) + (candidate.stances?.length ?? 0) + (candidate.depth ?? 0);
 
-  let tier: 'Emerging' | 'Solid' | 'Strong' = 'Emerging';
-  let internalScore = 0.4;
-  let dotLevel: 1 | 2 | 3 | 4 = 2;
+  let tier: 'Emerging' | 'Solid' | 'Strong';
+  let internalScore: number;
+  let dotLevel: 1 | 2 | 3 | 4;
 
   const strongDepth =
     minAnswered >= 13 &&

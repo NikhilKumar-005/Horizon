@@ -27,7 +27,7 @@ interface InsightSpec {
   confirmed?: boolean;
 }
 
-export interface RichStudentSupplement {
+interface RichStudentSupplement {
   disputed?: MbtiDimension[];
   contextNotes?: { questionId: string; prompt: string; note: string }[];
   insights: InsightSpec[];
@@ -92,7 +92,7 @@ function buildInsights(studentId: string, specs: InsightSpec[]): StudentInsight[
   }));
 }
 
-export const PERSONA_SUPPLEMENTS: Record<string, RichStudentSupplement> = {
+const PERSONA_SUPPLEMENTS: Record<string, RichStudentSupplement> = {
   aarav: {
     disputed: [],
     contextNotes: [

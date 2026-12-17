@@ -308,7 +308,7 @@ function buildNeutralInterpretation(topic: GuideTopicId, userText: string): stri
   }
 }
 
-export function extractInsightFromTurn(
+function extractInsightFromTurn(
   topic: GuideTopicId,
   userText: string,
   opts?: { userConfirmed?: boolean; customInterpretation?: string; themeOverride?: InsightTheme }
@@ -330,7 +330,7 @@ export function extractInsightFromTurn(
   };
 }
 
-export function detectMbtiMismatch(
+function detectMbtiMismatch(
   userText: string,
   mbtiResult: MbtiAssessmentProfile | null,
   alreadyCrossChecked: MbtiDimension[]

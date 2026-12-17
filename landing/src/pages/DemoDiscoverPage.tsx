@@ -69,6 +69,7 @@ export const DemoDiscoverPage: React.FC = () => {
   const resetDiscoveriesOnly = useDemoStore((s) => s.resetDiscoveriesOnly);
 
   const anchor = resolveEffectiveAnchor({ activeUserId, customProfile, profileOverrides });
+  const hasAnchor = Boolean(anchor);
   const anchorConfidence = anchor ? assessAnchorConfidence(anchor) : null;
 
   const [scanning, setScanning] = useState(false);
@@ -103,7 +104,7 @@ export const DemoDiscoverPage: React.FC = () => {
 
   // First arrival reveal so judges reach a real match in <15s cleanly
   useEffect(() => {
-    if (!anchor) return;
+    if (!hasAnchor) return;
     if (discoveredResult) return;
 
     if (reducedMotion) {
@@ -125,7 +126,7 @@ export const DemoDiscoverPage: React.FC = () => {
     }, 950);
 
     return () => window.clearTimeout(timer);
-  }, [anchor?.id, discoveredResult, reducedMotion, runDiscoverySession, selectedMode]);
+  }, [hasAnchor, discoveredResult, reducedMotion, runDiscoverySession, selectedMode]);
 
   const triggerNextDiscovery = async (nextMode: LookingForMode | 'all') => {
     if (discoveriesUsed >= 2) return;

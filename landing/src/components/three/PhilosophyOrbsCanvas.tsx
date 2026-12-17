@@ -243,14 +243,14 @@ const OrbsScene: React.FC<OrbsSceneProps> = ({ proximity, mode, isMobile, reduce
   );
 };
 
-export interface PhilosophyOrbsCanvasProps {
+interface PhilosophyOrbsCanvasProps {
   proximity: number;
   mode: OrbsMode;
   isMobile: boolean;
   reducedMotion: boolean;
 }
 
-export const PhilosophyOrbsCanvas: React.FC<PhilosophyOrbsCanvasProps> = (props) => {
+const PhilosophyOrbsCanvas: React.FC<PhilosophyOrbsCanvasProps> = (props) => {
   return (
     <Canvas
       dpr={[1, 1.75]}

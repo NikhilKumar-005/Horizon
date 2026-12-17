@@ -30,7 +30,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 const HeroCanvas = lazy(() => import('../components/three/HeroCanvas'));
 
-export function LandingPage() {
+function LandingPage() {
   const { isMobile, isFinePointer, reducedMotion } = useDeviceCapabilities();
   const [waitlistOpen, setWaitlistOpen] = useState(false);
   const [mountHeroCanvas, setMountHeroCanvas] = useState(false);

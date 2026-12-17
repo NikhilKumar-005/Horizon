@@ -62,10 +62,27 @@ export default defineConfig({
     target: 'esnext',
     rollupOptions: {
       output: {
-        manualChunks: {
-          react: ['react', 'react-dom'],
-          motion: ['framer-motion', 'gsap', 'lenis'],
-          three: ['three', '@react-three/fiber', '@react-three/drei', '@react-three/postprocessing', 'postprocessing'],
+        manualChunks(id) {
+          if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/')) {
+            return 'react';
+          }
+          if (
+            id.includes('node_modules/framer-motion') ||
+            id.includes('node_modules/gsap') ||
+            id.includes('node_modules/lenis')
+          ) {
+            return 'motion';
+          }
+          if (
+            id.includes('node_modules/three') ||
+            id.includes('node_modules/@react-three/') ||
+            id.includes('node_modules/postprocessing') ||
+            id.includes('node_modules/n8ao') ||
+            id.includes('node_modules/maath')
+          ) {
+            return 'three';
+          }
+          return undefined;
         },
       },
     },

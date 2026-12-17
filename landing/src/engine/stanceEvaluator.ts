@@ -3,7 +3,6 @@ import type {
   EvidenceItem,
   InsightTheme,
   InsightVisibility,
-  StudentInsight,
   StudentProfile,
   StudentStance,
 } from './types';
@@ -44,7 +43,7 @@ export function resolveConsentField(
   };
 }
 
-export function formatStanceQuote(
+function formatStanceQuote(
   stance: StudentStance
 ): { quote: string; visibility: InsightVisibility } {
   if (stance.visibility === 'matching_only') {
@@ -76,7 +75,7 @@ const CURIOUS_RESPECTFUL_RX =
 const HOSTILE_RX =
   /stupid|weak|idiots|win at all costs|crush|always wrong|never listen|pathetic/i;
 
-export function computeReasoningSimilarity(aText: string, bText: string): number {
+function computeReasoningSimilarity(aText: string, bText: string): number {
   const aTokens = new Set(tokenizeConcepts(aText));
   const bTokens = tokenizeConcepts(bText);
 
@@ -102,7 +101,7 @@ export function computeReasoningSimilarity(aText: string, bText: string): number
   return Math.min(1, tokenJaccard * 0.55 + themeOverlap * 0.65);
 }
 
-export function isCuriousRespectfulReasoning(text: string): boolean {
+function isCuriousRespectfulReasoning(text: string): boolean {
   if (!text.trim() || HOSTILE_RX.test(text)) return false;
   return CURIOUS_RESPECTFUL_RX.test(text);
 }
@@ -205,17 +204,4 @@ export function evaluateStancePairs(
     alignedScoreDelta: Math.min(0.42, alignedScoreDelta),
     complementaryScoreDelta: Math.min(0.32, complementaryScoreDelta),
   };
-}
-
-export function extractInsightThemeQuote(
-  profile: StudentProfile,
-  theme: InsightTheme,
-  fallbackRaw: string
-): { quote: string; visibility?: InsightVisibility } {
-  const ins: StudentInsight | undefined = profile.insights?.find((i) => i.theme === theme);
-  if (!ins) return { quote: fallbackRaw };
-  if (ins.visibility === 'matching_only') {
-    return { quote: ins.interpretation, visibility: 'matching_only' };
-  }
-  return { quote: ins.quote, visibility: 'quotable' };
 }

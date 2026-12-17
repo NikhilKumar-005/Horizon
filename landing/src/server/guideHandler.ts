@@ -11,7 +11,7 @@ import type {
   StudentInsight,
 } from '../engine/types';
 
-export const VALID_INSIGHT_THEMES: InsightTheme[] = [
+const VALID_INSIGHT_THEMES: InsightTheme[] = [
   'Values',
   'Communication',
   'Under stress',
@@ -21,7 +21,7 @@ export const VALID_INSIGHT_THEMES: InsightTheme[] = [
   'What I want from connections',
 ];
 
-export const VALID_GUIDE_TOPICS: GuideTopicId[] = [
+const VALID_GUIDE_TOPICS: GuideTopicId[] = [
   'values',
   'difficult_moment',
   'support_rhythm',
@@ -64,7 +64,7 @@ Return strictly valid JSON matching the requested schema:
   "resolvedCrossCheckDim": "<EI | SN | TF | JP | none>"
 }`;
 
-export interface GuideConversationTurn {
+interface GuideConversationTurn {
   sender: 'guide' | 'user' | 'stance';
   text: string;
   topic?: string;
@@ -91,7 +91,7 @@ export interface GuideApiSuccessResponse {
   provider: 'gemini' | 'openai' | 'safety';
 }
 
-export interface GuideApiFallbackResponse {
+interface GuideApiFallbackResponse {
   fallback: true;
   reason: 'no_api_key' | 'invalid_request' | 'upstream_error' | 'upstream_timeout';
 }

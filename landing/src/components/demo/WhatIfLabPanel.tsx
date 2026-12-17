@@ -47,7 +47,7 @@ export const WhatIfLabPanel: React.FC<WhatIfLabPanelProps> = ({
   // Sync draft cleanly when user resets or switches persona
   useEffect(() => {
     setDraft(deriveInitialWhatIfDraft(effectiveAnchor));
-  }, [effectiveAnchor.id, profileOverrides]);
+  }, [effectiveAnchor, profileOverrides]);
 
   const hasOverrides = Object.keys(profileOverrides).length > 0;
   const activeDraftCurrent = deriveInitialWhatIfDraft(effectiveAnchor);
