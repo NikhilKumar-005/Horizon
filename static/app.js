@@ -9,6 +9,7 @@ let cachedRankings = [];
 let latestEvaluateRequestId = 0;
 
 document.addEventListener("DOMContentLoaded", async () => {
+  initTheme();
   initTabs();
   initPresets();
   initViewSwitch();
@@ -16,11 +17,26 @@ document.addEventListener("DOMContentLoaded", async () => {
   await loadProfiles();
   await loadModes();
   await loadMBTIQuestions();
-  
-  // Set default initial selection and run first evaluation
+
   selectDefaultPair();
   evaluateCurrentPair();
 });
+
+function initTheme() {
+  const saved = window.localStorage.getItem("horizon-lab-theme") || "dark";
+  document.documentElement.setAttribute("data-theme", saved);
+  const btn = document.getElementById("btn-lab-theme");
+  if (btn) {
+    btn.textContent = saved === "dark" ? "Light mode" : "Dark mode";
+    btn.addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme") || "dark";
+      const next = cur === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      window.localStorage.setItem("horizon-lab-theme", next);
+      btn.textContent = next === "dark" ? "Light mode" : "Dark mode";
+    });
+  }
+}
 
 function initDelegatedHandlers() {
   document.querySelector(".main-content").addEventListener("click", (e) => {
@@ -70,11 +86,15 @@ function initTabs() {
 
 // Perspective View Switch (Discovery Card vs Engine Diagnostics)
 function initViewSwitch() {
-  const switchBtns = document.querySelectorAll(".switch-btn");
-  switchBtns.forEach(btn => {
+  const viewSwitchBtns = document.querySelectorAll(".switch-btn");
+  viewSwitchBtns.forEach(btn => {
     btn.addEventListener("click", () => {
-      switchBtns.forEach(b => b.classList.remove("active"));
+      viewSwitchBtns.forEach(b => {
+        b.classList.remove("active");
+        b.setAttribute("aria-selected", "false");
+      });
       btn.classList.add("active");
+      btn.setAttribute("aria-selected", "true");
 
       const view = btn.dataset.view;
       document.querySelectorAll(".view-content").forEach(v => v.classList.remove("active"));
@@ -259,7 +279,7 @@ async function evaluateCurrentPair() {
     if (requestId !== latestEvaluateRequestId) return;
 
     renderDiscoveryCard(data.discovery_card, data.diagnostics);
-    renderDiagnostics(data.diagnostics, data.user_a_summary, data.user_b_summary);
+    renderDiagnostics(data.diagnostics, data.user_a_summary, data.user_b_summary, data.discovery_card);
   } catch (err) {
     if (requestId !== latestEvaluateRequestId) return;
     cardContainer.innerHTML = `<div class="card-loading error">Error evaluating pair: ${err.message}</div>`;
@@ -294,8 +314,8 @@ function renderDiscoveryCard(card, diag, targetContainer = null) {
   let html = `
     <div class="card-hero">
       <div class="card-title-group">
-        <h3>${escapeHtml(card.headline)}</h3>
-        <div class="card-headline-sub">Featuring ${escapeHtml(card.target_name)}${card.target_headline ? ' • ' + escapeHtml(card.target_headline) : ''}</div>
+        <h2>${escapeHtml(card.headline)}</h2>
+        <div class="card-headline-sub">Featuring ${escapeHtml(card.target_name)}${card.target_headline ? ' · ' + escapeHtml(card.target_headline) : ''}</div>
       </div>
       <div class="card-badge ${badgeClass}">${badgeText}</div>
     </div>
@@ -305,7 +325,6 @@ function renderDiscoveryCard(card, diag, targetContainer = null) {
     const reasonText = diag.filter_reason || card.transparency_note || "Not recommended for this matching mode.";
     html += `
       <div class="card-transparency-footer">
-        <span>🛡️</span>
         <span>${escapeHtml(reasonText)}</span>
       </div>
     `;
@@ -315,11 +334,10 @@ function renderDiscoveryCard(card, diag, targetContainer = null) {
 
   html += `<div class="card-sections-grid">`;
 
-  // Shared Ground
   if (card.shared_ground && card.shared_ground.length > 0) {
     html += `
-      <div class="section-box">
-        <h4>🌱 Shared Ground</h4>
+      <div class="section-block">
+        <h3>Shared Ground</h3>
         <ul>
           ${card.shared_ground.map(i => `<li>${escapeHtml(i)}</li>`).join("")}
         </ul>
@@ -327,11 +345,10 @@ function renderDiscoveryCard(card, diag, targetContainer = null) {
     `;
   }
 
-  // Aligned Perspectives
   if (card.aligned_perspectives && card.aligned_perspectives.length > 0) {
     html += `
-      <div class="section-box">
-        <h4>🧭 Aligned Perspectives</h4>
+      <div class="section-block">
+        <h3>Aligned Perspectives</h3>
         <ul>
           ${card.aligned_perspectives.map(i => `<li>${escapeHtml(i)}</li>`).join("")}
         </ul>
@@ -339,11 +356,10 @@ function renderDiscoveryCard(card, diag, targetContainer = null) {
     `;
   }
 
-  // Complementary Dynamics
   if (card.complementary_dynamics && card.complementary_dynamics.length > 0) {
     html += `
-      <div class="section-box">
-        <h4>⚡ Complementary Dynamics</h4>
+      <div class="section-block">
+        <h3>Complementary Dynamics</h3>
         <ul>
           ${card.complementary_dynamics.map(i => `<li>${escapeHtml(i)}</li>`).join("")}
         </ul>
@@ -351,11 +367,10 @@ function renderDiscoveryCard(card, diag, targetContainer = null) {
     `;
   }
 
-  // Practical Readiness
   if (card.practical_readiness && card.practical_readiness.length > 0) {
     html += `
-      <div class="section-box">
-        <h4>🗓️ Practical Readiness</h4>
+      <div class="section-block">
+        <h3>Practical Readiness</h3>
         <ul>
           ${card.practical_readiness.map(i => `<li>${escapeHtml(i)}</li>`).join("")}
         </ul>
@@ -363,11 +378,10 @@ function renderDiscoveryCard(card, diag, targetContainer = null) {
     `;
   }
 
-  // Differences Worth Exploring
   if (card.differences_worth_exploring && card.differences_worth_exploring.length > 0) {
     html += `
-      <div class="section-box" style="grid-column: span 2;">
-        <h4>🔍 Differences Worth Exploring</h4>
+      <div class="section-block" style="grid-column: 1 / -1;">
+        <h3>Differences Worth Exploring</h3>
         <ul>
           ${card.differences_worth_exploring.map(i => `<li>${escapeHtml(i)}</li>`).join("")}
         </ul>
@@ -375,25 +389,23 @@ function renderDiscoveryCard(card, diag, targetContainer = null) {
     `;
   }
 
-  html += `</div>`; // Close grid
+  html += `</div>`;
 
-  // Shared Life Lesson
   if (card.shared_life_insight) {
     html += `
       <div class="lesson-quote-card">
-        <div class="quote-title">💡 A Lesson Learned They Chose to Share</div>
+        <div class="quote-title">A Lesson Learned They Chose to Share</div>
         <div class="quote-text">"${escapeHtml(card.shared_life_insight)}"</div>
       </div>
     `;
   }
 
-  // Conversation Starters
   if (card.conversation_starters && card.conversation_starters.length > 0) {
     html += `
       <div class="starters-box">
-        <h4>💬 Thoughtful Conversation Starters</h4>
+        <h3>Thoughtful Conversation Starters</h3>
         <div class="starters-list">
-          ${card.conversation_starters.map((starter, idx) => `
+          ${card.conversation_starters.map(starter => `
             <div class="starter-item">
               <span>"${escapeHtml(starter)}"</span>
               <button type="button" class="btn-copy-starter" data-starter="${escapeHtml(starter)}">Copy</button>
@@ -404,10 +416,8 @@ function renderDiscoveryCard(card, diag, targetContainer = null) {
     `;
   }
 
-  // Transparency Footer
   html += `
     <div class="card-transparency-footer">
-      <span>🛡️</span>
       <span>${escapeHtml(card.transparency_note)}</span>
     </div>
   `;
@@ -415,78 +425,119 @@ function renderDiscoveryCard(card, diag, targetContainer = null) {
   container.innerHTML = html;
 }
 
-// Render Engine Diagnostics & Inspector (Internal metrics for testing)
-function renderDiagnostics(diag, userA, userB) {
+function toWholePct(val) {
+  if (typeof val !== "number" || Number.isNaN(val)) return 0;
+  return Math.max(0, Math.min(100, Math.round(val * 100)));
+}
+
+// Render Engine Diagnostics & Inspector (Whole-% scores, Factor Breakdown, Keyword Comparison)
+function renderDiagnostics(diag, userA, userB, card) {
   const container = document.getElementById("diagnostics-card");
 
-  const compPct = (diag.compatibility_score * 100).toFixed(1) + "%";
-  const confPct = (diag.confidence_score * 100).toFixed(1) + "%";
-  const rankVal = (diag.internal_rank_score * 100).toFixed(1);
+  const compInt = toWholePct(diag.compatibility_score);
+  const confInt = toWholePct(diag.confidence_score);
+  const rankInt = toWholePct(diag.internal_rank_score);
+
+  const dims = diag.dimension_breakdown || {};
+  const simDim = dims.similarity || {};
+  const simEval = Boolean(simDim.is_evaluated && simDim.score !== null);
+  const simInt = simEval ? toWholePct(simDim.score) : 0;
+
+  const radius = 44;
+  const circumference = 2 * Math.PI * radius;
+  const strokeOffset = circumference - (compInt / 100) * circumference;
+
+  let compareInsight = "HORIZON evaluates deeper values, complementary skills, and rhythm alongside shared interests.";
+  if (simEval && compInt - simInt >= 25) {
+    compareInsight = `Hidden Gem signature: naive keyword matching sees only ${simInt}% overlap, while full compatibility reaches ${compInt}% through aligned values, skills, and support style.`;
+  } else if (simEval && simInt - compInt >= 18) {
+    compareInsight = `Superficial Trap signature: naive keyword overlap looks high (${simInt}%), yet deeper compatibility drops to ${compInt}% once value friction or coping mismatches apply.`;
+  }
 
   let html = `
     <div class="diag-header">
       <div>
-        <h3>Internal Engine Diagnostics</h3>
-        <p style="font-size: 13px; color: var(--text-muted); margin-top: 2px;">
-          Evaluating <strong>${escapeHtml(userA.name)}</strong> vs <strong>${escapeHtml(userB.name)}</strong> in <code>${currentMode}</code>
+        <h2>Engine Diagnostics &amp; Factor Breakdown</h2>
+        <p style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 2px;">
+          Evaluating <strong>${escapeHtml(userA.name)}</strong> vs <strong>${escapeHtml(userB.name)}</strong> in <code>${escapeHtml(currentMode)}</code>
         </p>
       </div>
       <div>
         <span class="status-badge ${diag.is_recommended ? 'rec' : 'below'}">
-          ${diag.recommendation_status.toUpperCase()}
+          ${escapeHtml(diag.recommendation_status.replaceAll('_', ' ').toUpperCase())}
         </span>
       </div>
     </div>
 
-    <!-- Overview Metrics Row -->
-    <div class="metrics-overview-row">
-      <div class="metric-pill">
-        <div class="metric-label">Observed Compatibility</div>
-        <div class="metric-value">${compPct}</div>
-        <div class="metric-sub">On evaluated dimensions only</div>
-      </div>
-      <div class="metric-pill">
-        <div class="metric-label">Evidence Confidence</div>
-        <div class="metric-value">${confPct}</div>
-        <div class="metric-sub">Tier: ${diag.confidence_tier.toUpperCase()}</div>
-      </div>
-      <div class="metric-pill">
-        <div class="metric-label">Internal Rank Composite</div>
-        <div class="metric-value">${rankVal}</div>
-        <div class="metric-sub">Used for candidate sorting</div>
-      </div>
-      <div class="metric-pill">
-        <div class="metric-label">Hard Constraints</div>
-        <div class="metric-value" style="color: ${diag.hard_constraints_passed ? 'var(--accent-emerald)' : 'var(--accent-rose)'};">
-          ${diag.hard_constraints_passed ? 'PASSED' : 'VIOLATED'}
+    <div class="diag-hero-summary">
+      <div class="score-ring-wrap" aria-label="Observed compatibility ${compInt}%">
+        <svg class="score-ring-svg" width="112" height="112" viewBox="0 0 112 112" aria-hidden="true">
+          <circle cx="56" cy="56" r="${radius}" fill="none" stroke="var(--bg-subtle)" stroke-width="10" />
+          <circle cx="56" cy="56" r="${radius}" fill="none" stroke="var(--accent)" stroke-width="10"
+            stroke-linecap="round"
+            stroke-dasharray="${circumference.toFixed(1)}"
+            stroke-dashoffset="${strokeOffset.toFixed(1)}" />
+        </svg>
+        <div class="score-ring-value">
+          <span class="score-ring-pct">${compInt}%</span>
+          <span class="score-ring-caption">Match Fit</span>
         </div>
-        <div class="metric-sub">${diag.hard_constraint_violations.length} violation(s)</div>
       </div>
+
+      <div class="metrics-overview-row">
+        <div class="metric-pill">
+          <div class="metric-label">Evidence Confidence</div>
+          <div class="metric-value">${confInt}%</div>
+          <div class="metric-sub">Tier: ${escapeHtml((diag.confidence_tier || '').toUpperCase())}</div>
+        </div>
+        <div class="metric-pill">
+          <div class="metric-label">Internal Rank Composite</div>
+          <div class="metric-value">${rankInt}%</div>
+          <div class="metric-sub">Used for sorting only</div>
+        </div>
+        <div class="metric-pill">
+          <div class="metric-label">Hard Constraints</div>
+          <div class="metric-value" style="color: ${diag.hard_constraints_passed ? 'var(--status-warm)' : 'var(--danger)'};">
+            ${diag.hard_constraints_passed ? 'PASSED' : 'FILTERED'}
+          </div>
+          <div class="metric-sub">${diag.hard_constraint_violations.length} violation(s)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="keyword-compare-box">
+      <div>
+        <div class="compare-col-label">Naive Interest / Keyword Similarity</div>
+        <div class="compare-col-pct">${simEval ? simInt + '%' : 'N/A'}</div>
+      </div>
+      <div>
+        <div class="compare-col-label">HORIZON Multi-Dimensional Fit</div>
+        <div class="compare-col-pct" style="color: var(--accent-ink);">${compInt}%</div>
+      </div>
+      <div class="compare-note">${escapeHtml(compareInsight)}</div>
     </div>
   `;
 
-  // Hard constraint violations or mode eligibility notice if any
   if (!diag.hard_constraints_passed) {
     html += `
-      <div style="background: rgba(244, 63, 94, 0.1); border: 1px solid rgba(244, 63, 94, 0.3); border-radius: var(--radius-md); padding: 14px; margin-bottom: 24px; color: #fecdd3; font-size: 13px;">
+      <div style="background: var(--danger-bg); border: 1px solid color-mix(in oklch, var(--danger) 35%, transparent); border-radius: var(--radius-md); padding: 14px; margin-bottom: 20px; color: var(--danger); font-size: 0.875rem;">
         <strong>Constraint Violation:</strong> ${escapeHtml(diag.filter_reason || '')}
       </div>
     `;
   } else if (diag.recommendation_status === "not_opted_in") {
     html += `
-      <div style="background: rgba(244, 63, 94, 0.1); border: 1px solid rgba(244, 63, 94, 0.3); border-radius: var(--radius-md); padding: 14px; margin-bottom: 24px; color: #fecdd3; font-size: 13px;">
+      <div style="background: var(--danger-bg); border: 1px solid color-mix(in oklch, var(--danger) 35%, transparent); border-radius: var(--radius-md); padding: 14px; margin-bottom: 20px; color: var(--danger); font-size: 0.875rem;">
         <strong>Mode Eligibility:</strong> ${escapeHtml(diag.filter_reason || '')}
       </div>
     `;
   }
 
-  // Dimensions Table
   html += `
-    <h4 style="font-family: var(--font-heading); margin-bottom: 12px;">Multi-Dimensional Breakdown & Active Weights</h4>
+    <h3 style="font-family: var(--font-display); margin-bottom: 12px; font-size: 1.125rem;">Contributing Factors, Helped &amp; Hurt</h3>
     <table class="dimensions-breakdown-table">
       <thead>
         <tr>
-          <th>Dimension</th>
+          <th>Factor</th>
           <th>Status</th>
           <th>Configured / Effective weight</th>
           <th>Score</th>
@@ -496,7 +547,6 @@ function renderDiagnostics(diag, userA, userB) {
       <tbody>
   `;
 
-  const dims = diag.dimension_breakdown;
   const activeWeightSum = Object.values(dims).reduce((sum, dimData) => {
     const isEval = dimData.is_evaluated && dimData.score !== null;
     return isEval ? sum + (dimData.weight || 0) : sum;
@@ -504,26 +554,59 @@ function renderDiagnostics(diag, userA, userB) {
 
   for (const [dimKey, dimData] of Object.entries(dims)) {
     const isEval = dimData.is_evaluated && dimData.score !== null;
-    const scoreVal = isEval ? (dimData.score * 100).toFixed(1) + "%" : "Omitted / Unknown";
-    const barWidth = isEval ? (dimData.score * 100).toFixed(0) + "%" : "0%";
-    const configuredWeightVal = (dimData.weight * 100).toFixed(0) + "%";
+    const scorePct = isEval ? toWholePct(dimData.score) : 0;
+    const scoreVal = isEval ? `${scorePct}%` : "Unobserved";
+    const configuredWeightVal = `${toWholePct(dimData.weight)}%`;
     const effectiveWeightVal = isEval && activeWeightSum > 0
-      ? ((dimData.weight / activeWeightSum) * 100).toFixed(1) + "%"
+      ? `${Math.round((dimData.weight / activeWeightSum) * 100)}%`
       : "—";
+
+    const det = dimData.details || {};
+    const diffs = (card && Array.isArray(card.differences_worth_exploring)) ? card.differences_worth_exploring : [];
+    let helped = [];
+    let hurt = [];
+    if (dimKey === "similarity") {
+      helped = (card?.shared_ground || []).slice(0, 3);
+      if (isEval && det.shared_interests_count === 0) {
+        hurt = ["No tagged interest overlap (0% naive keyword match)"];
+      }
+    } else if (dimKey === "alignment") {
+      helped = (card?.aligned_perspectives || []).slice(0, 3);
+      hurt = diffs.filter(d => /conflict|tension|difference|aligned/i.test(d)).slice(0, 2);
+    } else if (dimKey === "complementarity") {
+      helped = (card?.complementary_dynamics || []).slice(0, 3);
+      hurt = diffs.filter(d => /stress|pacing|space|support|style/i.test(d)).slice(0, 2);
+    } else if (dimKey === "practical_fit") {
+      helped = (card?.practical_readiness || []).slice(0, 3);
+      hurt = (diag.hard_constraint_violations || []).length
+        ? diag.hard_constraint_violations.slice(0, 2)
+        : diffs.filter(d => /window|free time|remote|campus|schedule/i.test(d)).slice(0, 2);
+    }
+    if (!isEval) {
+      hurt = ["Not evaluated (insufficient verified signals)"];
+    }
 
     html += `
       <tr>
-        <td style="font-weight: 600; text-transform: capitalize;">${escapeHtml(dimKey.replaceAll('_', ' '))}</td>
+        <td style="font-weight: 600; text-transform: capitalize;">
+          <div>${escapeHtml(dimKey.replaceAll('_', ' '))}</div>
+          ${(helped.length || hurt.length) ? `
+            <div class="factor-evidence-row">
+              ${helped.map(item => `<span class="factor-pill-pos">+ ${escapeHtml(String(item).replaceAll('_', ' '))}</span>`).join("")}
+              ${hurt.map(item => `<span class="factor-pill-neg">- ${escapeHtml(String(item).replaceAll('_', ' '))}</span>`).join("")}
+            </div>
+          ` : ""}
+        </td>
         <td>
-          <span style="font-size: 11px; padding: 2px 6px; border-radius: 4px; background: ${isEval ? 'rgba(16, 185, 129, 0.15); color: var(--accent-emerald);' : 'rgba(245, 158, 11, 0.15); color: var(--accent-amber);'}">
+          <span style="font-size: 0.8125rem; padding: 3px 8px; border-radius: var(--radius-xs); font-weight: 600; background: ${isEval ? 'var(--status-warm-bg); color: var(--status-warm);' : 'var(--status-caution-bg); color: var(--status-caution);'}">
             ${isEval ? 'Evaluated' : 'Unobserved'}
           </span>
         </td>
-        <td style="font-family: var(--font-mono);">${configuredWeightVal} / ${effectiveWeightVal}</td>
-        <td style="font-family: var(--font-mono); font-weight: 600;">${scoreVal}</td>
+        <td class="mono-num">${configuredWeightVal} / ${effectiveWeightVal}</td>
+        <td class="mono-num">${scoreVal}</td>
         <td class="dim-bar-cell">
           <div class="progress-track">
-            <div class="progress-fill" style="width: ${barWidth}; ${!isEval ? 'background: #64748b;' : ''}"></div>
+            <div class="progress-fill" style="width: ${scorePct}%; ${!isEval ? 'background: var(--border-strong);' : ''}"></div>
           </div>
         </td>
       </tr>
@@ -532,11 +615,10 @@ function renderDiagnostics(diag, userA, userB) {
 
   html += `</tbody></table>`;
 
-  // Unknowns / Missing data notice
   if (diag.unknowns && diag.unknowns.length > 0) {
     html += `
       <div class="unknowns-box">
-        <h5>Information Kept Private or Unspecified (${diag.unknowns.length} item(s)):</h5>
+        <h3>Information Kept Private or Unspecified (${diag.unknowns.length} item(s)):</h3>
         <ul>
           ${diag.unknowns.map(u => `<li>${escapeHtml(u)}</li>`).join("")}
         </ul>
@@ -573,7 +655,7 @@ async function loadTopMatches() {
         items.length === 0
           ? "No candidates qualified because others either did not opt into this mode, did not meet hard constraints, or did not meet exploratory compatibility criteria."
           : "No other candidates qualified because the remaining profiles either did not opt into this mode, did not meet hard constraints, or did not meet exploratory compatibility criteria.";
-      noticeEl.innerHTML = `<span class="info-icon">ℹ️</span><span>Showing ${items.length} qualifying ${noun} (fewer than 3). ${reasonMsg}</span>`;
+      noticeEl.innerHTML = `<span class="info-dot" aria-hidden="true">i</span><span>Showing ${items.length} qualifying ${noun} (fewer than 3). ${reasonMsg}</span>`;
       noticeEl.style.display = "flex";
     }
 
@@ -666,7 +748,7 @@ function renderFilteredGrid() {
         </div>
         <div class="cand-meta">
           <span class="status-badge ${badgeClass}">${badgeText}</span>
-          <span style="font-size: 11.5px; color: var(--accent-cyan); font-weight: 500;">Click to Inspect →</span>
+          <span style="font-size: 0.8125rem; color: var(--accent-ink); font-weight: 600;">Inspect</span>
         </div>
       </div>
     `;
@@ -815,47 +897,47 @@ async function inspectCurrentProfile() {
     const p = await res.json();
 
     let html = `
-      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px;">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 20px;">
         <div>
-          <h2 style="font-family: var(--font-heading); font-size: 26px;">${escapeHtml(p.name)}</h2>
-          <p style="color: var(--accent-cyan); font-size: 15px;">${escapeHtml(p.bio_headline || 'No headline')}</p>
+          <h2 style="font-family: var(--font-display); font-size: 1.375rem;">${escapeHtml(p.name)}</h2>
+          <p style="color: var(--accent-ink); font-size: 0.9375rem;">${escapeHtml(p.bio_headline || 'No headline')}</p>
         </div>
         <div style="text-align: right;">
-          <span style="font-family: var(--font-mono); font-size: 16px; background: rgba(99, 102, 241, 0.2); padding: 4px 10px; border-radius: 6px;">
-            ${p.mbti ? p.mbti.type_code : 'No MBTI'}
+          <span style="font-family: var(--font-mono); font-size: 0.9375rem; font-weight: 600; background: var(--bg-tint-cyan); color: var(--accent-ink); padding: 4px 10px; border-radius: var(--radius-xs);">
+            ${p.mbti ? escapeHtml(p.mbti.type_code) : 'No MBTI'}
           </span>
-          <div style="font-size: 12px; color: var(--text-dim); margin-top: 4px;">${p.hard_constraints.city || 'Location private'} • ${p.hard_constraints.campus || ''}</div>
+          <div style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 4px;">${escapeHtml(p.hard_constraints.city || 'Location private')} · ${escapeHtml(p.hard_constraints.campus || '')}</div>
         </div>
       </div>
 
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-        <div class="section-box">
-          <h4>Interests (${p.interests.length})</h4>
+      <div class="profile-inspect-grid">
+        <div class="section-block">
+          <h3>Interests (${p.interests.length})</h3>
           <ul>
             ${p.interests.map(i => `<li><strong>${escapeHtml(i.name)}</strong> (${escapeHtml(i.curiosity_level.replaceAll('_', ' '))})</li>`).join("") || '<li>None listed</li>'}
           </ul>
         </div>
 
-        <div class="section-box">
-          <h4>Values & Philosophy (${p.values_and_philosophy.length})</h4>
+        <div class="section-block">
+          <h3>Values &amp; Philosophy (${p.values_and_philosophy.length})</h3>
           <ul>
-            ${p.values_and_philosophy.map(v => `<li><strong>${escapeHtml(v.dimension)}</strong>: ${escapeHtml(v.summary)}</li>`).join("") || '<li>None listed</li>'}
+            ${p.values_and_philosophy.map(v => `<li><strong>${escapeHtml(v.dimension.replaceAll('_', ' '))}</strong>: ${escapeHtml(v.summary)}</li>`).join("") || '<li>None listed</li>'}
           </ul>
         </div>
 
-        <div class="section-box">
-          <h4>Coping & Conflict</h4>
+        <div class="section-block">
+          <h3>Coping &amp; Conflict</h3>
           ${p.coping_and_regulation ? `
-            <p style="font-size: 13px; margin-bottom: 6px;"><strong>Stress Mode:</strong> ${escapeHtml(p.coping_and_regulation.stress_response.primary_mode.replaceAll('_', ' '))}</p>
-            <p style="font-size: 13px; margin-bottom: 6px;"><strong>Desired Support:</strong> ${escapeHtml(p.coping_and_regulation.desired_support_from_others.primary_style.replaceAll('_', ' '))}</p>
-            <p style="font-size: 13px;"><strong>Conflict Style:</strong> ${escapeHtml(p.coping_and_regulation.conflict_style.disposition.replaceAll('_', ' '))}</p>
-          ` : '<p style="color: var(--text-dim); font-size: 13px;">Omitted / Kept private</p>'}
+            <p style="font-size: 0.875rem; margin-bottom: 6px;"><strong>Stress Mode:</strong> ${escapeHtml(p.coping_and_regulation.stress_response.primary_mode.replaceAll('_', ' '))}</p>
+            <p style="font-size: 0.875rem; margin-bottom: 6px;"><strong>Desired Support:</strong> ${escapeHtml(p.coping_and_regulation.desired_support_from_others.primary_style.replaceAll('_', ' '))}</p>
+            <p style="font-size: 0.875rem;"><strong>Conflict Style:</strong> ${escapeHtml(p.coping_and_regulation.conflict_style.disposition.replaceAll('_', ' '))}</p>
+          ` : '<p style="color: var(--text-muted); font-size: 0.875rem;">Omitted / Kept private</p>'}
         </div>
 
-        <div class="section-box">
-          <h4>Goals & Collaboration</h4>
+        <div class="section-block">
+          <h3>Goals &amp; Collaboration</h3>
           <ul>
-            ${p.goals.map(g => `<li><strong>${escapeHtml(g.title)}</strong> [Offers: ${g.skills_offered.join(", ") || 'none'}]</li>`).join("") || '<li>No goals specified</li>'}
+            ${p.goals.map(g => `<li><strong>${escapeHtml(g.title)}</strong> [Offers: ${escapeHtml(g.skills_offered.map(s => s.replaceAll('_', ' ')).join(", ") || 'none')}]</li>`).join("") || '<li>No goals specified</li>'}
           </ul>
         </div>
       </div>
@@ -882,8 +964,8 @@ function copyStarter(text, btn) {
   navigator.clipboard.writeText(text).then(() => {
     const orig = btn.textContent;
     btn.textContent = "Copied!";
-    btn.style.background = "var(--accent-emerald)";
-    btn.style.color = "#fff";
+    btn.style.background = "var(--accent)";
+    btn.style.color = "var(--accent-foreground)";
     setTimeout(() => {
       btn.textContent = orig;
       btn.style.background = "";

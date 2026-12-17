@@ -2,12 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>HORIZON — Compatibility Engine V1.1 Lab</title>
-  <meta name="description" content="Interactive testing laboratory for the HORIZON compatibility-driven social discovery engine.">
+  <meta name="description" content="Interactive developer laboratory for testing and inspecting HORIZON compatibility scoring, factor weights, and match explanations.">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
@@ -15,57 +17,55 @@
     <!-- Top Navigation Header -->
     <header class="app-header">
       <div class="brand">
-        <div class="logo-mark">H</div>
+        <span class="logo-mark" aria-hidden="true">
+          <img src="/static/icon.svg" alt="" width="24" height="28">
+        </span>
         <div class="brand-text">
           <h1>HORIZON</h1>
           <span class="version-badge">Engine V1.1 Lab</span>
         </div>
       </div>
-      <nav class="nav-tabs">
-        <button class="nav-tab active" data-tab="pair-evaluator" id="tab-evaluator-btn">
-          <span class="tab-icon">⚡</span> Pair Evaluator
-        </button>
-        <button class="nav-tab" data-tab="discovery-grid" id="tab-grid-btn">
-          <span class="tab-icon">🌌</span> Candidate Discovery
-        </button>
-        <button class="nav-tab" data-tab="top-matches" id="tab-top-btn">
-          <span class="tab-icon">✨</span> Top 3 Matches
-        </button>
-        <button class="nav-tab" data-tab="mbti-lab" id="tab-mbti-btn">
-          <span class="tab-icon">🧭</span> MBTI Assessment Lab
-        </button>
-        <button class="nav-tab" data-tab="profile-viewer" id="tab-viewer-btn">
-          <span class="tab-icon">👤</span> Profile Inspector
-        </button>
+
+      <nav class="nav-tabs" aria-label="Lab sections">
+        <button class="nav-tab active" data-tab="pair-evaluator" id="tab-evaluator-btn">Pair Evaluator</button>
+        <button class="nav-tab" data-tab="discovery-grid" id="tab-grid-btn">Candidate Discovery</button>
+        <button class="nav-tab" data-tab="top-matches" id="tab-top-btn">Top 3 Matches</button>
+        <button class="nav-tab" data-tab="mbti-lab" id="tab-mbti-btn">MBTI Assessment Lab</button>
+        <button class="nav-tab" data-tab="profile-viewer" id="tab-viewer-btn">Profile Inspector</button>
       </nav>
-      <div class="header-status">
-        <span class="status-indicator online"></span>
-        <span class="status-text">Engine Local & Deterministic</span>
+
+      <div class="header-actions">
+        <button type="button" class="theme-toggle-btn" id="btn-lab-theme" aria-label="Toggle light or dark appearance">
+          Light / Dark
+        </button>
+        <div class="header-status">
+          <span class="status-indicator online" aria-hidden="true"></span>
+          <span class="status-text">Deterministic Engine</span>
+        </div>
       </div>
     </header>
 
     <!-- Main Content Area -->
     <main class="main-content">
-      
       <!-- TAB 1: PAIR EVALUATOR -->
-      <section class="tab-pane active" id="pane-pair-evaluator">
+      <section class="tab-pane active" id="pane-pair-evaluator" aria-label="Pair Evaluator">
         <!-- Archetype Quick Presets -->
         <div class="preset-bar">
           <span class="preset-label">Test Archetypes:</span>
-          <button class="preset-chip" id="preset-hidden-gem" title="Alex vs Charlie: Disjoint hobbies, deep value & skill alignment">
-            💎 The Hidden Gem (Alex & Charlie)
+          <button class="preset-chip" id="preset-hidden-gem" title="Alex vs Charlie: Disjoint hobbies, deep value and skill alignment">
+            Hidden Gem (Alex &amp; Charlie)
           </button>
-          <button class="preset-chip" id="preset-superficial-trap" title="Alex vs Blake: Identical hobbies, clashing values & coping">
-            ⚠️ The Superficial Trap (Alex & Blake)
+          <button class="preset-chip" id="preset-superficial-trap" title="Alex vs Blake: Identical hobbies, clashing values and coping">
+            Superficial Trap (Alex &amp; Blake)
           </button>
-          <button class="preset-chip" id="preset-collaborators" title="Dan & Elena: Complementary backend & UI/UX synergy">
-            🚀 Teammate Synergy (Dan & Elena)
+          <button class="preset-chip" id="preset-collaborators" title="Dan & Elena: Complementary backend and UI/UX synergy">
+            Teammate Synergy (Dan &amp; Elena)
           </button>
           <button class="preset-chip" id="preset-sparse-profile" title="Alex vs Fiona: Sparse profile with unknowns">
-            🔍 Sparse Profile (Alex & Fiona)
+            Sparse Profile (Alex &amp; Fiona)
           </button>
           <button class="preset-chip" id="preset-location-fail" title="Alex vs George: Incompatible in-person location requirement">
-            📍 Hard Constraint Filter (Alex & George)
+            Constraint Filter (Alex &amp; George)
           </button>
         </div>
 
@@ -76,7 +76,7 @@
             <select id="select-user-a" class="custom-select"></select>
           </div>
 
-          <div class="selector-swap-btn" id="btn-swap-users" title="Swap Users">⇄</div>
+          <button type="button" class="selector-swap-btn" id="btn-swap-users" aria-label="Swap Anchor and Candidate" title="Swap Users">⇄</button>
 
           <div class="selector-group">
             <label for="select-user-b">User B (Candidate)</label>
@@ -86,11 +86,11 @@
           <div class="selector-group">
             <label for="select-matching-mode">Matching Context Mode</label>
             <select id="select-matching-mode" class="custom-select">
-              <option value="project_collaborator">🚀 Project Collaborator</option>
-              <option value="friendship">🤝 Friendship</option>
-              <option value="study_partner">📚 Study Partner</option>
-              <option value="creative_partner">🎨 Creative Partner</option>
-              <option value="professional_networking">💼 Professional Networking</option>
+              <option value="project_collaborator">Project Collaborator</option>
+              <option value="friendship">Friendship</option>
+              <option value="study_partner">Study Partner</option>
+              <option value="creative_partner">Creative Partner</option>
+              <option value="professional_networking">Professional Networking</option>
             </select>
           </div>
 
@@ -101,34 +101,32 @@
 
         <!-- Mode Description Notice -->
         <div class="mode-info-banner" id="mode-info-banner">
-          <span class="info-icon">ℹ️</span>
+          <span class="info-dot" aria-hidden="true">i</span>
           <span id="mode-desc-text">Prioritizes skill complementarity, structured problem-solving, and availability.</span>
         </div>
 
         <!-- Perspective Toggle Header -->
         <div class="view-switch-container">
-          <div class="view-switch">
-            <button class="switch-btn active" id="btn-view-card" data-view="card">
-              <span>✨ Public Discovery Card</span>
+          <div class="view-switch" role="tablist" aria-label="Evaluation perspective">
+            <button class="switch-btn active" id="btn-view-card" data-view="card" role="tab" aria-selected="true">
+              <span class="switch-title">Public Discovery Card</span>
               <small>Human-centered, Zero Score Leakage</small>
             </button>
-            <button class="switch-btn" id="btn-view-diagnostics" data-view="diagnostics">
-              <span>🔬 Engine Diagnostics & Inspector</span>
-              <small>Mathematical breakdown & weights</small>
+            <button class="switch-btn" id="btn-view-diagnostics" data-view="diagnostics" role="tab" aria-selected="false">
+              <span class="switch-title">Engine Diagnostics &amp; Factor Breakdown</span>
+              <small>Whole-percent scores, factors &amp; keyword comparison</small>
             </button>
           </div>
         </div>
 
         <!-- RESULTS CONTAINER -->
         <div class="results-wrapper">
-          <!-- VIEW A: Public Match Discovery Card -->
           <div class="view-content active" id="view-card-container">
             <div class="discovery-card" id="discovery-card">
-              <div class="card-loading">Select candidates and click Evaluate...</div>
+              <div class="card-loading">Select candidates and evaluate compatibility...</div>
             </div>
           </div>
 
-          <!-- VIEW B: Engine Diagnostics & Inspector -->
           <div class="view-content" id="view-diagnostics-container">
             <div class="diagnostics-card" id="diagnostics-card">
               <div class="diag-loading">Run evaluation to inspect engine metrics...</div>
@@ -138,11 +136,11 @@
       </section>
 
       <!-- TAB 2: CANDIDATE DISCOVERY GRID -->
-      <section class="tab-pane" id="pane-discovery-grid">
+      <section class="tab-pane" id="pane-discovery-grid" aria-label="Candidate Discovery">
         <div class="grid-header-bar">
           <div>
             <h2>Candidate Discovery Stream</h2>
-            <p class="subtitle">Ranked candidates for <strong id="grid-anchor-name">Alex Chen</strong> based on internal multi-dimensional scoring.</p>
+            <p class="subtitle">Ranked candidates for <strong id="grid-anchor-name">Alex Chen</strong> based on multi-dimensional scoring.</p>
           </div>
           <div class="filter-pills">
             <button class="filter-pill active" data-filter="all" id="filter-pill-all">All</button>
@@ -151,13 +149,11 @@
             <button class="filter-pill" data-filter="filtered">Filtered Out</button>
           </div>
         </div>
-        <div class="candidate-grid" id="candidate-cards-grid">
-          <!-- Dynamic candidate cards rendered here -->
-        </div>
+        <div class="candidate-grid" id="candidate-cards-grid"></div>
       </section>
 
-      <!-- TAB: TOP 3 MATCHES -->
-      <section class="tab-pane" id="pane-top-matches">
+      <!-- TAB 3: TOP 3 MATCHES -->
+      <section class="tab-pane" id="pane-top-matches" aria-label="Top 3 Matches">
         <div class="grid-header-bar">
           <div>
             <h2>Top 3 Matches</h2>
@@ -165,20 +161,20 @@
           </div>
         </div>
         <div id="top-matches-notice" class="mode-info-banner" style="display: none; margin-bottom: 20px;"></div>
-        <div id="top-matches-list" style="display: flex; flex-direction: column; gap: 24px;"></div>
+        <div id="top-matches-list" class="top-matches-stack"></div>
       </section>
 
-      <!-- TAB 3: MBTI ASSESSMENT LAB -->
-      <section class="tab-pane" id="pane-mbti-lab">
+      <!-- TAB 4: MBTI ASSESSMENT LAB -->
+      <section class="tab-pane" id="pane-mbti-lab" aria-label="MBTI Assessment Lab">
         <div class="mbti-lab-layout">
-          <div class="mbti-sidebar">
+          <aside class="mbti-sidebar">
             <div class="mbti-summary-card">
               <div class="mbti-badge" id="mbti-live-badge">????</div>
-              <h3 id="mbti-live-title">Incomplete Assessment</h3>
+              <h2 id="mbti-live-title">Incomplete Assessment</h2>
               <p class="mbti-disclaimer-note">
-                HORIZON-developed assessment for conversational discovery. Evaluates continuous dimensions rather than rigid clinical categories.
+                HORIZON-developed assessment for conversational discovery; not an official MBTI instrument. Evaluates continuous dimensions rather than clinical categories.
               </p>
-              
+
               <div class="dim-bars-container">
                 <div class="dim-bar-row">
                   <span class="dim-label">E</span>
@@ -208,31 +204,26 @@
                 <button class="btn-secondary" id="btn-mbti-reset">Clear Answers</button>
               </div>
             </div>
-          </div>
+          </aside>
 
           <div class="mbti-questions-panel">
             <div class="questions-header">
-              <h2>HORIZON MBTI-Style Assessment (16 Questions)</h2>
-              <span id="mbti-progress-counter">0 / 16 Answered</span>
+              <h2>HORIZON 16-Item Reflection</h2>
+              <span id="mbti-progress-counter" class="progress-counter">0 / 16 Answered</span>
             </div>
-            <div id="mbti-questions-list" class="questions-list">
-              <!-- Dynamically populated questions -->
-            </div>
+            <div id="mbti-questions-list" class="questions-list"></div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 4: PROFILE INSPECTOR -->
-      <section class="tab-pane" id="pane-profile-viewer">
+      <!-- TAB 5: PROFILE INSPECTOR -->
+      <section class="tab-pane" id="pane-profile-viewer" aria-label="Profile Inspector">
         <div class="inspector-controls">
           <label for="select-inspect-profile">Choose Profile to Inspect:</label>
           <select id="select-inspect-profile" class="custom-select"></select>
         </div>
-        <div class="profile-details-view" id="profile-details-display">
-          <!-- Detailed breakdown of the profile -->
-        </div>
+        <div class="profile-details-view" id="profile-details-display"></div>
       </section>
-
     </main>
 
     <!-- Footer -->

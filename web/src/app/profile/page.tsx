@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Lock, Plus, Trash2, X } from "lucide-react";
 import { api, ApiError, type MatchingMode, type SectionPrivacyConfig } from "@/lib/api";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label, Textarea } from "@/components/ui/input";
@@ -18,6 +17,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { BrandLoadingScreen } from "@/components/ui/skeleton";
 
 const MODE_OPTIONS: { value: MatchingMode; label: string }[] = [
   { value: "friendship", label: "Thoughtful friendships" },
@@ -42,7 +42,7 @@ export default function ProfilePage() {
   const router = useRouter();
   const queryClient = useQueryClient();
 
-  const { data: profile, isLoading, error } = useQuery({
+  const { data: profile, isLoading, error, refetch } = useQuery({
     queryKey: ["profile"],
     queryFn: api.getProfile,
     retry: false,
@@ -54,7 +54,9 @@ export default function ProfilePage() {
   const [modePref, setModePref] = useState<"hybrid" | "in_person" | "remote">("hybrid");
   const [bioHeadline, setBioHeadline] = useState("");
   const [modes, setModes] = useState<MatchingMode[]>([]);
-  const [interests, setInterests] = useState<{ name: string; category: string; curiosity_level: "casual" | "active_hobby" | "deep_dive" }[]>([]);
+  const [interests, setInterests] = useState<
+    { name: string; category: string; curiosity_level: "casual" | "active_hobby" | "deep_dive" }[]
+  >([]);
   const [newInterest, setNewInterest] = useState("");
   const [values, setValues] = useState<{ dimension: string; summary: string; stance: number }[]>([]);
   const [stressMode, setStressMode] = useState("needs_space_first");
@@ -136,14 +138,23 @@ export default function ProfilePage() {
   }, [profile]);
 
   async function handleSave() {
+    if (!displayName.trim()) {
+      setSaveError("Display name cannot be blank.");
+      return;
+    }
+    if (modes.length === 0) {
+      setSaveError("Keep at least one matching mode active.");
+      return;
+    }
+
     setSaving(true);
     setSaveFeedback(null);
     setSaveError(null);
     try {
       const payload: Record<string, unknown> = {
-        display_name: displayName,
-        campus,
-        department,
+        display_name: displayName.trim(),
+        campus: campus.trim(),
+        department: department.trim(),
         mode_preference: modePref,
         bio_headline: bioHeadline,
         active_matching_modes: modes,
@@ -202,18 +213,38 @@ export default function ProfilePage() {
         setDeleteConfirm(null);
       } else {
         await api.deleteAccount();
+        try {
+          window.sessionStorage.removeItem("horizon-has-session");
+        } catch {
+          // Ignore
+        }
         queryClient.clear();
         router.push("/");
       }
+    } catch (err) {
+      setSaveError(err instanceof ApiError ? err.message : "Could not complete deletion.");
+      setDeleteConfirm(null);
     } finally {
       setSaving(false);
     }
   }
 
   if (isLoading) {
+    return <BrandLoadingScreen label="Loading your profile" cards={2} />;
+  }
+
+  if (error && (error as ApiError).status !== 401) {
     return (
-      <div className="py-12 text-center text-[var(--text-secondary)]" aria-busy="true">
-        Loading your profile...
+      <div
+        role="alert"
+        className="rounded-[20px] border border-[var(--danger)]/35 bg-[var(--danger-soft)] p-6 space-y-3"
+      >
+        <p className="text-sm font-semibold text-[var(--danger)]">
+          Could not load your profile details.
+        </p>
+        <Button variant="outline" size="sm" onClick={() => refetch()}>
+          Retry
+        </Button>
       </div>
     );
   }
@@ -227,15 +258,15 @@ export default function ProfilePage() {
   return (
     <div className="space-y-8 max-w-4xl">
       <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-2">
-          <h1 className="font-serif-display text-3xl sm:text-4xl font-medium text-[var(--text-primary)]">
+        <div className="space-y-2 min-w-0">
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-[var(--text-primary)]">
             My profile
           </h1>
           <p className="text-sm sm:text-base text-[var(--text-secondary)] editorial-prose">
             {profile.completion.message}
           </p>
         </div>
-        <Button onClick={handleSave} disabled={saving} size="lg">
+        <Button onClick={handleSave} disabled={saving} size="lg" className="shrink-0">
           <Check className="h-4 w-4" aria-hidden="true" />
           <span>{saving ? "Saving..." : "Save changes"}</span>
         </Button>
@@ -244,7 +275,7 @@ export default function ProfilePage() {
       {saveFeedback && (
         <div
           role="status"
-          className="rounded-xl border border-[var(--status-warm)]/30 bg-[var(--status-warm-soft)] px-4 py-3 text-sm text-[var(--status-warm)]"
+          className="rounded-[12px] border border-[var(--status-warm)]/35 bg-[var(--status-warm-soft)] px-4 py-3 text-sm text-[var(--status-warm)]"
         >
           {saveFeedback}
         </div>
@@ -252,7 +283,7 @@ export default function ProfilePage() {
       {saveError && (
         <div
           role="alert"
-          className="rounded-xl border border-[var(--danger)]/30 bg-[var(--danger-soft)] px-4 py-3 text-sm text-[var(--danger)]"
+          className="rounded-[12px] border border-[var(--danger)]/35 bg-[var(--danger-soft)] px-4 py-3 text-sm text-[var(--danger)]"
         >
           {saveError}
         </div>
@@ -262,19 +293,28 @@ export default function ProfilePage() {
       <Card>
         <CardHeader>
           <CardTitle className="text-xl">Identity &amp; what you&apos;re looking for</CardTitle>
-          <CardDescription>{profile.user.university} · {profile.user.university_email}</CardDescription>
+          <CardDescription className="break-words [overflow-wrap:anywhere]">
+            {profile.user.university} · {profile.user.university_email}
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
+            <div className="min-w-0">
               <Label htmlFor="prof-name">Display name</Label>
-              <Input id="prof-name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
+              <Input
+                id="prof-name"
+                value={displayName}
+                onChange={(e) => {
+                  setDisplayName(e.target.value);
+                  if (saveError) setSaveError(null);
+                }}
+              />
             </div>
-            <div>
+            <div className="min-w-0">
               <Label htmlFor="prof-campus">Campus</Label>
               <Input id="prof-campus" value={campus} onChange={(e) => setCampus(e.target.value)} />
             </div>
-            <div>
+            <div className="min-w-0">
               <Label htmlFor="prof-dept">Department</Label>
               <Input id="prof-dept" value={department} onChange={(e) => setDepartment(e.target.value)} />
             </div>
@@ -296,7 +336,7 @@ export default function ProfilePage() {
               id="prof-mode-pref"
               value={modePref}
               onChange={(e) => setModePref(e.target.value as "hybrid" | "in_person" | "remote")}
-              className="w-full sm:w-auto min-h-[46px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 text-sm"
+              className="w-full sm:w-auto min-h-[46px] rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 text-base text-[var(--text-primary)]"
             >
               <option value="hybrid">Hybrid (in person or online)</option>
               <option value="in_person">In person on campus</option>
@@ -304,25 +344,27 @@ export default function ProfilePage() {
             </select>
           </div>
 
-          <fieldset className="space-y-2">
-            <legend className="text-sm font-medium text-[var(--text-primary)] mb-1">
+          <fieldset className="space-y-2.5">
+            <legend className="text-sm font-semibold text-[var(--text-primary)] mb-1">
               Matching modes opted into
             </legend>
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
               {MODE_OPTIONS.map((m) => {
                 const active = modes.includes(m.value);
                 return (
                   <button
                     key={m.value}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => toggleArr(modes, m.value, setModes)}
-                    className={`rounded-full px-3.5 py-1.5 text-sm border transition-colors ${
+                    className={`min-h-[44px] rounded-[10px] px-3.5 py-2 text-sm border text-left inline-flex items-center justify-between gap-2 interactive-press cursor-pointer ${
                       active
-                        ? "bg-[var(--accent)] text-[var(--accent-foreground)] border-[var(--accent)]"
-                        : "bg-[var(--bg-canvas)] text-[var(--text-secondary)] border-[var(--border-hairline)]"
+                        ? "bg-[var(--accent-soft)] text-[var(--text-primary)] border-[var(--accent-ink)] font-semibold"
+                        : "bg-[var(--bg-canvas)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--bg-subtle)] font-medium"
                     }`}
                   >
-                    {m.label}
+                    <span>{m.label}</span>
+                    {active && <Check className="h-4 w-4 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" />}
                   </button>
                 );
               })}
@@ -339,20 +381,28 @@ export default function ProfilePage() {
         <CardContent className="space-y-6">
           <div className="space-y-3">
             <Label>Interests</Label>
-            <div className="flex flex-wrap gap-2">
-              {interests.map((item) => (
-                <Badge key={item.name} variant="neutral" className="gap-1.5 py-1.5 px-3">
-                  <span>{item.name}</span>
-                  <button
-                    type="button"
-                    aria-label={`Remove ${item.name}`}
-                    onClick={() => setInterests((prev) => prev.filter((i) => i.name !== item.name))}
+            {interests.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {interests.map((item) => (
+                  <span
+                    key={item.name}
+                    className="inline-flex min-h-[34px] max-w-full items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] pl-3 pr-1 py-0.5 text-xs font-medium text-[var(--text-primary)]"
                   >
-                    <X className="h-3 w-3" />
-                  </button>
-                </Badge>
-              ))}
-            </div>
+                    <span className="truncate">{item.name}</span>
+                    <button
+                      type="button"
+                      aria-label={`Remove ${item.name}`}
+                      onClick={() => setInterests((prev) => prev.filter((i) => i.name !== item.name))}
+                      className="inline-flex min-h-[28px] min-w-[28px] shrink-0 items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--border-subtle)] hover:text-[var(--text-primary)] interactive-press cursor-pointer"
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-[var(--text-muted)]">No interests listed yet.</p>
+            )}
             <div className="flex gap-2">
               <Input
                 aria-label="Add interest"
@@ -362,6 +412,7 @@ export default function ProfilePage() {
               />
               <Button
                 variant="secondary"
+                className="shrink-0"
                 onClick={() => {
                   const trimmed = newInterest.trim();
                   if (trimmed && !interests.some((i) => i.name.toLowerCase() === trimmed.toLowerCase())) {
@@ -376,40 +427,42 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          <div className="space-y-4">
-            <Label>Values &amp; philosophy</Label>
-            {values.map((val, idx) => (
-              <div key={val.dimension} className="rounded-xl border border-[var(--border-hairline)] p-4 space-y-2">
-                <div className="flex justify-between text-sm font-medium capitalize">
-                  <span>{val.dimension.replaceAll("_", " ")}</span>
-                  <span className="text-xs text-[var(--text-muted)]">
-                    {val.stance >= 0.3 ? "Strongly leans toward" : val.stance <= -0.3 ? "Leans opposite" : "Balanced"}
-                  </span>
+          <div className="space-y-3 pt-2 border-t border-[var(--border-subtle)]">
+            <Label className="mb-0">Values &amp; philosophy</Label>
+            <div className="divide-y divide-[var(--border-subtle)]">
+              {values.map((val, idx) => (
+                <div key={val.dimension} className="py-4 first:pt-2 last:pb-0 space-y-2.5">
+                  <div className="flex flex-wrap justify-between gap-2 text-sm font-semibold capitalize">
+                    <span>{val.dimension.replaceAll("_", " ")}</span>
+                    <span className="text-xs font-medium text-[var(--text-muted)]">
+                      {val.stance >= 0.3 ? "Strongly leans toward" : val.stance <= -0.3 ? "Leans opposite" : "Balanced"}
+                    </span>
+                  </div>
+                  <Slider
+                    aria-label={`${val.dimension.replaceAll("_", " ")} stance`}
+                    min={-1}
+                    max={1}
+                    step={0.1}
+                    value={[val.stance]}
+                    onValueChange={(vals) => {
+                      const next = [...values];
+                      next[idx] = { ...val, stance: vals[0] ?? 0 };
+                      setValues(next);
+                    }}
+                  />
+                  <Input
+                    aria-label={`${val.dimension.replaceAll("_", " ")} private note`}
+                    placeholder="Optional personal note (private)"
+                    value={val.summary}
+                    onChange={(e) => {
+                      const next = [...values];
+                      next[idx] = { ...val, summary: e.target.value };
+                      setValues(next);
+                    }}
+                  />
                 </div>
-                <Slider
-                  aria-label={`${val.dimension.replaceAll("_", " ")} stance`}
-                  min={-1}
-                  max={1}
-                  step={0.1}
-                  value={[val.stance]}
-                  onValueChange={(vals) => {
-                    const next = [...values];
-                    next[idx] = { ...val, stance: vals[0] ?? 0 };
-                    setValues(next);
-                  }}
-                />
-                <Input
-                  aria-label={`${val.dimension.replaceAll("_", " ")} private note`}
-                  placeholder="Optional personal note (private)"
-                  value={val.summary}
-                  onChange={(e) => {
-                    const next = [...values];
-                    next[idx] = { ...val, summary: e.target.value };
-                    setValues(next);
-                  }}
-                />
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -421,13 +474,13 @@ export default function ProfilePage() {
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
+            <div className="min-w-0">
               <Label htmlFor="prof-stress">Under stress</Label>
               <select
                 id="prof-stress"
                 value={stressMode}
                 onChange={(e) => setStressMode(e.target.value)}
-                className="w-full min-h-[46px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 text-sm"
+                className="w-full min-h-[46px] rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-base text-[var(--text-primary)]"
               >
                 <option value="needs_space_first">Needs quiet space first</option>
                 <option value="immediate_dialogue">Immediate dialogue</option>
@@ -435,13 +488,13 @@ export default function ProfilePage() {
                 <option value="distraction_action">Movement / action</option>
               </select>
             </div>
-            <div>
+            <div className="min-w-0">
               <Label htmlFor="prof-support">Support appreciated</Label>
               <select
                 id="prof-support"
                 value={supportStyle}
                 onChange={(e) => setSupportStyle(e.target.value)}
-                className="w-full min-h-[46px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 text-sm"
+                className="w-full min-h-[46px] rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-base text-[var(--text-primary)]"
               >
                 <option value="patient_sounding_board">Patient sounding board</option>
                 <option value="active_problem_solving">Active problem solving</option>
@@ -449,13 +502,13 @@ export default function ProfilePage() {
                 <option value="grounding_companionship">Grounding presence</option>
               </select>
             </div>
-            <div>
+            <div className="min-w-0">
               <Label htmlFor="prof-conflict">Handling disagreement</Label>
               <select
                 id="prof-conflict"
                 value={conflictStyle}
                 onChange={(e) => setConflictStyle(e.target.value)}
-                className="w-full min-h-[46px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 text-sm"
+                className="w-full min-h-[46px] rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-base text-[var(--text-primary)]"
               >
                 <option value="direct_calm">Direct &amp; calm</option>
                 <option value="deliberative_pause">Deliberative pause</option>
@@ -466,26 +519,26 @@ export default function ProfilePage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
+            <div className="min-w-0">
               <Label htmlFor="prof-cadence">Communication cadence</Label>
               <select
                 id="prof-cadence"
                 value={cadence}
                 onChange={(e) => setCadence(e.target.value)}
-                className="w-full min-h-[46px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 text-sm"
+                className="w-full min-h-[46px] rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-base text-[var(--text-primary)]"
               >
                 <option value="periodic_deep">Periodic deep conversations</option>
                 <option value="daily_casual">Daily casual check-ins</option>
                 <option value="event_driven">Event / milestone driven</option>
               </select>
             </div>
-            <div>
+            <div className="min-w-0">
               <Label htmlFor="prof-directness">Directness</Label>
               <select
                 id="prof-directness"
                 value={directness}
                 onChange={(e) => setDirectness(e.target.value)}
-                className="w-full min-h-[46px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 text-sm"
+                className="w-full min-h-[46px] rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-base text-[var(--text-primary)]"
               >
                 <option value="high_thoughtful">Direct &amp; thoughtful</option>
                 <option value="diplomatic_indirect">Gentle &amp; diplomatic</option>
@@ -494,7 +547,7 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          <div className="space-y-3 pt-2 border-t border-[var(--border-hairline)]">
+          <div className="space-y-4 pt-3 border-t border-[var(--border-subtle)]">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="prof-goal-title">Current goal (optional)</Label>
@@ -511,7 +564,7 @@ export default function ProfilePage() {
                   id="prof-goal-cat"
                   value={goalCategory}
                   onChange={(e) => setGoalCategory(e.target.value)}
-                  className="w-full min-h-[46px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 text-sm"
+                  className="w-full min-h-[46px] rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-base text-[var(--text-primary)]"
                 >
                   <option value="technical_project">Technical project</option>
                   <option value="creative">Creative</option>
@@ -543,7 +596,7 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          <div className="space-y-3 pt-2 border-t border-[var(--border-hairline)]">
+          <div className="space-y-3 pt-3 border-t border-[var(--border-subtle)]">
             <Label htmlFor="prof-lesson">Life lesson reflection (optional)</Label>
             <Textarea
               id="prof-lesson"
@@ -551,8 +604,8 @@ export default function ProfilePage() {
               onChange={(e) => setLessonText(e.target.value)}
               placeholder="A small lesson you've learned along the way..."
             />
-            <div className="flex items-center justify-between gap-4 rounded-xl bg-[var(--bg-subtle)]/60 p-3.5">
-              <span className="text-sm text-[var(--text-primary)]">
+            <div className="flex min-h-[48px] items-center justify-between gap-4 rounded-[12px] bg-[var(--bg-subtle)]/60 p-3.5">
+              <span className="text-sm font-medium text-[var(--text-primary)]">
                 Allow this lesson to appear on match cards
               </span>
               <Switch
@@ -563,12 +616,12 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          <div className="pt-2 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div className="text-sm font-medium text-[var(--text-primary)]">
+          <div className="pt-3 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <div className="text-sm font-semibold text-[var(--text-primary)]">
                 16-item personality reflection:{" "}
                 {profile.mbti ? (
-                  <span className="font-mono text-[var(--accent)]">
+                  <span className="font-mono-code text-[var(--accent-ink)] tabular-nums">
                     {profile.mbti.type_code} ({profile.mbti.answered_count}/{profile.mbti.total_questions})
                   </span>
                 ) : (
@@ -576,12 +629,12 @@ export default function ProfilePage() {
                 )}
               </div>
               <p className="text-xs text-[var(--text-muted)]">
-                HORIZON-developed reflection for conversational discovery — not an official MBTI instrument.
+                HORIZON-developed reflection for conversational discovery; not an official MBTI instrument.
               </p>
             </div>
             <Link
               href="/onboarding"
-              className="text-sm font-medium text-[var(--accent)] hover:underline"
+              className="inline-flex min-h-[44px] items-center text-sm font-semibold text-[var(--accent-ink)] hover:underline px-2"
             >
               Continue / update in guided chat
             </Link>
@@ -593,57 +646,59 @@ export default function ProfilePage() {
       <Card id="privacy">
         <CardHeader>
           <div className="flex items-center gap-2">
-            <Lock className="h-5 w-5 text-[var(--accent)]" aria-hidden="true" />
+            <Lock className="h-5 w-5 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
             <CardTitle className="text-xl">Per-section privacy controls</CardTitle>
           </div>
           <CardDescription>
             Two independent switches per section: choose whether HORIZON uses a section to find compatible people, and separately whether details from that section appear on match cards.
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-3">
-          {PRIVACY_LABELS.map((sec) => {
-            const cfg = privacy[sec.key] ?? { use_for_matching: true, show_on_match_cards: true };
-            return (
-              <div
-                key={sec.key}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-[var(--border-hairline)] p-4"
-              >
-                <div>
-                  <div className="text-sm font-medium text-[var(--text-primary)]">{sec.label}</div>
-                  <div className="text-xs text-[var(--text-secondary)]">{sec.description}</div>
+        <CardContent className="space-y-4">
+          <div className="divide-y divide-[var(--border-subtle)]">
+            {PRIVACY_LABELS.map((sec) => {
+              const cfg = privacy[sec.key] ?? { use_for_matching: true, show_on_match_cards: true };
+              return (
+                <div
+                  key={sec.key}
+                  className="flex flex-col md:flex-row md:items-center justify-between gap-4 py-4 first:pt-1 last:pb-1"
+                >
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-[var(--text-primary)]">{sec.label}</div>
+                    <div className="text-xs text-[var(--text-secondary)]">{sec.description}</div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-5 shrink-0">
+                    <label className="flex min-h-[44px] items-center gap-2.5 text-xs font-medium text-[var(--text-secondary)] cursor-pointer">
+                      <Switch
+                        aria-label={`Use ${sec.label} for matching`}
+                        checked={cfg.use_for_matching}
+                        onCheckedChange={(checked) =>
+                          setPrivacy((prev) => ({
+                            ...prev,
+                            [sec.key]: { ...cfg, use_for_matching: checked },
+                          }))
+                        }
+                      />
+                      <span>Use for matching</span>
+                    </label>
+                    <label className="flex min-h-[44px] items-center gap-2.5 text-xs font-medium text-[var(--text-secondary)] cursor-pointer">
+                      <Switch
+                        aria-label={`Show ${sec.label} on match cards`}
+                        checked={cfg.show_on_match_cards}
+                        onCheckedChange={(checked) =>
+                          setPrivacy((prev) => ({
+                            ...prev,
+                            [sec.key]: { ...cfg, show_on_match_cards: checked },
+                          }))
+                        }
+                      />
+                      <span>Show on match cards</span>
+                    </label>
+                  </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-5 shrink-0">
-                  <label className="flex items-center gap-2.5 text-xs font-medium text-[var(--text-secondary)] cursor-pointer">
-                    <Switch
-                      aria-label={`Use ${sec.label} for matching`}
-                      checked={cfg.use_for_matching}
-                      onCheckedChange={(checked) =>
-                        setPrivacy((prev) => ({
-                          ...prev,
-                          [sec.key]: { ...cfg, use_for_matching: checked },
-                        }))
-                      }
-                    />
-                    <span>Use for matching</span>
-                  </label>
-                  <label className="flex items-center gap-2.5 text-xs font-medium text-[var(--text-secondary)] cursor-pointer">
-                    <Switch
-                      aria-label={`Show ${sec.label} on match cards`}
-                      checked={cfg.show_on_match_cards}
-                      onCheckedChange={(checked) =>
-                        setPrivacy((prev) => ({
-                          ...prev,
-                          [sec.key]: { ...cfg, show_on_match_cards: checked },
-                        }))
-                      }
-                    />
-                    <span>Show on match cards</span>
-                  </label>
-                </div>
-              </div>
-            );
-          })}
-          <div className="flex justify-end pt-2">
+              );
+            })}
+          </div>
+          <div className="flex justify-end pt-3 border-t border-[var(--border-subtle)]">
             <Button onClick={handleSave} disabled={saving}>
               {saving ? "Saving..." : "Save privacy & profile"}
             </Button>
@@ -652,7 +707,7 @@ export default function ProfilePage() {
       </Card>
 
       {/* Danger zone */}
-      <Card className="border-[var(--danger)]/30">
+      <Card className="border-[var(--danger)]/35">
         <CardHeader>
           <CardTitle className="text-xl text-[var(--danger)]">Delete data or account</CardTitle>
         </CardHeader>

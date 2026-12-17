@@ -15,6 +15,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { BrandLoadingScreen } from "@/components/ui/skeleton";
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -24,6 +25,7 @@ export default function SettingsPage() {
   const [confirmMode, setConfirmMode] = useState<"data" | "account" | null>(null);
   const [busy, setBusy] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const { data: me, isLoading, error } = useQuery({
     queryKey: ["me"],
@@ -41,6 +43,7 @@ export default function SettingsPage() {
     if (!confirmMode) return;
     setBusy(true);
     setStatusMsg(null);
+    setErrorMsg(null);
     try {
       if (confirmMode === "data") {
         await api.deleteMyData();
@@ -49,20 +52,24 @@ export default function SettingsPage() {
         setConfirmMode(null);
       } else {
         await api.deleteAccount();
+        try {
+          window.sessionStorage.removeItem("horizon-has-session");
+        } catch {
+          // Ignore
+        }
         queryClient.clear();
         router.push("/");
       }
+    } catch (err) {
+      setErrorMsg(err instanceof ApiError ? err.message : "Action could not be completed.");
+      setConfirmMode(null);
     } finally {
       setBusy(false);
     }
   }
 
   if (isLoading) {
-    return (
-      <div className="py-12 text-center text-[var(--text-secondary)]" aria-busy="true">
-        Loading settings...
-      </div>
-    );
+    return <BrandLoadingScreen label="Loading account settings" cards={2} />;
   }
 
   if (!me) return null;
@@ -70,20 +77,29 @@ export default function SettingsPage() {
   return (
     <div className="space-y-8 max-w-3xl">
       <header className="space-y-2">
-        <h1 className="font-serif-display text-3xl sm:text-4xl font-medium text-[var(--text-primary)]">
+        <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-[var(--text-primary)]">
           Settings &amp; privacy
         </h1>
         <p className="text-sm sm:text-base text-[var(--text-secondary)] editorial-prose">
-          Manage your appearance, understand how HORIZON works, or remove your information anytime.
+          Manage your appearance, understand how HORIZON evaluates compatibility, or remove your information anytime.
         </p>
       </header>
 
       {statusMsg && (
         <div
           role="status"
-          className="rounded-xl border border-[var(--status-warm)]/30 bg-[var(--status-warm-soft)] px-4 py-3 text-sm text-[var(--status-warm)]"
+          className="rounded-[12px] border border-[var(--status-warm)]/35 bg-[var(--status-warm-soft)] px-4 py-3 text-sm text-[var(--status-warm)]"
         >
           {statusMsg}
+        </div>
+      )}
+
+      {errorMsg && (
+        <div
+          role="alert"
+          className="rounded-[12px] border border-[var(--danger)]/35 bg-[var(--danger-soft)] px-4 py-3 text-sm text-[var(--danger)]"
+        >
+          {errorMsg}
         </div>
       )}
 
@@ -99,8 +115,9 @@ export default function SettingsPage() {
                 key={t}
                 variant={theme === t ? "default" : "outline"}
                 size="sm"
+                aria-pressed={theme === t}
                 onClick={() => setTheme(t)}
-                className="capitalize"
+                className="capitalize min-h-[44px] px-5"
               >
                 {t}
               </Button>
@@ -112,7 +129,7 @@ export default function SettingsPage() {
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
-            <ShieldCheck className="h-5 w-5 text-[var(--status-warm)]" aria-hidden="true" />
+            <ShieldCheck className="h-5 w-5 text-[var(--status-warm)] shrink-0" aria-hidden="true" />
             <CardTitle className="text-xl">Per-section privacy controls</CardTitle>
           </div>
           <CardDescription>
@@ -122,7 +139,7 @@ export default function SettingsPage() {
         <CardContent>
           <Link
             href="/profile#privacy"
-            className="inline-flex items-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+            className="inline-flex min-h-[44px] items-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] interactive-press"
           >
             Edit privacy toggles in My Profile
           </Link>
@@ -132,55 +149,55 @@ export default function SettingsPage() {
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
-            <Info className="h-5 w-5 text-[var(--accent)]" aria-hidden="true" />
+            <Info className="h-5 w-5 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
             <CardTitle className="text-xl">About the personality reflection &amp; limitations</CardTitle>
           </div>
         </CardHeader>
         <CardContent className="space-y-3 text-sm text-[var(--text-secondary)] editorial-prose">
           <p>
-            <strong>Not an official MBTI instrument:</strong> HORIZON&apos;s 16-item reflection is a self-developed conversational guide, not a Myers-Briggs Type Indicator instrument or clinical diagnostic, and is not psychometrically validated.
+            <strong className="text-[var(--text-primary)]">Not an official MBTI instrument:</strong> HORIZON&apos;s 16-item reflection is a self-developed conversational guide, not a Myers-Briggs Type Indicator instrument or clinical diagnostic, and is not psychometrically validated.
           </p>
           <p>
-            <strong>Rule-based discovery:</strong> Adaptive follow-up questions and compatibility explanations use deterministic, hand-authored rules over your structured choices — not generative AI or opaque machine learning.
+            <strong className="text-[var(--text-primary)]">Rule-based discovery:</strong> Adaptive follow-up questions and compatibility explanations use deterministic, hand-authored rules over your structured choices rather than generative AI or opaque machine learning.
           </p>
           <p>
-            <strong>Continuous traits over labels:</strong> Personality types reflect continuous preferences that shift with context and mood, so HORIZON treats them gently alongside values, communication, and goals.
+            <strong className="text-[var(--text-primary)]">Continuous traits over labels:</strong> Personality types reflect continuous preferences that shift with context, so HORIZON treats them gently alongside values, communication, and goals.
           </p>
         </CardContent>
       </Card>
 
-      <Card className="border-[var(--danger)]/30">
+      <Card className="border-[var(--danger)]/35">
         <CardHeader>
           <div className="flex items-center gap-2 text-[var(--danger)]">
-            <AlertTriangle className="h-5 w-5" aria-hidden="true" />
+            <AlertTriangle className="h-5 w-5 shrink-0" aria-hidden="true" />
             <CardTitle className="text-xl text-[var(--danger)]">Data &amp; account removal</CardTitle>
           </div>
-          <CardDescription>
+          <CardDescription className="break-words [overflow-wrap:anywhere]">
             Signed in as {me.user.university_email}.
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[var(--border-hairline)] p-4">
-            <div>
-              <div className="text-sm font-medium text-[var(--text-primary)]">Delete my profile data</div>
+        <CardContent className="divide-y divide-[var(--border-subtle)]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-4 first:pt-0">
+            <div className="min-w-0">
+              <div className="text-sm font-semibold text-[var(--text-primary)]">Delete my profile data</div>
               <div className="text-xs text-[var(--text-secondary)]">
                 Clears your reflections, onboarding answers, and saved matches while keeping your campus account.
               </div>
             </div>
-            <Button variant="outline" size="sm" onClick={() => setConfirmMode("data")}>
+            <Button variant="outline" size="sm" onClick={() => setConfirmMode("data")} className="shrink-0 min-h-[44px]">
               <Trash2 className="h-4 w-4" aria-hidden="true" />
               <span>Delete my data</span>
             </Button>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[var(--danger)]/30 bg-[var(--danger-soft)]/40 p-4">
-            <div>
-              <div className="text-sm font-medium text-[var(--text-primary)]">Delete my account permanently</div>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-4 last:pb-0">
+            <div className="min-w-0">
+              <div className="text-sm font-semibold text-[var(--text-primary)]">Delete my account permanently</div>
               <div className="text-xs text-[var(--text-secondary)]">
                 Permanently deletes your account, sessions, profile, discovery history, and saved matches.
               </div>
             </div>
-            <Button variant="danger" size="sm" onClick={() => setConfirmMode("account")}>
+            <Button variant="danger" size="sm" onClick={() => setConfirmMode("account")} className="shrink-0 min-h-[44px]">
               <Trash2 className="h-4 w-4" aria-hidden="true" />
               <span>Delete account</span>
             </Button>
