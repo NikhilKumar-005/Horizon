@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { DEMO_LOGIN_PERSONAS } from '@/data/demoStudents';
+import { LOGIN_PERSONA_PROFILES as DEMO_LOGIN_PERSONAS } from '@/data/students/loginPersonas';
 import { OrbAvatar } from '@/components/ui/OrbAvatar';
 
 export const DemoAccountsShowcaseSection: React.FC = () => {

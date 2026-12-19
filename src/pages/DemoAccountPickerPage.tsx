@@ -43,10 +43,6 @@ export const DemoAccountPickerPage: React.FC = () => {
     }
   }, [preselectedPersona, activeUserId, selectPersona]);
 
-  useEffect(() => {
-    document.title = 'Demo Sandbox | HORIZON';
-  }, []);
-
   const handleEnterAs = (personaId: string) => {
     selectPersona(personaId);
     navigate('/demo/discover');
