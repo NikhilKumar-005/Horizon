@@ -149,7 +149,3 @@ docker compose up --build
 
 ---
 
-## License & Contributing
-
-- Licensed under the [MIT License](LICENSE). Third-party attributions live in [`CREDITS.md`](CREDITS.md).
-- Contributions welcome — see [`CONTRIBUTING.md`](CONTRIBUTING.md).
