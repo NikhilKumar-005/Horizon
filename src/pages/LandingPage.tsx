@@ -10,30 +10,18 @@ import { TopographicLayer } from '@/components/ui/TopographicLayer';
 import { WaitlistDialog } from '@/features/landing/chrome/WaitlistDialog';
 import { HeroSection } from '@/features/landing/sections/HeroSection';
 import { GapSection } from '@/features/landing/sections/GapSection';
-import { WordsNotScoreSection } from '@/features/landing/sections/WordsNotScoreSection';
-import { SimilarCompatibleSection } from '@/features/landing/sections/SimilarCompatibleSection';
-import { HowItWorksSection } from '@/features/landing/sections/HowItWorksSection';
-import { EnginePipelineSection } from '@/features/landing/sections/EnginePipelineSection';
-import { MatchCardSection } from '@/features/landing/sections/MatchCardSection';
-import { WhatIfPreviewSection } from '@/features/landing/sections/WhatIfPreviewSection';
-import { DemoAccountsShowcaseSection } from '@/features/landing/sections/DemoAccountsShowcaseSection';
-import { AsksMarqueeSection } from '@/features/landing/sections/AsksMarqueeSection';
-import { TwoDiscoveriesSection } from '@/features/landing/sections/TwoDiscoveriesSection';
-import { UseCasesSection } from '@/features/landing/sections/UseCasesSection';
-import { PrivacySection } from '@/features/landing/sections/PrivacySection';
-import { RealVsSimulatedSection } from '@/features/landing/sections/RealVsSimulatedSection';
-import { FaqSection } from '@/features/landing/sections/FaqSection';
-import { SunriseCtaSection } from '@/features/landing/sections/SunriseCtaSection';
 import { Footer } from '@/features/landing/sections/Footer';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const HeroCanvas = lazy(() => import('@/features/landing/three/HeroCanvas'));
+const LandingBelowFold = lazy(() => import('@/features/landing/sections/LandingBelowFold'));
 
 function LandingPage() {
   const { isMobile, isFinePointer, reducedMotion } = useDeviceCapabilities();
   const [waitlistOpen, setWaitlistOpen] = useState(false);
   const [mountHeroCanvas, setMountHeroCanvas] = useState(false);
+  const [mountBelowFold, setMountBelowFold] = useState(false);
 
   const heroProgressRef = useRef(0);
   const heroOpacityRef = useRef(1);
@@ -46,22 +34,41 @@ function LandingPage() {
     document.title = 'HORIZON — Conversational compatibility & live sandbox demo';
   }, []);
 
-  // Defer heavy WebGL Three.js hydration until browser is idle after initial paint
+  // Defer WebGL Three.js hydration: fast idle on desktop, interaction-or-idle on mobile
   useEffect(() => {
-    const win = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-    if (win.requestIdleCallback) {
-      const idleId = win.requestIdleCallback(() => setMountHeroCanvas(true), { timeout: 220 });
-      return () => win.cancelIdleCallback?.(idleId);
+    if (!isMobile) {
+      const win = window as Window & {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+        cancelIdleCallback?: (id: number) => void;
+      };
+      if (win.requestIdleCallback) {
+        const idleId = win.requestIdleCallback(() => setMountHeroCanvas(true), { timeout: 220 });
+        return () => win.cancelIdleCallback?.(idleId);
+      }
+      const id = window.setTimeout(() => setMountHeroCanvas(true), 220);
+      return () => window.clearTimeout(id);
     }
-    const id = window.setTimeout(() => setMountHeroCanvas(true), 120);
+
+    const triggerMount = () => setMountHeroCanvas(true);
+    const id = window.setTimeout(triggerMount, 3400);
+    window.addEventListener('pointerdown', triggerMount, { once: true, passive: true });
+    window.addEventListener('scroll', triggerMount, { once: true, passive: true });
+    return () => {
+      window.clearTimeout(id);
+      window.removeEventListener('pointerdown', triggerMount);
+      window.removeEventListener('scroll', triggerMount);
+    };
+  }, [isMobile]);
+
+  // Let initial hero typography paint settle cleanly before pulling below-fold chunk
+  useEffect(() => {
+    const id = window.setTimeout(() => setMountBelowFold(true), isMobile ? 350 : 50);
     return () => window.clearTimeout(id);
-  }, []);
+  }, [isMobile]);
 
   useEffect(() => {
-    if (reducedMotion) return;
+    // Use native smooth inertial scrolling on mobile touch viewports and reduced-motion setups
+    if (reducedMotion || isMobile) return;
 
     const lenis = new Lenis({
       duration: 1.15,
@@ -100,7 +107,7 @@ function LandingPage() {
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, isMobile]);
 
   useEffect(() => {
     if (reducedMotion || !isFinePointer) return;
@@ -170,24 +177,18 @@ function LandingPage() {
             heroOpacityRef={heroOpacityRef}
             reducedMotion={reducedMotion}
           />
-          <WordsNotScoreSection reducedMotion={reducedMotion} />
-          <SimilarCompatibleSection isMobile={isMobile} reducedMotion={reducedMotion} />
-          <HowItWorksSection reducedMotion={reducedMotion} />
-          <EnginePipelineSection reducedMotion={reducedMotion} />
-          <MatchCardSection reducedMotion={reducedMotion} />
-          <WhatIfPreviewSection reducedMotion={reducedMotion} />
-          <DemoAccountsShowcaseSection />
-          <AsksMarqueeSection reducedMotion={reducedMotion} />
-          <TwoDiscoveriesSection reducedMotion={reducedMotion} />
-          <UseCasesSection reducedMotion={reducedMotion} />
-          <PrivacySection reducedMotion={reducedMotion} />
-          <RealVsSimulatedSection reducedMotion={reducedMotion} />
-          <FaqSection />
-          <SunriseCtaSection
-            dawnProgressRef={dawnProgressRef}
-            isFinePointer={isFinePointer}
-            reducedMotion={reducedMotion}
-          />
+          <Suspense fallback={<div className="min-h-[1200px]" aria-hidden="true" />}>
+            {mountBelowFold ? (
+              <LandingBelowFold
+                isMobile={isMobile}
+                isFinePointer={isFinePointer}
+                reducedMotion={reducedMotion}
+                dawnProgressRef={dawnProgressRef}
+              />
+            ) : (
+              <div className="min-h-[1200px]" aria-hidden="true" />
+            )}
+          </Suspense>
         </main>
 
         <Footer />

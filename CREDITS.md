@@ -2,10 +2,10 @@
 
 HORIZON uses only self-authored vector SVGs, custom GLSL shaders, and open-source libraries/fonts. Zero stock photography or face/profile imagery is used.
 
-## Typography
-- **Instrument Serif** — SIL Open Font License 1.1 (`https://fonts.google.com/specimen/Instrument+Serif`)
-- **Hanken Grotesk** — SIL Open Font License 1.1 (`https://fonts.google.com/specimen/Hanken+Grotesk`)
-- **IBM Plex Mono** — SIL Open Font License 1.1 (`https://fonts.google.com/specimen/IBM+Plex+Mono`)
+## Typography (Self-Hosted via Fontsource)
+- **Instrument Serif** — SIL Open Font License 1.1 (`@fontsource/instrument-serif`, self-hosted latin subset)
+- **Hanken Grotesk** — SIL Open Font License 1.1 (`@fontsource/hanken-grotesk`, self-hosted latin subset)
+- **IBM Plex Mono** — SIL Open Font License 1.1 (`@fontsource/ibm-plex-mono`, self-hosted latin subset)
 
 ## Core Open-Source Libraries
 - **React & React DOM** (MIT)

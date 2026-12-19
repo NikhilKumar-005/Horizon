@@ -72,7 +72,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         <div className="max-w-[33.5rem]">
           <div
             className="fade-soft is-revealed mb-4 flex items-center gap-2.5 text-[0.6875rem] sm:text-[0.75rem] uppercase tracking-[0.11em] sm:tracking-[0.18em] text-[#A8B1BE]"
-            style={{ '--reveal-delay': '0.08s' } as React.CSSProperties}
+            style={{ '--reveal-delay': '0.04s' } as React.CSSProperties}
           >
             <span className="h-[1px] w-5 sm:w-7 bg-[#EB6B3A] shrink-0" aria-hidden="true" />
             <span className="font-tech">
@@ -91,7 +91,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <span className="mask-line-outer">
               <span
                 className="mask-line-inner is-revealed"
-                style={{ '--reveal-delay': '0.16s' } as React.CSSProperties}
+                style={{ '--reveal-delay': '0.08s' } as React.CSSProperties}
               >
                 Meet the people
               </span>
@@ -99,7 +99,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <span className="mask-line-outer">
               <span
                 className="mask-line-inner is-revealed italic text-[#F3EEE6]"
-                style={{ '--reveal-delay': '0.28s' } as React.CSSProperties}
+                style={{ '--reveal-delay': '0.14s' } as React.CSSProperties}
               >
                 you’d never have found.
               </span>
@@ -108,7 +108,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
           <p
             className="fade-soft is-revealed mt-5 max-w-[46ch] text-[1.02rem] sm:text-[1.1rem] leading-[1.6] text-[#C5CDD8]"
-            style={{ '--reveal-delay': '0.42s' } as React.CSSProperties}
+            style={{ '--reveal-delay': '0.18s' } as React.CSSProperties}
           >
             HORIZON combines a short tendencies test with a real conversation so you describe
             yourself in your own words, then explains why a connection could work.

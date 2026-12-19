@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import { defineConfig, loadEnv, type Plugin } from 'vite';
+import { defineConfig, loadEnv, type HtmlTagDescriptor, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { processGuideTurn } from './src/server/guideHandler';
@@ -37,8 +37,39 @@ function horizonApiDevPlugin(): Plugin {
   };
 }
 
+function preloadCriticalFontsPlugin(): Plugin {
+  return {
+    name: 'horizon-preload-critical-fonts',
+    enforce: 'post',
+    transformIndexHtml(html, ctx) {
+      if (!ctx.bundle) return html;
+      const tags: HtmlTagDescriptor[] = [];
+      for (const fileName of Object.keys(ctx.bundle)) {
+        if (
+          fileName.endsWith('.woff2') &&
+          (fileName.includes('instrument-serif-latin-400-normal') ||
+            fileName.includes('hanken-grotesk-latin-400-normal'))
+        ) {
+          tags.push({
+            tag: 'link',
+            attrs: {
+              rel: 'preload',
+              as: 'font',
+              type: 'font/woff2',
+              href: `/${fileName}`,
+              crossorigin: '',
+            },
+            injectTo: 'head-prepend',
+          });
+        }
+      }
+      return { html, tags };
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), horizonApiDevPlugin()],
+  plugins: [react(), tailwindcss(), horizonApiDevPlugin(), preloadCriticalFontsPlugin()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
