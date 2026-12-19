@@ -27,6 +27,12 @@ export default tseslint.config(
       'no-console': ['warn', { allow: ['warn', 'error'] }],
     },
   },
+  {
+    files: ['src/server/httpGuard.ts'],
+    rules: {
+      'no-console': ['warn', { allow: ['info', 'warn', 'error'] }],
+    },
+  },
   // Enforce feature isolation: no cross-feature imports (compose via @/components, @/lib, @/engine, @/pages)
   ...(['landing', 'demo', 'assessment', 'chat']).map((feature) => {
     const others = (['landing', 'demo', 'assessment', 'chat']).filter(

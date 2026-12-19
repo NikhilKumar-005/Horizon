@@ -14,6 +14,7 @@ import {
   normalizeTopic,
   sanitizeLlmGuidePayload,
 } from './guideSanitizer';
+import { guideRequestSchema } from './schemas';
 
 export {
   GUIDE_SYSTEM_PROMPT,
@@ -25,14 +26,19 @@ export {
   type GuideApiSuccessResponse,
 };
 
+type ProviderCallOutcome =
+  | { kind: 'ok'; data: GuideApiSuccessResponse }
+  | { kind: 'timeout' }
+  | { kind: 'error' };
+
 async function callGeminiGuide(
   apiKey: string,
   body: GuideApiRequest,
   userTexts: string[],
   fetchImpl: typeof fetch
-): Promise<GuideApiSuccessResponse | null> {
+): Promise<ProviderCallOutcome> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 3500);
+  const timer = setTimeout(() => controller.abort(), 3800);
 
   try {
     const response = await fetchImpl('https://generativelanguage.googleapis.com/v1/interactions', {
@@ -86,10 +92,10 @@ async function callGeminiGuide(
       signal: controller.signal,
     });
 
-    if (!response.ok) return null;
+    if (!response.ok) return { kind: 'error' };
     const json = (await response.json()) as unknown;
     const text = extractTextFromGeminiInteraction(json);
-    if (!text) return null;
+    if (!text) return { kind: 'error' };
 
     const sanitized = sanitizeLlmGuidePayload(
       text,
@@ -98,11 +104,14 @@ async function callGeminiGuide(
       body.currentTopic,
       body.resolvingCrossCheckDim ?? null
     );
-    if (!sanitized) return null;
+    if (!sanitized) return { kind: 'error' };
 
-    return { ...sanitized, provider: 'gemini' };
-  } catch {
-    return null;
+    return { kind: 'ok', data: { ...sanitized, provider: 'gemini' } };
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      return { kind: 'timeout' };
+    }
+    return { kind: 'error' };
   } finally {
     clearTimeout(timer);
   }
@@ -113,9 +122,9 @@ async function callOpenAiGuide(
   body: GuideApiRequest,
   userTexts: string[],
   fetchImpl: typeof fetch
-): Promise<GuideApiSuccessResponse | null> {
+): Promise<ProviderCallOutcome> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 3500);
+  const timer = setTimeout(() => controller.abort(), 3800);
 
   try {
     const response = await fetchImpl('https://api.openai.com/v1/chat/completions', {
@@ -137,12 +146,12 @@ async function callOpenAiGuide(
       signal: controller.signal,
     });
 
-    if (!response.ok) return null;
+    if (!response.ok) return { kind: 'error' };
     const json = (await response.json()) as {
       choices?: Array<{ message?: { content?: string } }>;
     };
     const text = json?.choices?.[0]?.message?.content;
-    if (!text) return null;
+    if (!text) return { kind: 'error' };
 
     const sanitized = sanitizeLlmGuidePayload(
       text,
@@ -151,24 +160,29 @@ async function callOpenAiGuide(
       body.currentTopic,
       body.resolvingCrossCheckDim ?? null
     );
-    if (!sanitized) return null;
+    if (!sanitized) return { kind: 'error' };
 
-    return { ...sanitized, provider: 'openai' };
-  } catch {
-    return null;
+    return { kind: 'ok', data: { ...sanitized, provider: 'openai' } };
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      return { kind: 'timeout' };
+    }
+    return { kind: 'error' };
   } finally {
     clearTimeout(timer);
   }
 }
 
 export async function processGuideTurn(
-  body: GuideApiRequest,
+  rawBody: GuideApiRequest,
   env?: Record<string, string | undefined>,
   fetchImpl: typeof fetch = fetch
 ): Promise<GuideApiResponse> {
-  if (!body || typeof body.latestUserText !== 'string') {
+  const parsed = guideRequestSchema.safeParse(rawBody);
+  if (!parsed.success) {
     return { fallback: true, reason: 'invalid_request' };
   }
+  const body = parsed.data as GuideApiRequest;
 
   // Crisis safety ALWAYS runs locally before touching any external model
   if (detectCrisisSignal(body.latestUserText)) {
@@ -198,15 +212,19 @@ export async function processGuideTurn(
     ...(body.conversation ?? []).filter((t) => t.sender === 'user').map((t) => t.text),
   ];
 
+  let timedOut = false;
+
   if (geminiKey) {
     const res = await callGeminiGuide(geminiKey, body, userTexts, fetchImpl);
-    if (res) return res;
+    if (res.kind === 'ok') return res.data;
+    if (res.kind === 'timeout') timedOut = true;
   }
 
   if (openAiKey) {
     const res = await callOpenAiGuide(openAiKey, body, userTexts, fetchImpl);
-    if (res) return res;
+    if (res.kind === 'ok') return res.data;
+    if (res.kind === 'timeout') timedOut = true;
   }
 
-  return { fallback: true, reason: 'upstream_error' };
+  return { fallback: true, reason: timedOut ? 'upstream_timeout' : 'upstream_error' };
 }

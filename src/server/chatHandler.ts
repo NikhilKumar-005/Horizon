@@ -1,6 +1,7 @@
 import { extractTextFromGeminiInteraction } from './guideHandler';
 import { classifyChatIntent } from '../engine/chatFallback';
 import type { StudentProfile } from '../types/horizon';
+import { chatRequestSchema } from './schemas';
 
 export interface ChatTurnMessage {
   sender: 'user' | 'persona';
@@ -37,7 +38,7 @@ export type ChatApiResponse =
     }
   | {
       fallback: true;
-      reason: 'no_api_key' | 'invalid_request' | 'upstream_error';
+      reason: 'no_api_key' | 'invalid_request' | 'upstream_error' | 'upstream_timeout';
     };
 
 export function buildPersonaChatSystemPrompt(
@@ -69,9 +70,9 @@ async function callGeminiChat(
   apiKey: string,
   body: ChatApiRequest,
   fetchImpl: typeof fetch
-): Promise<string | null> {
+): Promise<{ reply: string | null; timedOut?: boolean }> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 3500);
+  const timer = setTimeout(() => controller.abort(), 3800);
   const sys = buildPersonaChatSystemPrompt(body.candidateProfile);
 
   const historyLines = (body.conversationHistory ?? [])
@@ -102,12 +103,12 @@ async function callGeminiChat(
       }),
       signal: controller.signal,
     });
-    if (!res.ok) return null;
+    if (!res.ok) return { reply: null };
     const json = (await res.json()) as unknown;
     const text = extractTextFromGeminiInteraction(json);
-    return text ? sanitizeChatReply(text) : null;
-  } catch {
-    return null;
+    return { reply: text ? sanitizeChatReply(text) : null };
+  } catch (err) {
+    return { reply: null, timedOut: err instanceof Error && err.name === 'AbortError' };
   } finally {
     clearTimeout(timer);
   }
@@ -117,9 +118,9 @@ async function callOpenAiChat(
   apiKey: string,
   body: ChatApiRequest,
   fetchImpl: typeof fetch
-): Promise<string | null> {
+): Promise<{ reply: string | null; timedOut?: boolean }> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 3500);
+  const timer = setTimeout(() => controller.abort(), 3800);
 
   const messages = [
     { role: 'system', content: buildPersonaChatSystemPrompt(body.candidateProfile) },
@@ -145,14 +146,14 @@ async function callOpenAiChat(
       }),
       signal: controller.signal,
     });
-    if (!res.ok) return null;
+    if (!res.ok) return { reply: null };
     const json = (await res.json()) as {
       choices?: Array<{ message?: { content?: string } }>;
     };
     const raw = json?.choices?.[0]?.message?.content;
-    return raw ? sanitizeChatReply(raw) : null;
-  } catch {
-    return null;
+    return { reply: raw ? sanitizeChatReply(raw) : null };
+  } catch (err) {
+    return { reply: null, timedOut: err instanceof Error && err.name === 'AbortError' };
   } finally {
     clearTimeout(timer);
   }
@@ -180,18 +181,15 @@ export function pickSafeProfileFieldsForChat(
 }
 
 export async function processChatTurn(
-  body: ChatApiRequest,
+  rawBody: ChatApiRequest,
   env?: Record<string, string | undefined>,
   fetchImpl: typeof fetch = fetch
 ): Promise<ChatApiResponse> {
-  if (
-    !body ||
-    !body.candidateProfile ||
-    typeof body.userMessage !== 'string' ||
-    !body.userMessage.trim()
-  ) {
+  const parsed = chatRequestSchema.safeParse(rawBody);
+  if (!parsed.success) {
     return { fallback: true, reason: 'invalid_request' };
   }
+  const body = parsed.data;
 
   const runtimeEnv =
     env ??
@@ -205,20 +203,23 @@ export async function processChatTurn(
   }
 
   const intent = classifyChatIntent(body.userMessage);
+  let timedOut = false;
 
   if (geminiKey) {
-    const reply = await callGeminiChat(geminiKey, body, fetchImpl);
-    if (reply) {
-      return { fallback: false, reply, provider: 'gemini', intent };
+    const res = await callGeminiChat(geminiKey, body, fetchImpl);
+    if (res.reply) {
+      return { fallback: false, reply: res.reply, provider: 'gemini', intent };
     }
+    if (res.timedOut) timedOut = true;
   }
 
   if (openAiKey) {
-    const reply = await callOpenAiChat(openAiKey, body, fetchImpl);
-    if (reply) {
-      return { fallback: false, reply, provider: 'openai', intent };
+    const res = await callOpenAiChat(openAiKey, body, fetchImpl);
+    if (res.reply) {
+      return { fallback: false, reply: res.reply, provider: 'openai', intent };
     }
+    if (res.timedOut) timedOut = true;
   }
 
-  return { fallback: true, reason: 'upstream_error' };
+  return { fallback: true, reason: timedOut ? 'upstream_timeout' : 'upstream_error' };
 }

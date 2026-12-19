@@ -1,49 +1,11 @@
 import { fileURLToPath } from 'node:url';
-import { defineConfig, loadEnv, type Plugin, type ViteDevServer } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
-import { processGuideTurn, type GuideApiRequest } from './src/server/guideHandler';
-import { processChatTurn, type ChatApiRequest } from './src/server/chatHandler';
-
-function registerJsonPostRoute<TReq>(
-  server: ViteDevServer,
-  path: string,
-  localEnv: Record<string, string>,
-  handler: (body: TReq, env: Record<string, string | undefined>) => Promise<unknown>
-) {
-  server.middlewares.use(path, (req, res, next) => {
-    if (req.method !== 'POST') {
-      if (req.method === 'GET') {
-        res.statusCode = 405;
-        res.setHeader('Content-Type', 'application/json');
-        res.end(JSON.stringify({ fallback: true, reason: 'method_not_allowed' }));
-        return;
-      }
-      next();
-      return;
-    }
-
-    const chunks: Buffer[] = [];
-    req.on('data', (chunk: Buffer | string) => {
-      chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
-    });
-    req.on('end', async () => {
-      try {
-        const raw = Buffer.concat(chunks).toString('utf8').trim();
-        const body = (raw ? JSON.parse(raw) : {}) as TReq;
-        const mergedEnv = { ...localEnv, ...process.env };
-        const payload = await handler(body, mergedEnv);
-        res.statusCode = 200;
-        res.setHeader('Content-Type', 'application/json');
-        res.end(JSON.stringify(payload));
-      } catch {
-        res.statusCode = 200;
-        res.setHeader('Content-Type', 'application/json');
-        res.end(JSON.stringify({ fallback: true, reason: 'invalid_request' }));
-      }
-    });
-  });
-}
+import { processGuideTurn } from './src/server/guideHandler';
+import { processChatTurn } from './src/server/chatHandler';
+import { handleProtectedPostEndpoint } from './src/server/httpGuard';
+import { chatRequestSchema, guideRequestSchema } from './src/server/schemas';
 
 function horizonApiDevPlugin(): Plugin {
   return {
@@ -51,8 +13,26 @@ function horizonApiDevPlugin(): Plugin {
     configureServer(server) {
       // Load env server-side only (never forwarded to client bundle unless prefixed VITE_)
       const localEnv = loadEnv(server.config.mode, process.cwd(), '');
-      registerJsonPostRoute<GuideApiRequest>(server, '/api/guide', localEnv, processGuideTurn);
-      registerJsonPostRoute<ChatApiRequest>(server, '/api/chat', localEnv, processChatTurn);
+      server.middlewares.use('/api/guide', (req, res) => {
+        void handleProtectedPostEndpoint({
+          route: '/api/guide',
+          req,
+          res,
+          schema: guideRequestSchema,
+          env: { ...localEnv, ...process.env },
+          execute: (body, env) => processGuideTurn(body, env),
+        });
+      });
+      server.middlewares.use('/api/chat', (req, res) => {
+        void handleProtectedPostEndpoint({
+          route: '/api/chat',
+          req,
+          res,
+          schema: chatRequestSchema,
+          env: { ...localEnv, ...process.env },
+          execute: (body, env) => processChatTurn(body, env),
+        });
+      });
     },
   };
 }
