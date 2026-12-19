@@ -1,6 +1,5 @@
 /// <reference types="vite/client" />
 import { describe, expect, it } from 'vitest';
-import { DEMO_LOGIN_PERSONAS } from '../demoStudents';
 
 const LANDING_UI_MODULES = import.meta.glob(
   [
@@ -12,7 +11,7 @@ const LANDING_UI_MODULES = import.meta.glob(
 
 describe('Landing page content honesty & copy rules', () => {
   it('scans all landing section and navigation components', () => {
-    expect(Object.keys(LANDING_UI_MODULES).length).toBeGreaterThanOrEqual(16);
+    expect(Object.keys(LANDING_UI_MODULES).length).toBeGreaterThanOrEqual(14);
   });
 
   it('contains zero banned hype/AI buzzwords across all landing components', () => {
@@ -57,14 +56,11 @@ describe('Landing page content honesty & copy rules', () => {
     }
   });
 
-  it('includes valid IDs for all 6 demo login personas used by /demo?persona= deep links', () => {
-    expect(DEMO_LOGIN_PERSONAS.map((p) => p.id)).toEqual([
-      'aarav',
-      'meera',
-      'kabir',
-      'zoya',
-      'rohan',
-      'sam',
-    ]);
+  it('keeps zero removed landing demo-section anchors across landing UI modules', () => {
+    const contentAll = Object.values(LANDING_UI_MODULES).join('\n');
+    expect(contentAll).not.toContain('#what-if');
+    expect(contentAll).not.toContain('#demo-accounts');
+    expect(contentAll).not.toContain('#real-vs-simulated');
+    expect(contentAll).not.toContain('?persona=');
   });
 });

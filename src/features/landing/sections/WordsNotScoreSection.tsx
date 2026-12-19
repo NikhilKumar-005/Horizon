@@ -16,14 +16,9 @@ export const WordsNotScoreSection: React.FC<WordsNotScoreSectionProps> = ({ redu
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           {/* Copy block */}
           <div className="lg:col-span-5 space-y-5">
-            <div className="flex flex-wrap items-center gap-3">
-              <p className="font-tech text-[0.75rem] uppercase tracking-[0.18em] text-[#A8B1BE]">
-                02 · Your Words, Not a Score
-              </p>
-              <span className="rounded-full border border-[rgba(52,209,191,0.4)] bg-[rgba(52,209,191,0.1)] px-2.5 py-0.5 font-tech text-[0.62rem] uppercase tracking-[0.12em] text-[#6BE5D7]">
-                In the demo
-              </span>
-            </div>
+            <p className="font-tech text-[0.75rem] uppercase tracking-[0.18em] text-[#A8B1BE]">
+              02 · Your Words, Not a Score
+            </p>
 
             <h2
               id="words-score-heading"

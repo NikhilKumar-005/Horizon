@@ -63,9 +63,6 @@ export const MatchCardSection: React.FC<MatchCardSectionProps> = ({ reducedMotio
               <span className="rounded-full border border-[rgba(255,133,82,0.42)] bg-[rgba(235,107,58,0.1)] px-2.5 py-0.5 font-tech text-[0.65rem] uppercase tracking-[0.12em] text-[#FF8552] whitespace-nowrap">
                 Illustrative example
               </span>
-              <span className="rounded-full border border-[rgba(52,209,191,0.38)] bg-[rgba(52,209,191,0.08)] px-2.5 py-0.5 font-tech text-[0.65rem] uppercase tracking-[0.12em] text-[#6BE5D7] whitespace-nowrap">
-                In the demo
-              </span>
             </div>
             <h2
               id="match-card-heading"

@@ -1,4 +1,5 @@
 import React from 'react';
+import { ServiceWakingNotice } from '@/components/ui/ServiceWakingNotice';
 import { GuideAsidePanels } from '@/features/assessment/GuideAsidePanels';
 import { GuideChatHeader } from '@/features/assessment/GuideChatHeader';
 import { GuideComposer } from '@/features/assessment/GuideComposer';
@@ -26,6 +27,8 @@ export const Act2GuideSplit: React.FC<Act2GuideSplitProps> = ({
     mobileSheetOpen,
     setMobileSheetOpen,
     guideSource,
+    guideWakingNotice,
+    retryLiveSignals,
     textareaRef,
     threadEndRef,
     textareaId,
@@ -106,7 +109,15 @@ export const Act2GuideSplit: React.FC<Act2GuideSplitProps> = ({
       </div>
 
       {/* DESKTOP RIGHT PANEL & MOBILE DRAWER: Live Evidence Panel + 7-Star Constellation */}
-      <GuideAsidePanels
+      <div className="space-y-4">
+        {guideWakingNotice && (
+          <ServiceWakingNotice
+            compact
+            body="Live signal extraction is waking up — your reflection card was captured locally and you can retry live signal tagging anytime."
+            onRetry={retryLiveSignals}
+          />
+        )}
+        <GuideAsidePanels
         insights={s.insights}
         stances={s.stances}
         coveredThemes={coveredThemes}
@@ -114,10 +125,28 @@ export const Act2GuideSplit: React.FC<Act2GuideSplitProps> = ({
         reducedMotion={reducedMotion}
         mobileSheetOpen={mobileSheetOpen}
         onCloseMobileSheet={() => setMobileSheetOpen(false)}
-        onEditInsight={(id, next) =>
-          s.updateInsight(id, { interpretation: next, userConfirmed: true, edited: true })
-        }
-        onRemoveInsight={(id) => s.removeInsight(id)}
+        onEditInsight={(id, next) => {
+          const target = s.insights.find((item) => item.id === id);
+          if (target) {
+            s.recordRuleFeedback(
+              target.ruleId ?? `insight:${target.theme.toLowerCase()}`,
+              target.signalDimension ?? target.theme,
+              true
+            );
+          }
+          s.updateInsight(id, { interpretation: next, userConfirmed: true, edited: true });
+        }}
+        onRemoveInsight={(id) => {
+          const target = s.insights.find((item) => item.id === id);
+          if (target) {
+            s.recordRuleFeedback(
+              target.ruleId ?? `insight:${target.theme.toLowerCase()}`,
+              target.signalDimension ?? target.theme,
+              false
+            );
+          }
+          s.removeInsight(id);
+        }}
         onFlagNotRight={handleFlagNotRight}
         onEditStanceReasoning={(statementId, nextReasoning) => {
           const existing = s.stances.find((st) => st.statementId === statementId);
@@ -125,6 +154,7 @@ export const Act2GuideSplit: React.FC<Act2GuideSplitProps> = ({
         }}
         onRemoveStance={(statementId) => s.removeStance(statementId)}
       />
+      </div>
     </section>
   );
 };

@@ -1,0 +1,147 @@
+{
+  "version": "1.0.0",
+  "engineLabel": "Python rule-based signal engine v1",
+  "personas": {
+    "university": "Horizon Demo University",
+    "personas": [
+      {
+        "id": "aarav",
+        "displayName": "Aarav",
+        "email": "aarav@demo.horizon.edu",
+        "program": "Computer Science",
+        "year": "3rd year",
+        "personaTagline": "Analytical planner, introverted, CS, wants ML research, processes stress alone.",
+        "lookingFor": [
+          "project",
+          "study",
+          "conversation"
+        ],
+        "orbSignature": {
+          "warmHex": "#EB6B3A",
+          "coolHex": "#34D1BF",
+          "facetedness": 0.92,
+          "energy": 0.34
+        },
+        "answeredCount": 16,
+        "evidenceTier": "Strong"
+      },
+      {
+        "id": "meera",
+        "displayName": "Meera",
+        "email": "meera@demo.horizon.edu",
+        "program": "Design & Social Innovation",
+        "year": "3rd year",
+        "personaTagline": "Creative, adaptable, extroverted, Design, social venture, talks stress through.",
+        "lookingFor": [
+          "project",
+          "friend",
+          "conversation"
+        ],
+        "orbSignature": {
+          "warmHex": "#FF8552",
+          "coolHex": "#6FB8B0",
+          "facetedness": 0.16,
+          "energy": 0.88
+        },
+        "answeredCount": 16,
+        "evidenceTier": "Strong"
+      },
+      {
+        "id": "kabir",
+        "displayName": "Kabir",
+        "email": "kabir@demo.horizon.edu",
+        "program": "Mechanical Engineering",
+        "year": "4th year",
+        "personaTagline": "Practical, dependable, Mechanical Eng, placement-focused plus side projects.",
+        "lookingFor": [
+          "project",
+          "study",
+          "friend"
+        ],
+        "orbSignature": {
+          "warmHex": "#D97B48",
+          "coolHex": "#4FA9A2",
+          "facetedness": 0.78,
+          "energy": 0.45
+        },
+        "answeredCount": 16,
+        "evidenceTier": "Strong"
+      },
+      {
+        "id": "zoya",
+        "displayName": "Zoya",
+        "email": "zoya@demo.horizon.edu",
+        "program": "Psychology & Literature",
+        "year": "3rd year",
+        "personaTagline": "Reflective, values-driven, Psych/Literature, wants to write and counsel.",
+        "lookingFor": [
+          "conversation",
+          "friend"
+        ],
+        "orbSignature": {
+          "warmHex": "#E88F6B",
+          "coolHex": "#34D1BF",
+          "facetedness": 0.44,
+          "energy": 0.36
+        },
+        "answeredCount": 16,
+        "evidenceTier": "Strong"
+      },
+      {
+        "id": "rohan",
+        "displayName": "Rohan",
+        "email": "rohan@demo.horizon.edu",
+        "program": "Business & Economics",
+        "year": "3rd year",
+        "personaTagline": "Energetic debater, Business, entrepreneurial, loves intellectual sparring.",
+        "lookingFor": [
+          "conversation",
+          "project",
+          "friend"
+        ],
+        "orbSignature": {
+          "warmHex": "#FF7A45",
+          "coolHex": "#52BFB5",
+          "facetedness": 0.56,
+          "energy": 0.94
+        },
+        "answeredCount": 16,
+        "evidenceTier": "Strong"
+      },
+      {
+        "id": "sam",
+        "displayName": "Sam",
+        "email": "sam@demo.horizon.edu",
+        "program": "Environmental Systems",
+        "year": "2nd year",
+        "personaTagline": "Just joined — only the required MBTI reflection answered so far.",
+        "lookingFor": [
+          "friend",
+          "study"
+        ],
+        "orbSignature": {
+          "warmHex": "#FFB98A",
+          "coolHex": "#6FB8B0",
+          "facetedness": 0.35,
+          "energy": 0.5
+        },
+        "answeredCount": 4,
+        "evidenceTier": "Emerging"
+      }
+    ]
+  },
+  "whatIfPresetKeys": [
+    "cope-space",
+    "cope-talk",
+    "cope-hands",
+    "cope-listen",
+    "comm-async",
+    "comm-brainstorm",
+    "comm-concise",
+    "comm-slow",
+    "goal-ml",
+    "goal-venture",
+    "goal-hardware",
+    "goal-writing"
+  ]
+}

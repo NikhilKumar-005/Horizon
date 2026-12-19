@@ -32,23 +32,23 @@ const FAQS: FaqItem[] = [
   },
   {
     q: 'Why only two discoveries?',
-    a: 'Planned pacing: two deliberate discoveries a year counteract disposable browsing so each introduction carries real attention. Inside the sandbox demo, you can reset your discoveries anytime.',
+    a: 'Planned pacing: two deliberate discoveries a year counteract disposable browsing so each introduction carries real attention. If you open the sandbox demo, see “How this demo works” before you start for how resets work.',
   },
   {
     q: 'Who can join?',
-    a: 'Planned: verified university students with an institutional campus email address. In the demo: open immediately to anyone without signup.',
+    a: 'Planned for production: verified university students with an institutional campus email address. You can preview the concept without signup in the interactive demo (see “How this demo works” before you start).',
   },
   {
     q: 'Is it live yet?',
-    a: 'A working interactive sandbox demo with fictional students at Horizon Demo University is playable right now. The production multi-university platform is still Planned.',
+    a: 'No — HORIZON is a concept in development. Real campus cohorts are Planned, while an interactive sandbox demo with fictional students is available via Try the demo (see “How this demo works” before you start).',
   },
   {
     q: 'Is the chat with a real person?',
-    a: 'In the demo, chat connects to a clearly badged simulated persona grounded strictly in that student’s fictional profile. Live student-to-student messaging is Planned.',
+    a: 'Not in the demo. Clicking through to conversation opens a clearly badged simulated persona grounded strictly in that fictional profile (see “How this demo works” before you start). Real student-to-student chat is Planned.',
   },
   {
     q: 'What happens to my data in the demo?',
-    a: 'Nothing is saved to a database or shared. Every reflection, match reveal, and simulated chat stays strictly inside your current browser session and resets automatically after 20 minutes idle.',
+    a: 'Nothing is saved or shared. Every reflection, match reveal, and simulated chat stays strictly in your current browser tab (sessionStorage) and resets automatically when idle (see “How this demo works” before you start).',
   },
 ];
 
@@ -72,7 +72,7 @@ export const FaqSection: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
           <div className="lg:col-span-4">
             <p className="font-tech text-[0.75rem] uppercase tracking-[0.18em] text-[#A8B1BE]">
-              14 · Honest Answers
+              11 · Honest Answers
             </p>
             <h2
               id="faq-heading"

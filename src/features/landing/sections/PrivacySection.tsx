@@ -24,7 +24,7 @@ const DEMO_CONTROLS = [
   {
     title: 'Confirmations on key actions',
     detail:
-      'Quoting an answer, removing notes, leaving a draft, resetting the sandbox, opening chat, and spending a discovery sun all confirm plainly first.',
+      'Quoting an answer, removing notes, leaving a draft, opening chat, and spending a discovery opportunity all confirm plainly first.',
   },
 ];
 
@@ -33,6 +33,7 @@ const STRUCTURAL_GUARDS = [
   'No appearance-based matching',
   'Zero gender field in data models or matching',
   'Zero numeric percentages or compatibility ranks exposed',
+  'In-memory analysis — zero raw user text written to application logs',
 ];
 
 const PLANNED_PRIVACY = [
@@ -73,14 +74,9 @@ export const PrivacySection: React.FC<PrivacySectionProps> = ({ reducedMotion })
       <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12 space-y-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-5 space-y-5">
-            <div className="flex flex-wrap items-center gap-3">
-              <p className="font-tech text-[0.75rem] uppercase tracking-[0.18em] text-[#A8B1BE]">
-                12 · Privacy &amp; Control
-              </p>
-              <span className="rounded-full border border-[rgba(52,209,191,0.4)] bg-[rgba(52,209,191,0.1)] px-2.5 py-0.5 font-tech text-[0.62rem] uppercase tracking-[0.12em] text-[#6BE5D7]">
-                Controls live in the demo
-              </span>
-            </div>
+            <p className="font-tech text-[0.75rem] uppercase tracking-[0.18em] text-[#A8B1BE]">
+              10 · Privacy &amp; Control
+            </p>
 
             <h2
               id="privacy-heading"
@@ -96,8 +92,9 @@ export const PrivacySection: React.FC<PrivacySectionProps> = ({ reducedMotion })
             </h2>
 
             <p className="text-[1.02rem] leading-[1.65] text-[#C5CDD8]">
-              Nothing you enter in the demo is saved. Everything stays inside your current browser
-              session and resets automatically when idle or switched.
+              Privacy isn’t an opt-out buried in settings. Nothing becomes quotable without your
+              explicit consent toggle, sensitive topics stay skippable, and analysis runs strictly
+              in memory.
             </p>
           </div>
 
@@ -152,7 +149,7 @@ export const PrivacySection: React.FC<PrivacySectionProps> = ({ reducedMotion })
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 border-t border-[rgba(243,238,230,0.1)] pt-8">
           <div className="rounded-2xl border border-[rgba(52,209,191,0.28)] bg-[rgba(12,16,25,0.8)] p-6 space-y-3">
             <span className="inline-block rounded-full border border-[rgba(52,209,191,0.4)] bg-[rgba(52,209,191,0.1)] px-2.5 py-0.5 font-tech text-[0.62rem] uppercase tracking-[0.12em] text-[#6BE5D7]">
-              In the demo · Structural choices
+              Structural design choices
             </span>
             <ul className="space-y-2 text-sm text-[#C5CDD8]">
               {STRUCTURAL_GUARDS.map((g) => (

@@ -96,7 +96,7 @@ export const TopNav: React.FC<TopNavProps> = ({
               HORIZON
             </span>
             <span className="font-tech hidden xl:inline-block text-[0.7rem] uppercase tracking-[0.14em] text-[#A8B1BE]">
-              Concept · Sandbox demo
+              Concept in development
             </span>
           </span>
         </a>
@@ -113,12 +113,6 @@ export const TopNav: React.FC<TopNavProps> = ({
             className="text-sm text-[#A8B1BE] hover:text-[#F3EEE6] transition-colors py-2 min-h-[44px] inline-flex items-center whitespace-nowrap"
           >
             Engine
-          </a>
-          <a
-            href="#demo-accounts"
-            className="text-sm text-[#A8B1BE] hover:text-[#F3EEE6] transition-colors py-2 min-h-[44px] inline-flex items-center whitespace-nowrap"
-          >
-            Demo accounts
           </a>
           <a
             href="#privacy"
@@ -149,7 +143,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             to="/demo"
             className="min-h-[44px] shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-full bg-[#F3EEE6] px-3.5 sm:px-5 py-2 text-xs sm:text-sm font-semibold text-[#07090F] no-underline shadow-[0_8px_24px_-8px_rgba(235,107,58,0.4)] transition-colors hover:bg-[#FF8552]"
           >
-            <span>Try the live demo</span>
+            <span>Try the demo</span>
           </Link>
         </div>
       </div>

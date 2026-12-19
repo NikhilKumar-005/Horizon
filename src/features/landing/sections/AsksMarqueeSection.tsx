@@ -31,7 +31,7 @@ export const AsksMarqueeSection: React.FC<AsksMarqueeSectionProps> = ({ reducedM
       <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12 mb-10 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-tech text-[0.75rem] uppercase tracking-[0.18em] text-[#A8B1BE]">
-            09 · A Different Set of Questions
+            07 · A Different Set of Questions
           </p>
           <h2 id="asks-heading" className="sr-only">
             Other apps ask versus what HORIZON asks

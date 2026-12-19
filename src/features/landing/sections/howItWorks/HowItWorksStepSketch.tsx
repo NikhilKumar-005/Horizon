@@ -33,7 +33,7 @@ export const HowItWorksStepSketch: React.FC<HowItWorksStepSketchProps> = ({
           Quick (20) or Full (40) · Not official MBTI
         </span>
         <span className="font-tech text-[0.66rem] text-[#A8B1BE]">
-          Try flagging “Not quite” below
+          Click “Not quite” to dispute any bar
         </span>
       </div>
 

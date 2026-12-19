@@ -7,6 +7,12 @@ import {
 } from '@/engine/guideFallback';
 import type { InsightTheme, MbtiDimension, StancePosition, StudentInsight } from '@/types/horizon';
 import { requestConfirm } from '@/lib/confirmStore';
+import {
+  BackendWakingUpError,
+  fetchAnalyzeSignalsWithFallback,
+  getApiBaseUrl,
+} from '@/lib/horizonApiClient';
+import { findStudentById } from '@/data/demoStudents';
 import { useGuideStoreBindings } from '@/features/assessment/useGuideSessionBindings';
 import { streamGuideAutofillSequence } from '@/features/assessment/guideAutofillStream';
 import { executeGuideTurn } from '@/features/assessment/guideTurnRunner';
@@ -24,6 +30,8 @@ export function useAct2GuideController(
   const [autofilling, setAutofilling] = useState(false);
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [guideSource, setGuideSource] = useState<'initial' | 'api' | 'fallback' | 'safety'>('initial');
+  const [guideWakingNotice, setGuideWakingNotice] = useState(false);
+  const [lastLiveText, setLastLiveText] = useState('');
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const threadEndRef = useRef<HTMLDivElement>(null);
@@ -93,6 +101,42 @@ export function useAct2GuideController(
 
   const activeTheme = GUIDE_TOPIC_FLOW.find((n) => n.topic === currentTopic)?.theme;
 
+  const syncLiveGuideSignals = async (text: string) => {
+    if (!getApiBaseUrl() || text.trim().length < 6) return;
+    const baseProfile = findStudentById('sam');
+    if (!baseProfile) return;
+    setLastLiveText(text);
+    try {
+      const { analysis } = await fetchAnalyzeSignalsWithFallback(
+        {
+          ...baseProfile,
+          id: 'custom',
+          insights: s.insights,
+          stances: s.stances,
+        },
+        text
+      );
+      if (!mountedRef.current) return;
+      setGuideWakingNotice(false);
+      if (analysis.signals.length > 0 && s.insights.length > 0) {
+        const latestSig = analysis.signals[analysis.signals.length - 1];
+        const latestIns = s.insights[s.insights.length - 1];
+        if (latestIns && !latestIns.ruleId) {
+          s.updateInsight(latestIns.id, {
+            ruleId: latestSig.ruleId,
+            signalDimension: latestSig.dimension,
+          });
+          s.recordRuleFeedback(latestSig.ruleId, latestSig.dimension, true);
+        }
+      }
+    } catch (err) {
+      if (!mountedRef.current) return;
+      if (err instanceof BackendWakingUpError) {
+        setGuideWakingNotice(true);
+      }
+    }
+  };
+
   const runTurn = async (
     userText: string,
     actionChip?: 'skip' | 'rather_not_say' | 'switch_topic'
@@ -128,6 +172,9 @@ export function useAct2GuideController(
       incrementGuideExchange: s.incrementGuideExchange,
       setCurrentTopic,
     });
+    if (!actionChip && userText.trim()) {
+      void syncLiveGuideSignals(userText);
+    }
   };
 
   const handleSaveInlineStance = (
@@ -157,6 +204,7 @@ export function useAct2GuideController(
 
   const handleFlagNotRight = (ins: StudentInsight) => {
     setMobileSheetOpen(false);
+    s.recordRuleFeedback(ins.ruleId ?? `insight:${ins.theme.toLowerCase()}`, ins.signalDimension ?? ins.theme, false);
     s.appendGuideMessage({
       id: `guide-clarify-${Date.now()}`,
       sender: 'guide',
@@ -224,6 +272,8 @@ export function useAct2GuideController(
     mobileSheetOpen,
     setMobileSheetOpen,
     guideSource,
+    guideWakingNotice,
+    retryLiveSignals: () => void syncLiveGuideSignals(lastLiveText),
     textareaRef,
     threadEndRef,
     textareaId,

@@ -4,6 +4,8 @@ dist/
 build/
 .vercel/
 *.tsbuildinfo
+test-results/
+playwright-report/
 
 # Environment & local secrets
 .env
@@ -30,7 +32,10 @@ scratch/
 
 # Python / leftover runtime files if present locally
 .venv/
+backend/.venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 horizon.db*

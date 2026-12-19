@@ -2,12 +2,12 @@ name: CI
 
 on:
   push:
-    branches: [main, nikhil-dev]
+    branches: [main, nikhil-dev, cleanup/pre-release]
   pull_request:
-    branches: [main, nikhil-dev]
+    branches: [main, nikhil-dev, cleanup/pre-release]
 
 jobs:
-  verify:
+  frontend:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -33,3 +33,80 @@ jobs:
 
       - name: Build production bundle
         run: npm run build
+
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install backend dependencies
+        run: |
+          uv venv --python 3.12 .venv
+          uv pip install --python .venv/bin/python -e ".[dev]"
+
+      - name: Ruff lint
+        run: .venv/bin/ruff check .
+
+      - name: Mypy strict typecheck
+        run: .venv/bin/mypy
+
+      - name: Pytest suite
+        run: .venv/bin/pytest
+
+      - name: Evaluation smoke test & SVG validation
+        run: |
+          .venv/bin/python -m eval.evaluate_extractor
+          .venv/bin/python -m scripts.generate_eval_report
+          .venv/bin/python -c "import pathlib, xml.etree.ElementTree as ET; [ET.parse(p) for p in sorted(pathlib.Path('eval/charts').glob('*.svg'))]; print('SVG XML OK')"
+
+  contract-drift:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Set up Node from .nvmrc
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Check OpenAPI and generated TypeScript types stay in sync
+        run: |
+          npm ci
+          cd backend
+          uv venv --python 3.12 .venv
+          uv pip install --python .venv/bin/python -e ".[dev]"
+          .venv/bin/python -m scripts.export_openapi
+          cd ..
+          npm run generate:api-types
+          git diff --exit-code -- backend/openapi.json src/types/api.generated.ts
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build backend container image
+        run: docker build -t horizon-backend:ci ./backend

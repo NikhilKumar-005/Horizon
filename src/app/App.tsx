@@ -1,10 +1,17 @@
 import { Suspense, lazy, useEffect } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MotionConfig } from 'framer-motion';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import LandingPage from '@/pages/LandingPage';
 import { GlobalConfirmHost } from '@/components/ui/ConfirmDialog';
 import { RouteErrorBoundary } from '@/components/ui/RouteErrorBoundary';
 
+const RequireDemoIntro = lazy(() =>
+  import('@/app/RequireDemoIntro').then((m) => ({ default: m.RequireDemoIntro }))
+);
+const DemoIntroPage = lazy(() =>
+  import('@/pages/DemoIntroPage').then((m) => ({ default: m.DemoIntroPage }))
+);
 const DemoAccountPickerPage = lazy(() =>
   import('@/pages/DemoAccountPickerPage').then((m) => ({ default: m.DemoAccountPickerPage }))
 );
@@ -42,25 +49,40 @@ function ScrollToTopOnRoute() {
   return null;
 }
 
+const horizonQueryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 0, // quiet single retry handled cleanly inside horizonApiClient (4s timeout)
+      staleTime: 60_000,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
+
 function App() {
   return (
-    <MotionConfig reducedMotion="user">
+    <QueryClientProvider client={horizonQueryClient}>
+      <MotionConfig reducedMotion="user">
       <ScrollToTopOnRoute />
       <RouteErrorBoundary>
         <Suspense fallback={<RouteSkeletonFallback />}>
           <Routes>
             <Route path="/" element={<LandingPage />} />
-            <Route path="/demo" element={<DemoAccountPickerPage />} />
-            <Route path="/demo/onboarding" element={<DemoOnboardingPage />} />
-            <Route path="/demo/discover" element={<DemoDiscoverPage />} />
-            <Route path="/demo/match/:id" element={<DemoMatchPage />} />
-            <Route path="/demo/chat/:id" element={<DemoChatPage />} />
+            <Route path="/demo/intro" element={<DemoIntroPage />} />
+            <Route element={<RequireDemoIntro />}>
+              <Route path="/demo" element={<DemoAccountPickerPage />} />
+              <Route path="/demo/onboarding" element={<DemoOnboardingPage />} />
+              <Route path="/demo/discover" element={<DemoDiscoverPage />} />
+              <Route path="/demo/match/:id" element={<DemoMatchPage />} />
+              <Route path="/demo/chat/:id" element={<DemoChatPage />} />
+            </Route>
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
       </RouteErrorBoundary>
       <GlobalConfirmHost />
-    </MotionConfig>
+      </MotionConfig>
+    </QueryClientProvider>
   );
 }
 

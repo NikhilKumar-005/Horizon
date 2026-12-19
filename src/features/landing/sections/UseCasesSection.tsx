@@ -38,14 +38,9 @@ export const UseCasesSection: React.FC<UseCasesSectionProps> = ({ reducedMotion 
     >
       <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
         <div className="max-w-[44rem] mb-14">
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="font-tech text-[0.75rem] uppercase tracking-[0.18em] text-[#A8B1BE]">
-              11 · Four Reasons to Connect
-            </p>
-            <span className="rounded-full border border-[rgba(52,209,191,0.4)] bg-[rgba(52,209,191,0.1)] px-2.5 py-0.5 font-tech text-[0.62rem] uppercase tracking-[0.12em] text-[#6BE5D7]">
-              In the demo
-            </span>
-          </div>
+          <p className="font-tech text-[0.75rem] uppercase tracking-[0.18em] text-[#A8B1BE]">
+            09 · Four Reasons to Connect
+          </p>
           <h2
             id="use-cases-heading"
             className="font-editorial mt-4 text-[#F3EEE6]"

@@ -197,6 +197,17 @@ export const DemoAccountPickerPage: React.FC = () => {
             </Link>
           </article>
         </div>
+
+        <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[rgba(243,238,230,0.1)] pt-5 text-xs text-[#A8B1BE]">
+          <span>New to this sandbox? Replay the 6-slide overview before picking an account.</span>
+          <Link
+            to="/demo/intro?replay=1&next=%2Fdemo"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[rgba(52,209,191,0.38)] px-4 py-1.5 font-tech text-[0.68rem] uppercase tracking-[0.1em] text-[#6BE5D7] no-underline transition-colors hover:border-[#34D1BF] hover:bg-[rgba(52,209,191,0.1)]"
+          >
+            <span>How this demo works</span>
+            <span aria-hidden="true">→</span>
+          </Link>
+        </footer>
       </div>
     </DemoShell>
   );

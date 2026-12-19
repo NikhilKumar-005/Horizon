@@ -2,8 +2,7 @@ import React from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { WhatIfLabPanel } from '@/features/demo/WhatIfLabPanel';
-import type { ProfileOverrides } from '@/lib/demoStore';
-import type { RankedMatchResult, StudentProfile } from '@/types/horizon';
+import type { LookingForMode, RankedMatchResult, StudentProfile } from '@/types/horizon';
 
 interface MobileWhatIfSheetProps {
   open: boolean;
@@ -13,7 +12,7 @@ interface MobileWhatIfSheetProps {
   currentCandidateId: string;
   baselineTop3: RankedMatchResult[];
   liveTop3: RankedMatchResult[];
-  evaluateProposed: (overrides: ProfileOverrides) => RankedMatchResult[];
+  selectedMode: LookingForMode | 'all';
   reducedMotion: boolean;
 }
 
@@ -25,7 +24,7 @@ export const MobileWhatIfSheet: React.FC<MobileWhatIfSheetProps> = ({
   currentCandidateId,
   baselineTop3,
   liveTop3,
-  evaluateProposed,
+  selectedMode,
   reducedMotion,
 }) => {
   if (typeof document === 'undefined') return null;
@@ -68,7 +67,7 @@ export const MobileWhatIfSheet: React.FC<MobileWhatIfSheetProps> = ({
               currentCandidateId={currentCandidateId}
               baselineTop3={baselineTop3}
               liveTop3={liveTop3}
-              evaluateProposed={evaluateProposed}
+              selectedMode={selectedMode}
               reducedMotion={reducedMotion}
             />
           </motion.div>

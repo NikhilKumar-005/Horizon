@@ -75,10 +75,10 @@ export const HowItWorksStepDiscovery: React.FC<HowItWorksStepDiscoveryProps> = (
           />
           <span className="relative">
             {holdComplete
-              ? '3 matches surfaced · Tap to reset'
+              ? '3 matches surfaced · Reset'
               : holding
                 ? 'Keep holding…'
-                : 'Hold to discover'}
+                : 'Hold to confirm'}
           </span>
         </button>
       </div>

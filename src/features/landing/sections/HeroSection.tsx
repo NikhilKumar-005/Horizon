@@ -124,7 +124,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 data-cursor="expand"
                 className="group min-h-[48px] inline-flex items-center gap-3 rounded-full bg-[#F3EEE6] px-6 py-3 text-[0.9375rem] font-semibold text-[#07090F] no-underline shadow-[0_12px_36px_-10px_rgba(235,107,58,0.45)] transition-colors hover:bg-[#FF8552]"
               >
-                <span>Try the live demo</span>
+                <span>Try the demo</span>
                 <svg
                   aria-hidden="true"
                   width="16"
@@ -181,7 +181,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <span className="rounded-full border border-[rgba(234,180,122,0.4)] bg-[rgba(234,180,122,0.1)] px-2.5 py-0.5 font-tech text-[0.65rem] uppercase tracking-[0.12em] text-[#EAB47A]">
                 Sandbox · fictional students
               </span>
-              <span>Demo is playable now. No signup.</span>
             </div>
           </div>
         </div>

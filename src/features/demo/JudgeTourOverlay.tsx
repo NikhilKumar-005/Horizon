@@ -63,7 +63,7 @@ export const JudgeTourOverlay: React.FC<{ reducedMotion: boolean }> = ({ reduced
 
   return (
     <motion.aside
-      aria-label="Judge guided tour"
+      aria-label="Demo tour"
       initial={reducedMotion ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: reducedMotion ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
@@ -71,7 +71,7 @@ export const JudgeTourOverlay: React.FC<{ reducedMotion: boolean }> = ({ reduced
     >
       <div className="flex items-center justify-between gap-2">
         <span className="font-tech text-[0.6rem] uppercase tracking-[0.14em] text-[#6BE5D7]">
-          Judge Tour · Step {safeIdx + 1} of {TOUR_STEPS.length}
+          Tour · Step {safeIdx + 1} of {TOUR_STEPS.length}
         </span>
         <button
           type="button"

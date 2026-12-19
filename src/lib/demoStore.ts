@@ -1,8 +1,5 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { DEMO_STUDENTS } from '@/data/demoStudents';
-import { assessAnchorConfidence } from '@/engine/confidence';
-import { evaluateDiscoveryMatches } from '@/engine/ranker';
 import { createAssessmentSlice } from '@/lib/assessmentStoreSlice';
 import {
   ALL_INSIGHT_THEMES,
@@ -31,7 +28,7 @@ export {
 
 export const useDemoStore = create<DemoState>()(
   persist(
-    (set, get) => ({
+    (set) => ({
       activeUserId: null,
       customProfile: null,
       profileOverrides: {},
@@ -41,11 +38,14 @@ export const useDemoStore = create<DemoState>()(
       whatIfBannerDiff: null,
       savedChats: {},
       judgeMode: false,
+      introSeen: false,
       inspectingStudentId: null,
       tourDismissed: false,
       tourStep: 0,
       lastActiveAt: Date.now(),
       assessment: createInitialAssessmentState(),
+      ruleFeedback: {},
+      activeWhatIfPresetKey: null,
 
       selectPersona: (id: string) => {
         set({
@@ -58,6 +58,8 @@ export const useDemoStore = create<DemoState>()(
           savedChats: {},
           inspectingStudentId: null,
           assessment: createInitialAssessmentState(),
+          ruleFeedback: {},
+          activeWhatIfPresetKey: null,
           lastActiveAt: Date.now(),
         });
       },
@@ -84,103 +86,72 @@ export const useDemoStore = create<DemoState>()(
         set({ selectedMode: mode, lastActiveAt: Date.now() });
       },
 
-      runDiscoverySession: (modeArg) => {
-        const state = get();
-        const mode = modeArg ?? state.selectedMode;
-        const anchor = resolveEffectiveAnchor(state);
-        if (!anchor) return null;
-
-        if (state.discoveriesUsed >= 2) {
-          return state.discoveredResult;
-        }
-
-        const pool = DEMO_STUDENTS.filter((s) => s.id !== anchor.id);
-        const result = evaluateDiscoveryMatches(anchor, pool, mode);
-
-        if (result.insufficientEvidence) {
-          set({
-            selectedMode: mode,
-            discoveredResult: result,
-            lastActiveAt: Date.now(),
-          });
-          return result;
-        }
-
-        set({
-          selectedMode: mode,
-          discoveriesUsed: Math.min(2, state.discoveriesUsed + 1),
-          discoveredResult: result,
-          lastActiveAt: Date.now(),
-        });
-        return result;
-      },
-
-      enrichSamInSession: (extra: ProfileOverrides) => {
-        const state = get();
-        const mergedOverrides: ProfileOverrides = {
-          ...state.profileOverrides,
-          ...extra,
-        };
-        set({ profileOverrides: mergedOverrides, lastActiveAt: Date.now() });
-
-        const updatedAnchor = resolveEffectiveAnchor({
-          ...state,
-          profileOverrides: mergedOverrides,
-        });
-        if (!updatedAnchor) return null;
-
-        const pool = DEMO_STUDENTS.filter((s) => s.id !== updatedAnchor.id);
-        const result = evaluateDiscoveryMatches(updatedAnchor, pool, state.selectedMode);
-        const nextUsed =
-          !result.insufficientEvidence && state.discoveriesUsed === 0
-            ? 1
-            : state.discoveriesUsed;
-
-        set({
-          discoveredResult: result,
-          discoveriesUsed: nextUsed,
-          lastActiveAt: Date.now(),
-        });
-        return result;
-      },
-
-      updateProfileOverrides: (overrides, diffMessage = null) => {
+      updateProfileOverrides: (overrides, diffMessage = null, presetKey = null) => {
         set((state) => ({
           profileOverrides: { ...state.profileOverrides, ...overrides },
           whatIfBannerDiff: diffMessage,
+          activeWhatIfPresetKey: presetKey,
           lastActiveAt: Date.now(),
         }));
+      },
+
+      setDiscoveredResultFromApi: (result) => {
+        set({
+          discoveredResult: result,
+          lastActiveAt: Date.now(),
+        });
+      },
+
+      applyApiDiscoveryResult: (result, spendSun) => {
+        set((state) => {
+          const shouldSpend = spendSun && !result.insufficientEvidence && state.discoveriesUsed < 2;
+          return {
+            discoveredResult: result,
+            discoveriesUsed: shouldSpend ? Math.min(2, state.discoveriesUsed + 1) : state.discoveriesUsed,
+            lastActiveAt: Date.now(),
+          };
+        });
+      },
+
+      recordRuleFeedback: (ruleId, dimension, accepted) => {
+        set((state) => {
+          const prev = state.ruleFeedback[ruleId] ?? {
+            ruleId,
+            dimension,
+            confirmed: 0,
+            rejected: 0,
+          };
+          return {
+            ruleFeedback: {
+              ...state.ruleFeedback,
+              [ruleId]: {
+                ...prev,
+                confirmed: prev.confirmed + (accepted ? 1 : 0),
+                rejected: prev.rejected + (accepted ? 0 : 1),
+              },
+            },
+            lastActiveAt: Date.now(),
+          };
+        });
       },
 
       resetOverridesToOriginal: () => {
         set({
           profileOverrides: {},
           whatIfBannerDiff: null,
+          activeWhatIfPresetKey: null,
           lastActiveAt: Date.now(),
         });
       },
 
       resetDiscoveriesOnly: () => {
-        const state = get();
         set({
           discoveriesUsed: 0,
           discoveredResult: null,
           whatIfBannerDiff: null,
+          activeWhatIfPresetKey: null,
           lastActiveAt: Date.now(),
         });
-        const anchor = resolveEffectiveAnchor(state);
-        if (anchor) {
-          const conf = assessAnchorConfidence(anchor);
-          if (!conf.insufficientEvidence) {
-            const pool = DEMO_STUDENTS.filter((s) => s.id !== anchor.id);
-            const fresh = evaluateDiscoveryMatches(anchor, pool, state.selectedMode);
-            set({
-              discoveredResult: fresh,
-              discoveriesUsed: 1,
-              lastActiveAt: Date.now(),
-            });
-          }
-        }
       },
 
       resetDemoAll: () => {
@@ -194,10 +165,13 @@ export const useDemoStore = create<DemoState>()(
           whatIfBannerDiff: null,
           savedChats: {},
           judgeMode: false,
+          introSeen: false,
           inspectingStudentId: null,
           tourDismissed: false,
           tourStep: 0,
           assessment: createInitialAssessmentState(),
+          ruleFeedback: {},
+          activeWhatIfPresetKey: null,
           lastActiveAt: Date.now(),
         });
         if (typeof window !== 'undefined') {
@@ -225,6 +199,8 @@ export const useDemoStore = create<DemoState>()(
           lastActiveAt: Date.now(),
         }));
       },
+
+      markIntroSeen: (seen = true) => set({ introSeen: seen, lastActiveAt: Date.now() }),
 
       setInspectingStudentId: (id) => set({ inspectingStudentId: id, lastActiveAt: Date.now() }),
       setTourStep: (step) => set({ tourStep: step, lastActiveAt: Date.now() }),

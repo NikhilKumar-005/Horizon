@@ -20,6 +20,7 @@ interface HeroSceneProps {
   mouseRef: React.MutableRefObject<{ x: number; y: number }>;
   isMobile: boolean;
   reducedMotion: boolean;
+  lightweight?: boolean;
 }
 
 const HeroScene: React.FC<HeroSceneProps> = ({
@@ -30,6 +31,7 @@ const HeroScene: React.FC<HeroSceneProps> = ({
   mouseRef,
   isMobile,
   reducedMotion,
+  lightweight = false,
 }) => {
   const { size, gl, camera } = useThree();
   const emberGroupRef = useRef<THREE.Group>(null);
@@ -43,7 +45,7 @@ const HeroScene: React.FC<HeroSceneProps> = ({
   const tealVec = useMemo(() => new THREE.Vector3(), []);
 
   const skyMaterial = useMemo(() => createSkyMaterial(), []);
-  const pointCount = isMobile ? 750 : 4400;
+  const pointCount = lightweight ? (isMobile ? 420 : 1100) : isMobile ? 750 : 4400;
   const pointsGeometry = useMemo(() => buildPointFieldGeometry(pointCount), [pointCount]);
   const pointsMaterial = useMemo(
     () => createPointFieldMaterial(Math.min(gl.getPixelRatio(), 1.75)),
@@ -254,7 +256,7 @@ const HeroScene: React.FC<HeroSceneProps> = ({
         </mesh>
       </group>
 
-      {!isMobile && !reducedMotion && (
+      {!isMobile && !reducedMotion && !lightweight && (
         <EffectComposer multisampling={0}>
           <Bloom
             mipmapBlur
@@ -276,13 +278,14 @@ interface HeroCanvasProps {
   mouseRef: React.MutableRefObject<{ x: number; y: number }>;
   isMobile: boolean;
   reducedMotion: boolean;
+  lightweight?: boolean;
 }
 
 const HeroCanvas: React.FC<HeroCanvasProps> = (props) => {
   return (
     <Canvas
       frameloop={props.reducedMotion ? 'demand' : 'always'}
-      dpr={props.isMobile ? [1, 1.25] : [1, 1.75]}
+      dpr={props.lightweight || props.isMobile ? [1, 1.25] : [1, 1.75]}
       camera={{ position: [0, 0.55, 6.4], fov: props.isMobile ? 52 : 44, near: 0.1, far: 90 }}
       gl={{ antialias: !props.isMobile, powerPreference: 'high-performance', alpha: false }}
       style={{ width: '100%', height: '100%' }}

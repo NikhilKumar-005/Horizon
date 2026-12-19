@@ -1,0 +1,116 @@
+[
+  {
+    "id": "coping:alone-first:01",
+    "signal": "alone-first",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "alone first",
+      "sit alone",
+      "sitting alone",
+      "quiet solitude",
+      "solitude first",
+      "quiet minutes alone",
+      "quiet hour by myself",
+      "process alone",
+      "decompress solo",
+      "walk around alone"
+    ],
+    "tokenPatterns": [
+      [{"LOWER": {"IN": ["walk", "sit", "sitting", "be"]}}, {"OP": "*", "IS_PUNCT": false}, {"LOWER": "alone"}, {"LOWER": "before", "OP": "?"}]
+    ]
+  },
+  {
+    "id": "coping:alone-first:02",
+    "signal": "alone-first",
+    "weight": "weak",
+    "lang": "en",
+    "phrases": [
+      "bottle it up alone",
+      "bottle stress up alone",
+      "bottle up alone",
+      "keep it to myself"
+    ]
+  },
+  {
+    "id": "coping:talk-it-through:01",
+    "signal": "talk-it-through",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "talk things through",
+      "talk it through",
+      "talk it out",
+      "talk problems out loud",
+      "talk things out",
+      "call a friend",
+      "call a close friend",
+      "vent over coffee",
+      "bounce thoughts off"
+    ],
+    "tokenPatterns": [
+      [{"LEMMA": "talk"}, {"LOWER": {"IN": ["it", "things", "problems"]}}, {"LOWER": {"IN": ["out", "through"]}}],
+      [{"LEMMA": "call"}, {"LOWER": {"IN": ["a", "my"]}}, {"LOWER": "close", "OP": "?"}, {"LOWER": {"IN": ["friend", "roommate", "buddy"]}}]
+    ]
+  },
+  {
+    "id": "coping:action-first:01",
+    "signal": "action-first",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "fix one concrete bug",
+      "knock out the shortest email",
+      "finish one small task",
+      "tackle one tiny problem",
+      "regain momentum",
+      "do something practical",
+      "ship a small fix"
+    ]
+  },
+  {
+    "id": "coping:distraction:01",
+    "signal": "distraction",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "shoot hoops",
+      "watch a lighthearted show",
+      "pickup badminton",
+      "away from screens",
+      "cooking dinner",
+      "take my mind off it"
+    ]
+  },
+  {
+    "id": "coping:planning:01",
+    "signal": "planning",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "into a checklist",
+      "separate checklist",
+      "plan my week",
+      "three-step action table",
+      "action table",
+      "listing deadlines",
+      "plan a and plan b"
+    ]
+  },
+  {
+    "id": "coping:seeks-support-later:01",
+    "signal": "seeks-support-later",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "next day i appreciate a friend checking in",
+      "appreciate a friend checking in",
+      "then text my sibling once i have calmed down",
+      "check in with me tomorrow",
+      "once the dust settles"
+    ],
+    "tokenPatterns": [
+      [{"LOWER": {"IN": ["solo", "alone", "myself"]}}, {"OP": "*"}, {"LOWER": {"IN": ["then", "later", "next"]}}, {"OP": "*"}, {"LEMMA": {"IN": ["check", "text", "call", "reach"]}}]
+    ]
+  }
+]

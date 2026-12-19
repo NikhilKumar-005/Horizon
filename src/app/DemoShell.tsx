@@ -6,6 +6,7 @@ import { resolveEffectiveAnchor, useDemoStore } from '@/lib/demoStore';
 import { TopographicLayer } from '@/components/ui/TopographicLayer';
 import { HorizonWipe } from '@/components/ui/HorizonWipe';
 import { DemoNavSidebar } from '@/app/DemoNavSidebar';
+import { HelpHeaderMenu } from '@/app/HelpHeaderMenu';
 import { IdleResetManager } from '@/features/demo/IdleResetManager';
 import { JudgeTourOverlay } from '@/features/demo/JudgeTourOverlay';
 import { OrbAvatar } from '@/components/ui/OrbAvatar';
@@ -171,9 +172,14 @@ export const DemoShell: React.FC<DemoShellProps> = ({ children, backgroundLayer 
                   judgeMode ? 'bg-[#34D1BF] shadow-[0_0_8px_#34D1BF]' : 'bg-[#7C8798]'
                 }`}
               />
-              <span className="hidden md:inline">Judge mode</span>
-              <span className="md:hidden">Judge</span>
+              <span className="hidden md:inline">Tour mode</span>
+              <span className="md:hidden">Tour</span>
             </button>
+
+            <HelpHeaderMenu
+              currentTarget={`${location.pathname}${location.search}`}
+              onOpenIntro={(target) => void guardedNavigate(target)}
+            />
 
             {anchor ? (
               <div className="flex items-center gap-1.5 rounded-full border border-[rgba(243,238,230,0.16)] bg-[rgba(14,19,29,0.8)] pl-2 sm:pl-1 pr-2 sm:pr-2.5 py-0.5 min-w-0">

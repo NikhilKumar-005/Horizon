@@ -77,14 +77,9 @@ export const SunriseCtaSection: React.FC<SunriseCtaSectionProps> = ({
 
       <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
         <div className="max-w-[46rem]">
-          <div className="flex flex-wrap items-center gap-3">
             <p className="font-tech text-[0.75rem] uppercase tracking-[0.18em] text-[#EAB47A]">
-              15 · First Light · Demo &amp; Early Access
+              12 · First Light · Early Access
             </p>
-            <span className="rounded-full border border-[rgba(52,209,191,0.4)] bg-[rgba(52,209,191,0.1)] px-2.5 py-0.5 font-tech text-[0.65rem] uppercase tracking-[0.12em] text-[#6BE5D7]">
-              In the demo · Concept in development
-            </span>
-          </div>
 
           <h2
             id="sunrise-heading"
@@ -99,10 +94,10 @@ export const SunriseCtaSection: React.FC<SunriseCtaSectionProps> = ({
             <span className="italic text-[#F3EEE6]">than your classroom.</span>
           </h2>
 
-          <p className="mt-5 max-w-[48ch] text-[1.05rem] leading-relaxed text-[#E3E7EE]">
-            Walk through the 3-act assessment and compatibility engine right now in our sandbox
-            with fictional students — or leave your university email for when real campus cohorts
-            open (<span className="font-tech text-xs text-[#EAB47A]">Planned</span>).
+          <p className="mt-5 max-w-[50ch] text-[1.05rem] leading-relaxed text-[#E3E7EE]">
+            HORIZON is a concept in development — Try the demo explores fictional students in a
+            browser sandbox while real campus cohorts remain{' '}
+            <span className="font-tech text-xs text-[#EAB47A]">Planned</span>.
           </p>
 
           <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -110,12 +105,9 @@ export const SunriseCtaSection: React.FC<SunriseCtaSectionProps> = ({
               to="/demo"
               className="min-h-[50px] inline-flex items-center gap-2.5 rounded-full bg-[#F3EEE6] px-6 py-3 text-sm font-semibold text-[#07090F] no-underline shadow-[0_12px_36px_-10px_rgba(235,107,58,0.5)] transition-colors hover:bg-[#FF8552]"
             >
-              <span>Try the live demo</span>
+              <span>Try the demo</span>
               <span aria-hidden="true">→</span>
             </Link>
-            <span className="font-tech text-xs text-[#C5CDD8]">
-              Sandbox · fictional students · No signup
-            </span>
           </div>
 
           {joined ? (

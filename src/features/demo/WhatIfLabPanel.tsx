@@ -8,14 +8,18 @@ import {
   WHATIF_LOOKING_FOR_OPTIONS,
   buildWhatIfOverridesFromDraft,
   deriveInitialWhatIfDraft,
-  describeWhatIfShift,
   type WhatIfDraftState,
 } from '@/engine/whatIfPresets';
-import type { LookingForMode, RankedMatchResult, StudentProfile } from '@/types/horizon';
-import { requestConfirm } from '@/lib/confirmStore';
-import { useDemoStore, type ProfileOverrides } from '@/lib/demoStore';
+import { ServiceWakingNotice } from '@/components/ui/ServiceWakingNotice';
 import { OrbAvatar } from '@/components/ui/OrbAvatar';
 import { WhatIfOptionFieldset } from '@/features/demo/WhatIfOptionFieldset';
+import {
+  isWakingUpError,
+  useWhatIfSimulationMutation,
+} from '@/features/demo/useDiscoveryQueries';
+import { requestConfirm } from '@/lib/confirmStore';
+import { useDemoStore } from '@/lib/demoStore';
+import type { LookingForMode, RankedMatchResult, StudentProfile } from '@/types/horizon';
 
 interface WhatIfLabPanelProps {
   baseAnchor: StudentProfile;
@@ -23,8 +27,28 @@ interface WhatIfLabPanelProps {
   currentCandidateId: string;
   baselineTop3: RankedMatchResult[];
   liveTop3: RankedMatchResult[];
-  evaluateProposed: (overrides: ProfileOverrides) => RankedMatchResult[];
+  selectedMode: LookingForMode | 'all';
   reducedMotion: boolean;
+}
+
+function detectSinglePresetShift(
+  baseDraft: WhatIfDraftState,
+  nextDraft: WhatIfDraftState
+): string | null {
+  const sameLooking =
+    JSON.stringify([...baseDraft.lookingFor].sort()) ===
+    JSON.stringify([...nextDraft.lookingFor].sort());
+  if (!sameLooking) return null;
+
+  const copingChanged = nextDraft.copingId !== baseDraft.copingId;
+  const commChanged = nextDraft.commId !== baseDraft.commId;
+  const goalChanged = nextDraft.goalId !== baseDraft.goalId;
+
+  const changeCount = Number(copingChanged) + Number(commChanged) + Number(goalChanged);
+  if (changeCount !== 1) return null;
+  if (copingChanged) return nextDraft.copingId;
+  if (commChanged) return nextDraft.commId;
+  return nextDraft.goalId;
 }
 
 export const WhatIfLabPanel: React.FC<WhatIfLabPanelProps> = ({
@@ -33,24 +57,26 @@ export const WhatIfLabPanel: React.FC<WhatIfLabPanelProps> = ({
   currentCandidateId,
   baselineTop3,
   liveTop3,
-  evaluateProposed,
+  selectedMode,
   reducedMotion,
 }) => {
   const profileOverrides = useDemoStore((s) => s.profileOverrides);
   const whatIfBannerDiff = useDemoStore((s) => s.whatIfBannerDiff);
   const updateProfileOverrides = useDemoStore((s) => s.updateProfileOverrides);
+  const setDiscoveredResultFromApi = useDemoStore((s) => s.setDiscoveredResultFromApi);
   const resetOverridesToOriginal = useDemoStore((s) => s.resetOverridesToOriginal);
 
   const [draft, setDraft] = useState<WhatIfDraftState>(() =>
     deriveInitialWhatIfDraft(effectiveAnchor)
   );
+  const whatIfMutation = useWhatIfSimulationMutation();
 
-  // Sync draft cleanly when user resets or switches persona
   useEffect(() => {
     setDraft(deriveInitialWhatIfDraft(effectiveAnchor));
   }, [effectiveAnchor, profileOverrides]);
 
   const hasOverrides = Object.keys(profileOverrides).length > 0;
+  const baseInitial = deriveInitialWhatIfDraft(baseAnchor);
   const activeDraftCurrent = deriveInitialWhatIfDraft(effectiveAnchor);
   const hasUnappliedChanges =
     draft.copingId !== activeDraftCurrent.copingId ||
@@ -72,27 +98,59 @@ export const WhatIfLabPanel: React.FC<WhatIfLabPanelProps> = ({
     });
   };
 
+  const runSimulation = async () => {
+    const overrides = buildWhatIfOverridesFromDraft(baseAnchor, draft);
+    const singlePresetKey = detectSinglePresetShift(baseInitial, draft);
+    const res = await whatIfMutation.mutateAsync({
+      anchor: baseAnchor,
+      modifications: {
+        copingStyle: overrides.copingStyle ?? null,
+        communicationStyle: overrides.communicationStyle ?? null,
+        goals: overrides.goals ?? null,
+        lookingFor: overrides.lookingFor ?? null,
+        clearStressCommInsights: true,
+      },
+      mode: selectedMode,
+      singlePresetKey,
+    });
+
+    const leadDiff =
+      res.response.diffs.find((d) => d.movement === 'entered_top3') ??
+      res.response.diffs.find((d) => d.movement === 'moved_up') ??
+      res.response.diffs[0];
+    const diffMessage =
+      leadDiff?.reason ??
+      `Updated Top 3 order using your hypothetical answers (${res.source === 'precomputed' ? 'precomputed snapshot' : 'Python signal engine'}).`;
+
+    updateProfileOverrides(overrides, diffMessage, singlePresetKey);
+    setDiscoveredResultFromApi(res.discovery);
+  };
+
   const handleApplyWhatIf = async () => {
     const confirmed = await requestConfirm({
       title: 'Run What-If simulation?',
       consequence: "Apply to what-if only. Your saved profile won't change.",
-      detail: 'Top-3 candidates will reorder live using these hypothetical answers.',
+      detail: 'Top-3 candidates will reorder live using our Python compatibility engine.',
       confirmLabel: 'Apply What-If',
       cancelLabel: 'Cancel',
       tone: 'teal',
     });
     if (!confirmed) return;
 
-    const overrides = buildWhatIfOverridesFromDraft(baseAnchor, draft);
-    const simulatedTop3 = evaluateProposed(overrides);
-    const diffLine = describeWhatIfShift(baselineTop3, simulatedTop3, draft);
-    updateProfileOverrides(overrides, diffLine);
+    try {
+      await runSimulation();
+    } catch {
+      // Waking state rendered inline below
+    }
   };
 
   const handleReset = () => {
+    whatIfMutation.reset();
     resetOverridesToOriginal();
     setDraft(deriveInitialWhatIfDraft(baseAnchor));
   };
+
+  const showWakingNotice = !whatIfMutation.isPending && isWakingUpError(whatIfMutation.error);
 
   return (
     <div className="space-y-5">
@@ -133,6 +191,15 @@ export const WhatIfLabPanel: React.FC<WhatIfLabPanelProps> = ({
         </div>
       )}
 
+      {showWakingNotice && (
+        <ServiceWakingNotice
+          compact
+          body="Custom multi-answer simulations call the live Python service, which is still waking up. Try any single-choice preset below offline or retry the live request."
+          onRetry={() => void runSimulation().catch(() => {})}
+          retrying={whatIfMutation.isPending}
+        />
+      )}
+
       <WhatIfOptionFieldset
         legend="1. How do you handle heavy stress?"
         options={WHATIF_COPING_OPTIONS}
@@ -154,7 +221,6 @@ export const WhatIfLabPanel: React.FC<WhatIfLabPanelProps> = ({
         onSelect={(goalId) => setDraft((prev) => ({ ...prev, goalId }))}
       />
 
-      {/* Control 4: Looking for modes */}
       <fieldset className="space-y-2">
         <legend className="font-tech text-[0.64rem] uppercase tracking-[0.12em] text-[#EAB47A]">
           4. Looking for in connections
@@ -184,11 +250,11 @@ export const WhatIfLabPanel: React.FC<WhatIfLabPanelProps> = ({
       <div className="flex flex-wrap items-center gap-2.5 pt-1">
         <button
           type="button"
-          disabled={!hasUnappliedChanges}
+          disabled={!hasUnappliedChanges || whatIfMutation.isPending}
           onClick={() => void handleApplyWhatIf()}
           className="flex-1 min-h-[42px] whitespace-nowrap rounded-full bg-[#34D1BF] px-5 py-2 text-xs font-semibold text-[#07090F] transition-colors hover:bg-[#6BE5D7] disabled:opacity-45"
         >
-          Apply to What-If Lab
+          {whatIfMutation.isPending ? 'Re-evaluating…' : 'Apply to What-If Lab'}
         </button>
         {hasOverrides && (
           <button
@@ -201,7 +267,6 @@ export const WhatIfLabPanel: React.FC<WhatIfLabPanelProps> = ({
         )}
       </div>
 
-      {/* Animated live Top-3 order preview */}
       <div className="border-t border-[rgba(243,238,230,0.1)] pt-4 space-y-2.5">
         <p className="font-tech text-[0.64rem] uppercase tracking-[0.14em] text-[#A8B1BE]">
           Live Top-3 Order ({hasOverrides ? 'Simulated' : 'Original'})

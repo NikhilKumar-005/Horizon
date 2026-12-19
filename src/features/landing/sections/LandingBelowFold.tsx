@@ -5,13 +5,10 @@ import { SimilarCompatibleSection } from '@/features/landing/sections/SimilarCom
 import { HowItWorksSection } from '@/features/landing/sections/HowItWorksSection';
 import { EnginePipelineSection } from '@/features/landing/sections/EnginePipelineSection';
 import { MatchCardSection } from '@/features/landing/sections/MatchCardSection';
-import { WhatIfPreviewSection } from '@/features/landing/sections/WhatIfPreviewSection';
-import { DemoAccountsShowcaseSection } from '@/features/landing/sections/DemoAccountsShowcaseSection';
 import { AsksMarqueeSection } from '@/features/landing/sections/AsksMarqueeSection';
 import { TwoDiscoveriesSection } from '@/features/landing/sections/TwoDiscoveriesSection';
 import { UseCasesSection } from '@/features/landing/sections/UseCasesSection';
 import { PrivacySection } from '@/features/landing/sections/PrivacySection';
-import { RealVsSimulatedSection } from '@/features/landing/sections/RealVsSimulatedSection';
 import { FaqSection } from '@/features/landing/sections/FaqSection';
 import { SunriseCtaSection } from '@/features/landing/sections/SunriseCtaSection';
 
@@ -42,13 +39,10 @@ const LandingBelowFold: React.FC<LandingBelowFoldProps> = ({
       <HowItWorksSection reducedMotion={reducedMotion} />
       <EnginePipelineSection reducedMotion={reducedMotion} />
       <MatchCardSection reducedMotion={reducedMotion} />
-      <WhatIfPreviewSection reducedMotion={reducedMotion} />
-      <DemoAccountsShowcaseSection />
       <AsksMarqueeSection reducedMotion={reducedMotion} />
       <TwoDiscoveriesSection reducedMotion={reducedMotion} />
       <UseCasesSection reducedMotion={reducedMotion} />
       <PrivacySection reducedMotion={reducedMotion} />
-      <RealVsSimulatedSection reducedMotion={reducedMotion} />
       <FaqSection />
       <SunriseCtaSection
         dawnProgressRef={dawnProgressRef}

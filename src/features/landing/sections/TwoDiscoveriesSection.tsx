@@ -53,10 +53,10 @@ export const TwoDiscoveriesSection: React.FC<TwoDiscoveriesSectionProps> = ({ re
           <div className="lg:col-span-5 space-y-6">
             <div className="flex flex-wrap items-center gap-3">
               <span className="font-tech text-[0.75rem] uppercase tracking-[0.18em] text-[#A8B1BE]">
-                10 · Pacing &amp; Restraint
+                08 · Pacing &amp; Restraint
               </span>
               <span className="rounded-full border border-[rgba(243,238,230,0.22)] px-3 py-0.5 font-tech text-[0.65rem] uppercase tracking-[0.12em] text-[#EAB47A]">
-                Planned yearly rule · Reset button in demo
+                Intended yearly rule
               </span>
             </div>
 
@@ -74,10 +74,9 @@ export const TwoDiscoveriesSection: React.FC<TwoDiscoveriesSectionProps> = ({ re
             </h2>
 
             <p className="text-[1.03rem] leading-[1.65] text-[#C5CDD8]">
-              Infinite browsing turns real people into disposable cards. In the planned product,
-              each student gets two discovery moments per year before the window rests for 12
-              months — and before spending one, you press and hold to confirm so nothing happens
-              by accident. In the sandbox demo, a reset button lets you replay both suns anytime.
+              Infinite browsing turns real people into disposable cards. Each student receives two
+              discovery moments per year before the window rests for 12 months — and before
+              spending one, you press and hold to confirm so nothing happens by accident.
             </p>
 
             {/* Step controls + Hold-to-confirm gesture preview */}
@@ -111,8 +110,8 @@ export const TwoDiscoveriesSection: React.FC<TwoDiscoveriesSectionProps> = ({ re
                     {holding
                       ? 'Keep holding…'
                       : usedCount < 2
-                        ? 'Hold to preview spending 1 sun'
-                        : 'Hold to preview demo reset'}
+                        ? 'Hold to spend 1 sun'
+                        : 'Hold to reset cycle'}
                   </span>
                 </button>
 

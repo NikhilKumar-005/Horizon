@@ -1,15 +1,20 @@
 import React, { Component, Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DemoShell } from '@/app/DemoShell';
+import { ServiceWakingNotice } from '@/components/ui/ServiceWakingNotice';
 import { DiscoverHeaderCard } from '@/features/demo/DiscoverHeaderCard';
 import { DiscoverInsufficientCard } from '@/features/demo/DiscoverInsufficientCard';
 import { DiscoverLockedBanner } from '@/features/demo/DiscoverLockedBanner';
 import { DiscoverMatchGrid } from '@/features/demo/DiscoverMatchGrid';
+import {
+  isWakingUpError,
+  useInitialDiscoveryQuery,
+  useRunDiscoveryMutation,
+} from '@/features/demo/useDiscoveryQueries';
 import { useDeviceCapabilities } from '@/lib/useDeviceCapabilities';
 import { requestConfirm } from '@/lib/confirmStore';
-import { assessAnchorConfidence } from '@/engine/confidence';
-import type { LookingForMode } from '@/types/horizon';
-import { resolveEffectiveAnchor, useDemoStore } from '@/lib/demoStore';
+import type { LookingForMode, StudentProfile } from '@/types/horizon';
+import { resolveEffectiveAnchor, useDemoStore, type ProfileOverrides } from '@/lib/demoStore';
 
 const HeroCanvas = lazy(() => import('@/features/landing/three/HeroCanvas'));
 
@@ -27,6 +32,28 @@ class CanvasErrorBoundary extends Component<
   }
 }
 
+const SAM_QUICK_COMPLETE_OVERRIDES: ProfileOverrides = {
+  answeredCount: 10,
+  interests: [
+    'Civic climate resilience maps',
+    'Quiet botanical sketching',
+    'Acoustic coffeehouse mornings',
+  ],
+  goals: ['Co-build a small campus sustainability map with thoughtful engineers'],
+  values: [
+    'Unrushed attentive listening and calm integrity',
+    'Caring about everyday human usability without ego',
+  ],
+  copingStyle:
+    'Steadies through a quiet outdoor walk before talking honestly with one calm friend.',
+  communicationStyle: 'Thoughtful, warm, steady notes before calm tea catch-ups.',
+  conflictStyle: 'Gentle curiosity first, focusing on repair over blame.',
+  strengths: ['Grounded field empathy and visual noticing'],
+  growthAreas: ['Speaking up confidently inside fast debates'],
+  lookingFor: ['friend', 'project', 'study'],
+  availabilityWindows: ['weekday afternoons', 'sunday afternoons'],
+};
+
 export const DemoDiscoverPage: React.FC = () => {
   const { isMobile, isFinePointer, reducedMotion } = useDeviceCapabilities();
 
@@ -36,18 +63,28 @@ export const DemoDiscoverPage: React.FC = () => {
   const selectedMode = useDemoStore((s) => s.selectedMode);
   const discoveriesUsed = useDemoStore((s) => s.discoveriesUsed);
   const discoveredResult = useDemoStore((s) => s.discoveredResult);
+  const activeWhatIfPresetKey = useDemoStore((s) => s.activeWhatIfPresetKey);
   const judgeMode = useDemoStore((s) => s.judgeMode);
   const setInspectingStudentId = useDemoStore((s) => s.setInspectingStudentId);
   const setSelectedMode = useDemoStore((s) => s.setSelectedMode);
-  const runDiscoverySession = useDemoStore((s) => s.runDiscoverySession);
-  const enrichSamInSession = useDemoStore((s) => s.enrichSamInSession);
+  const updateProfileOverrides = useDemoStore((s) => s.updateProfileOverrides);
+  const applyApiDiscoveryResult = useDemoStore((s) => s.applyApiDiscoveryResult);
   const resetDiscoveriesOnly = useDemoStore((s) => s.resetDiscoveriesOnly);
 
   const anchor = resolveEffectiveAnchor({ activeUserId, customProfile, profileOverrides });
   const hasAnchor = Boolean(anchor);
-  const anchorConfidence = anchor ? assessAnchorConfidence(anchor) : null;
+  const hasOverrides = Object.keys(profileOverrides).length > 0;
 
-  const [scanning, setScanning] = useState(false);
+  const initialQuery = useInitialDiscoveryQuery(
+    anchor,
+    selectedMode,
+    hasOverrides,
+    activeWhatIfPresetKey,
+    hasAnchor && !discoveredResult
+  );
+  const discoveryMutation = useRunDiscoveryMutation();
+
+  const [scanningHold, setScanningHold] = useState(false);
   const [mountWebgl, setMountWebgl] = useState(false);
   const heroProgressRef = useRef(0.55);
   const heroOpacityRef = useRef(0.65);
@@ -78,32 +115,41 @@ export const DemoDiscoverPage: React.FC = () => {
   }, [reducedMotion, isFinePointer]);
 
   useEffect(() => {
-    if (!hasAnchor) return;
-    if (discoveredResult) return;
+    if (!hasAnchor || discoveredResult || !initialQuery.data) return;
+    heroProgressRef.current = 0.88;
+    dawnProgressRef.current = 0.7;
+    applyApiDiscoveryResult(initialQuery.data.discovery, discoveriesUsed === 0);
+  }, [hasAnchor, discoveredResult, initialQuery.data, applyApiDiscoveryResult, discoveriesUsed]);
 
-    if (reducedMotion) {
-      heroProgressRef.current = 0.85;
-      dawnProgressRef.current = 0.65;
-      runDiscoverySession(selectedMode);
-      return;
-    }
-
-    setScanning(true);
+  const executeDiscoveryCall = async (
+    targetAnchor: StudentProfile,
+    nextMode: LookingForMode | 'all',
+    overrideFlag: boolean,
+    presetKey: string | null,
+    spendSun: boolean
+  ) => {
+    setScanningHold(!reducedMotion);
     heroProgressRef.current = 0.35;
     dawnProgressRef.current = 0.25;
-
-    const timer = window.setTimeout(() => {
+    try {
+      const outcome = await discoveryMutation.mutateAsync({
+        anchor: targetAnchor,
+        mode: nextMode,
+        hasOverrides: overrideFlag,
+        singlePresetKey: presetKey,
+      });
       heroProgressRef.current = 0.88;
       dawnProgressRef.current = 0.7;
-      runDiscoverySession(selectedMode);
-      setScanning(false);
-    }, 950);
-
-    return () => window.clearTimeout(timer);
-  }, [hasAnchor, discoveredResult, reducedMotion, runDiscoverySession, selectedMode]);
+      applyApiDiscoveryResult(outcome.discovery, spendSun);
+    } catch {
+      // Surface cleanly through discoveryMutation.error -> ServiceWakingNotice
+    } finally {
+      setScanningHold(false);
+    }
+  };
 
   const triggerNextDiscovery = async (nextMode: LookingForMode | 'all') => {
-    if (discoveriesUsed >= 2) return;
+    if (!anchor || discoveriesUsed >= 2) return;
 
     const confirmed = await requestConfirm({
       title: 'Run a Horizon discovery?',
@@ -118,44 +164,20 @@ export const DemoDiscoverPage: React.FC = () => {
     if (!confirmed) return;
 
     setSelectedMode(nextMode);
-
-    if (reducedMotion) {
-      runDiscoverySession(nextMode);
-      return;
-    }
-
-    setScanning(true);
-    window.setTimeout(() => {
-      runDiscoverySession(nextMode);
-      setScanning(false);
-    }, 750);
+    await executeDiscoveryCall(anchor, nextMode, hasOverrides, activeWhatIfPresetKey, true);
   };
 
   const handleQuickCompleteSam = () => {
-    enrichSamInSession({
-      answeredCount: 10,
-      interests: [
-        'Civic climate resilience maps',
-        'Quiet botanical sketching',
-        'Acoustic coffeehouse mornings',
-      ],
-      goals: [
-        'Co-build a small campus sustainability map with thoughtful engineers',
-      ],
-      values: [
-        'Unrushed attentive listening and calm integrity',
-        'Caring about everyday human usability without ego',
-      ],
-      copingStyle:
-        'Steadies through a quiet outdoor walk before talking honestly with one calm friend.',
-      communicationStyle:
-        'Thoughtful, warm, steady notes before calm tea catch-ups.',
-      conflictStyle: 'Gentle curiosity first, focusing on repair over blame.',
-      strengths: ['Grounded field empathy and visual noticing'],
-      growthAreas: ['Speaking up confidently inside fast debates'],
-      lookingFor: ['friend', 'project', 'study'],
-      availabilityWindows: ['weekday afternoons', 'sunday afternoons'],
-    });
+    if (!anchor) return;
+    updateProfileOverrides(SAM_QUICK_COMPLETE_OVERRIDES, null, 'sam-enriched');
+    const enrichedAnchor: StudentProfile = { ...anchor, ...SAM_QUICK_COMPLETE_OVERRIDES };
+    void executeDiscoveryCall(
+      enrichedAnchor,
+      selectedMode,
+      true,
+      'sam-enriched',
+      discoveriesUsed === 0
+    );
   };
 
   const backgroundWebGL = mountWebgl ? (
@@ -211,18 +233,23 @@ export const DemoDiscoverPage: React.FC = () => {
 
   const remainingSuns = Math.max(0, 2 - discoveriesUsed);
   const isLocked = discoveriesUsed >= 2;
+  const isScanning = scanningHold || initialQuery.isFetching || discoveryMutation.isPending;
+  const serviceWakingUp =
+    !isScanning &&
+    (isWakingUpError(initialQuery.error) || isWakingUpError(discoveryMutation.error)) &&
+    !discoveredResult;
 
   return (
     <DemoShell backgroundLayer={backgroundWebGL}>
       <div className="mx-auto max-w-[1100px] space-y-7">
         <DiscoverHeaderCard
           anchor={anchor}
-          confidenceTier={anchorConfidence?.tier}
+          confidenceTier={discoveredResult?.userConfidenceTier}
           judgeMode={judgeMode}
           remainingSuns={remainingSuns}
           discoveriesUsed={discoveriesUsed}
           isLocked={isLocked}
-          scanning={scanning}
+          scanning={isScanning}
           insufficientEvidence={discoveredResult?.insufficientEvidence}
           selectedMode={selectedMode}
           onInspectStudent={setInspectingStudentId}
@@ -231,8 +258,7 @@ export const DemoDiscoverPage: React.FC = () => {
 
         {isLocked && <DiscoverLockedBanner onResetDiscoveries={resetDiscoveriesOnly} />}
 
-        {/* Scanning pulse animation */}
-        {scanning && (
+        {isScanning && (
           <div
             role="status"
             aria-live="polite"
@@ -253,7 +279,26 @@ export const DemoDiscoverPage: React.FC = () => {
           </div>
         )}
 
-        {!scanning && discoveredResult?.insufficientEvidence && (
+        {serviceWakingUp && (
+          <ServiceWakingNotice
+            onRetry={() => {
+              if (discoveryMutation.isError) {
+                void executeDiscoveryCall(
+                  anchor,
+                  selectedMode,
+                  hasOverrides,
+                  activeWhatIfPresetKey,
+                  discoveriesUsed < 2
+                );
+              } else {
+                void initialQuery.refetch();
+              }
+            }}
+            retrying={initialQuery.isFetching || discoveryMutation.isPending}
+          />
+        )}
+
+        {!isScanning && !serviceWakingUp && discoveredResult?.insufficientEvidence && (
           <DiscoverInsufficientCard
             displayName={anchor.displayName}
             answeredCount={anchor.answeredCount}
@@ -263,16 +308,19 @@ export const DemoDiscoverPage: React.FC = () => {
           />
         )}
 
-        {!scanning && discoveredResult && !discoveredResult.insufficientEvidence && (
-          <DiscoverMatchGrid
-            anchor={anchor}
-            evaluatedCount={discoveredResult.evaluatedCount}
-            matches={discoveredResult.matches}
-            judgeMode={judgeMode}
-            reducedMotion={reducedMotion}
-            onInspectStudent={setInspectingStudentId}
-          />
-        )}
+        {!isScanning &&
+          !serviceWakingUp &&
+          discoveredResult &&
+          !discoveredResult.insufficientEvidence && (
+            <DiscoverMatchGrid
+              anchor={anchor}
+              evaluatedCount={discoveredResult.evaluatedCount}
+              matches={discoveredResult.matches}
+              judgeMode={judgeMode}
+              reducedMotion={reducedMotion}
+              onInspectStudent={setInspectingStudentId}
+            />
+          )}
       </div>
     </DemoShell>
   );

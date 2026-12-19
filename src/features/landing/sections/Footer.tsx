@@ -10,7 +10,7 @@ export const Footer: React.FC = () => {
             HORIZON
           </span>
           <span className="text-xs text-[#A8B1BE]">
-            Concept in development · Playable browser sandbox with fictional students.
+            HORIZON · Concept in development · Non-dating university compatibility
           </span>
         </div>
 
@@ -21,9 +21,9 @@ export const Footer: React.FC = () => {
           <a href="#how-it-works" className="hover:text-[#F3EEE6] transition-colors py-1">
             How it works
           </a>
-          <a href="#real-vs-simulated" className="hover:text-[#F3EEE6] transition-colors py-1">
-            What’s real vs simulated
-          </a>
+          <Link to="/demo/intro?replay=1" className="hover:text-[#F3EEE6] transition-colors py-1 no-underline">
+            How the demo works
+          </Link>
           <a href="#privacy" className="hover:text-[#F3EEE6] transition-colors py-1">
             Privacy
           </a>

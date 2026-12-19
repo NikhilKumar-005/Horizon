@@ -124,11 +124,18 @@ export const Act2EvidencePanel: React.FC<Act2EvidencePanelProps> = ({
                     <span className="rounded-full border border-[rgba(52,209,191,0.34)] bg-[rgba(52,209,191,0.1)] px-2.5 py-0.5 font-tech text-[0.62rem] uppercase tracking-[0.1em] text-[#6FB8B0]">
                       {ins.theme}
                     </span>
-                    {ins.userConfirmed && (
-                      <span className="font-tech text-[0.6rem] uppercase tracking-[0.12em] text-[#34D1BF]">
-                        Confirmed by you
-                      </span>
-                    )}
+                    <div className="flex items-center gap-2">
+                      {ins.ruleId && (
+                        <span className="font-tech text-[0.58rem] text-[#A8B1BE]">
+                          {ins.ruleId}
+                        </span>
+                      )}
+                      {ins.userConfirmed && (
+                        <span className="font-tech text-[0.6rem] uppercase tracking-[0.12em] text-[#34D1BF]">
+                          Confirmed by you
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   {isEditing ? (

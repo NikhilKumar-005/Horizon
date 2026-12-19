@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "horizon-backend"
+version = "0.1.0"
+description = "Deterministic, evidence-backed compatibility signal engine and matching service for HORIZON."
+requires-python = ">=3.11,<3.13"
+dependencies = [
+  "fastapi==0.115.6",
+  "uvicorn[standard]==0.32.1",
+  "pydantic==2.10.3",
+  "pydantic-settings==2.6.1",
+  "spacy==3.8.3",
+  "en-core-web-sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*", "api*", "core*", "engine*", "schemas*", "data*"]
+
+[tool.setuptools.package-data]
+data = ["*.json", "instruments/*.json", "lexicons/*.json"]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==8.3.4",
+  "httpx==0.28.1",
+  "ruff==0.8.2",
+  "mypy==1.13.0",
+  "scikit-learn==1.5.2",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "eval"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["app", "api", "core", "engine", "schemas", "tests", "eval", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "W"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_any_generics = true
+plugins = ["pydantic.mypy"]
+files = ["app", "api", "core", "engine", "schemas", "scripts", "tests", "eval"]
+
+[[tool.mypy.overrides]]
+module = ["spacy", "spacy.*", "sklearn", "sklearn.*"]
+ignore_missing_imports = true

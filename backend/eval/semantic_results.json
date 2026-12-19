@@ -1,0 +1,57 @@
+{
+  "model_name": "BAAI/bge-small-en-v1.5",
+  "decision": "DROP",
+  "decision_summary": "Dropped fastembed/EmbeddingProvider from v1 runtime: adding it lowered combined F1 (0.308 -> 0.286), triggered 4/4 false positives on opposite-direction traps (mean cosine 0.736 > paraphrase mean 0.646), ran ~1,187x slower (1.12 ms -> 1329.18 ms), added 66.5 MiB weights + 19 transitive packages, and broke 2/6 seeded persona Top-3 parity results.",
+  "metrics": {
+    "rule": {
+      "precision": 0.4,
+      "recall": 0.25,
+      "f1": 0.308,
+      "ms": 1.12
+    },
+    "embedding_combined": {
+      "precision": 0.333,
+      "recall": 0.25,
+      "f1": 0.286,
+      "ms": 1329.18,
+      "cold_load_cached_s": 1.185,
+      "cold_download_load_s": 28.9,
+      "model_onnx_mib": 66.5,
+      "extra_packages_count": 19,
+      "trap_raw_cos_avg": 0.736,
+      "paraphrase_raw_cos_avg": 0.646,
+      "unrelated_raw_cos_avg": 0.495,
+      "trap_false_positives_at_065": 4
+    },
+    "persona_top3_changes": [
+      {
+        "persona": "meera",
+        "rule": ["rohan", "lucas", "zainab"],
+        "embedding": ["rohan", "omar", "zainab"]
+      },
+      {
+        "persona": "kabir",
+        "rule": ["tariq", "rohan", "vikram"],
+        "embedding": ["tariq", "rohit", "vikram"]
+      }
+    ]
+  },
+  "cases": [
+    {"id": "sb-01", "kind": "paraphrase", "expected": 1, "rule": 0.33, "raw_cos": 0.65, "combined": 0.38},
+    {"id": "sb-02", "kind": "paraphrase", "expected": 1, "rule": 0.04, "raw_cos": 0.657, "combined": 0.09},
+    {"id": "sb-03", "kind": "paraphrase", "expected": 1, "rule": 0.0, "raw_cos": 0.614, "combined": 0.0},
+    {"id": "sb-04", "kind": "paraphrase", "expected": 1, "rule": 0.33, "raw_cos": 0.71, "combined": 0.38},
+    {"id": "sb-05", "kind": "paraphrase", "expected": 1, "rule": 0.0, "raw_cos": 0.661, "combined": 0.05},
+    {"id": "sb-06", "kind": "paraphrase", "expected": 1, "rule": 0.0, "raw_cos": 0.666, "combined": 0.05},
+    {"id": "sb-07", "kind": "paraphrase", "expected": 1, "rule": 0.0, "raw_cos": 0.714, "combined": 0.05},
+    {"id": "sb-08", "kind": "paraphrase", "expected": 1, "rule": 0.0, "raw_cos": 0.546, "combined": 0.0},
+    {"id": "sb-09", "kind": "direction_trap", "expected": 0, "rule": 0.88, "raw_cos": 0.721, "combined": 1.0},
+    {"id": "sb-10", "kind": "direction_trap", "expected": 0, "rule": 0.78, "raw_cos": 0.702, "combined": 0.83},
+    {"id": "sb-11", "kind": "direction_trap", "expected": 0, "rule": 0.96, "raw_cos": 0.755, "combined": 1.0},
+    {"id": "sb-12", "kind": "direction_trap", "expected": 0, "rule": 0.24, "raw_cos": 0.768, "combined": 0.36},
+    {"id": "sb-13", "kind": "unrelated", "expected": 0, "rule": 0.0, "raw_cos": 0.518, "combined": 0.0},
+    {"id": "sb-14", "kind": "unrelated", "expected": 0, "rule": 0.0, "raw_cos": 0.565, "combined": 0.0},
+    {"id": "sb-15", "kind": "unrelated", "expected": 0, "rule": 0.0, "raw_cos": 0.425, "combined": 0.0},
+    {"id": "sb-16", "kind": "unrelated", "expected": 0, "rule": 0.0, "raw_cos": 0.471, "combined": 0.0}
+  ]
+}

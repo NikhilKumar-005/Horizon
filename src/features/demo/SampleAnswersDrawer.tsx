@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { STANCE_BADGE_META } from '@/data/guideAutofillSample';
 import { findStudentById } from '@/data/demoStudents';
-import { assessAnchorConfidence } from '@/engine/confidence';
+import { usePersonaSignalAnalysisQuery } from '@/features/demo/useDiscoveryQueries';
 import type { MbtiDimension } from '@/types/horizon';
 import { resolveEffectiveAnchor, useDemoStore } from '@/lib/demoStore';
 import { OrbAvatar } from '@/components/ui/OrbAvatar';
@@ -54,7 +54,8 @@ export const SampleAnswersDrawer: React.FC<SampleAnswersDrawerProps> = ({ reduce
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [student, setInspectingStudentId]);
 
-  const confidence = student ? assessAnchorConfidence(student) : null;
+  const analysisQuery = usePersonaSignalAnalysisQuery(student ?? null);
+  const evidenceTier = analysisQuery.data?.analysis.evidenceLevel ?? null;
 
   const drawerNode = (
     <AnimatePresence>
@@ -89,7 +90,7 @@ export const SampleAnswersDrawer: React.FC<SampleAnswersDrawerProps> = ({ reduce
                 <OrbAvatar signature={student.orbSignature} size={46} />
                 <div className="min-w-0">
                   <p className="font-tech text-[0.65rem] uppercase tracking-[0.15em] text-[#EAB47A]">
-                    Judge Inspection · Assessment Transcript
+                    Tour Inspection · Assessment Transcript
                   </p>
                   <h2
                     id="sample-answers-title"
@@ -99,7 +100,7 @@ export const SampleAnswersDrawer: React.FC<SampleAnswersDrawerProps> = ({ reduce
                   </h2>
                   <p className="font-tech text-[0.7rem] text-[#34D1BF] truncate">
                     {student.program} · {student.year}
-                    {confidence ? ` · Evidence: ${confidence.tier}` : ''}
+                    {evidenceTier ? ` · Evidence: ${evidenceTier}` : ''}
                   </p>
                 </div>
               </div>

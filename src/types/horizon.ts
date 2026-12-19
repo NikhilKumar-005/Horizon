@@ -69,6 +69,8 @@ export interface StudentInsight {
   userConfirmed: boolean;
   visibility: InsightVisibility;
   edited?: boolean;
+  ruleId?: string;
+  signalDimension?: string;
 }
 
 export type StancePosition = 'agree' | 'disagree' | 'mixed';
@@ -144,7 +146,7 @@ export interface StageDiagnostics {
   stage: EngineStageName;
   label: string;
   status: QualitativeStageStatus;
-  dotLevel: 0 | 1 | 2 | 3 | 4; // non-numeric visual meter for Judge Mode only
+  dotLevel: 0 | 1 | 2 | 3 | 4; // non-numeric visual meter for Tour Mode only
   summary: string;
   evidenceCount: number;
   internalScore: number; // INTERNAL ENGINE ONLY — never pass into card/UI score strings

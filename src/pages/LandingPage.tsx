@@ -31,7 +31,7 @@ function LandingPage() {
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
-    document.title = 'HORIZON — Conversational compatibility & live sandbox demo';
+    document.title = 'HORIZON — Meet the people you’d never have found';
   }, []);
 
   // Defer WebGL Three.js hydration: fast idle on desktop, interaction-or-idle on mobile

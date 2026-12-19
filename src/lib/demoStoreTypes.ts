@@ -107,7 +107,16 @@ export interface AssessmentSliceActions {
   updateInsight: (
     id: string,
     patch: Partial<
-      Pick<StudentInsight, 'interpretation' | 'theme' | 'userConfirmed' | 'visibility' | 'edited'>
+      Pick<
+        StudentInsight,
+        | 'interpretation'
+        | 'theme'
+        | 'userConfirmed'
+        | 'visibility'
+        | 'edited'
+        | 'ruleId'
+        | 'signalDimension'
+      >
     >
   ) => void;
   removeInsight: (id: string) => void;
@@ -123,6 +132,13 @@ export interface AssessmentSliceActions {
   resetAssessment: () => void;
 }
 
+export interface RuleFeedbackStat {
+  ruleId: string;
+  dimension: string;
+  confirmed: number;
+  rejected: number;
+}
+
 export interface DemoState extends AssessmentSliceActions {
   activeUserId: string | null;
   customProfile: StudentProfile | null;
@@ -132,24 +148,33 @@ export interface DemoState extends AssessmentSliceActions {
   discoveredResult: DiscoveryEvaluationResult | null;
   whatIfBannerDiff: string | null;
   savedChats: Record<string, DemoChatMessage[]>;
-  judgeMode: boolean;
+  judgeMode: boolean; // Backing state for "Tour mode" UI switch
+  introSeen: boolean;
   inspectingStudentId: string | null;
   tourDismissed: boolean;
   tourStep: number;
   lastActiveAt: number;
   assessment: AssessmentState;
+  ruleFeedback: Record<string, RuleFeedbackStat>;
+  activeWhatIfPresetKey: string | null;
 
   selectPersona: (id: string) => void;
   setCustomProfileAndEnter: (profile: StudentProfile) => void;
   setSelectedMode: (mode: LookingForMode | 'all') => void;
-  runDiscoverySession: (mode?: LookingForMode | 'all') => DiscoveryEvaluationResult | null;
-  enrichSamInSession: (extra: ProfileOverrides) => DiscoveryEvaluationResult | null;
-  updateProfileOverrides: (overrides: ProfileOverrides, diffMessage?: string | null) => void;
+  updateProfileOverrides: (
+    overrides: ProfileOverrides,
+    diffMessage?: string | null,
+    presetKey?: string | null
+  ) => void;
+  setDiscoveredResultFromApi: (result: DiscoveryEvaluationResult) => void;
+  applyApiDiscoveryResult: (result: DiscoveryEvaluationResult, spendSun: boolean) => void;
+  recordRuleFeedback: (ruleId: string, dimension: string, accepted: boolean) => void;
   resetOverridesToOriginal: () => void;
   resetDiscoveriesOnly: () => void;
   resetDemoAll: () => void;
   appendChatMessage: (candidateId: string, msg: DemoChatMessage) => void;
   toggleJudgeMode: (next?: boolean) => void;
+  markIntroSeen: (seen?: boolean) => void;
   setInspectingStudentId: (id: string | null) => void;
   setTourStep: (step: number) => void;
   dismissTour: () => void;

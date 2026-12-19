@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import aaravBundle from '../../../public/demo-data/personas/aarav.json';
+import samBundle from '../../../public/demo-data/personas/sam.json';
 import { GUIDE_AUTOFILL_SEQUENCE } from '../guideAutofillSample';
 import { DEMO_STUDENTS } from '../demoStudents';
 import { ALL_INSIGHT_THEMES, useDemoStore } from '../../lib/demoStore';
-import { buildProfileFromAssessment } from '../../engine/profileBuilder';
-import { evaluateDiscoveryMatches } from '../../engine/ranker';
+import { mapMatchResponseToDiscovery } from '../../lib/horizonMappers';
+import type { ApiMatchResponse } from '../../lib/horizonApiClient';
 
 describe('Judge shortcut & UI privacy/percentage guarantees', () => {
   it('autofill sequence covers all 7 core themes with verbatim quotes & 4 reasoned stances defaulting matching_only', () => {
@@ -55,42 +57,19 @@ describe('Judge shortcut & UI privacy/percentage guarantees', () => {
     expect(afterClear.assessment.guide.insights).toEqual([]);
   });
 
-  it('never leaks numeric percentages or internal compatibility scores in built cards or demo persona descriptions', () => {
-    const builtProfile = buildProfileFromAssessment({
-      currentAct: 3,
-      dirtyInProgress: false,
-      identityDraft: {
-        displayName: 'Test Judge Profile',
-        program: 'Philosophy & CS',
-        year: '2nd year',
-      },
-      mbti: {
-        mode: 'quick',
-        answers: {},
-        disputedDimensions: [],
-        completed: true,
-        result: null,
-      },
-      guide: {
-        messages: [],
-        coveredTopics: GUIDE_AUTOFILL_SEQUENCE.map((s) => s.topic),
-        insights: GUIDE_AUTOFILL_SEQUENCE.map((s) => ({ id: s.id, ...s.insight })),
-        stances: GUIDE_AUTOFILL_SEQUENCE.filter((s) => s.stance).map((s) => ({
-          ...s.stance!,
-          visibility: 'matching_only' as const,
-        })),
-        exchangeCount: GUIDE_AUTOFILL_SEQUENCE.length,
-        crisisTriggered: false,
-        pendingCrossCheck: null,
-      },
-    });
-
-    const result = evaluateDiscoveryMatches(builtProfile, DEMO_STUDENTS, 'all');
-    expect(result.insufficientEvidence).toBe(false);
-    expect(result.matches.length).toBe(3);
+  it('never leaks numeric percentages or gender/photo fields in precomputed cards or demo profiles', () => {
+    const aaravDiscovery = mapMatchResponseToDiscovery(
+      aaravBundle.matchByMode.all as unknown as ApiMatchResponse
+    );
+    const samDiscovery = mapMatchResponseToDiscovery(
+      samBundle.matchByMode.all as unknown as ApiMatchResponse
+    );
+    expect(aaravDiscovery.insufficientEvidence).toBe(false);
+    expect(aaravDiscovery.matches.length).toBe(3);
+    expect(samDiscovery.insufficientEvidence).toBe(true);
 
     const pctRegex = /\d+\s*%/;
-    for (const m of result.matches) {
+    for (const m of aaravDiscovery.matches) {
       expect(pctRegex.test(m.card.whyMightConnect)).toBe(false);
       expect(pctRegex.test(m.card.evidenceTierLabel)).toBe(false);
       for (const item of [

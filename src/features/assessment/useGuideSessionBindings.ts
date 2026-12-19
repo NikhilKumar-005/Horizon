@@ -24,6 +24,7 @@ export function useGuideStoreBindings() {
   const clearGuideSession = useDemoStore((s) => s.clearGuideSession);
   const clearAssessmentDirty = useDemoStore((s) => s.clearAssessmentDirty);
   const judgeMode = useDemoStore((s) => s.judgeMode);
+  const recordRuleFeedback = useDemoStore((s) => s.recordRuleFeedback);
 
   return {
     mbtiResult,
@@ -48,5 +49,6 @@ export function useGuideStoreBindings() {
     clearGuideSession,
     clearAssessmentDirty,
     judgeMode,
+    recordRuleFeedback,
   };
 }

@@ -131,14 +131,9 @@ export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({ reducedMot
       <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
           <div className="lg:col-span-5 lg:sticky lg:top-24">
-            <div className="flex flex-wrap items-center gap-3">
-              <p className="font-tech text-[0.75rem] uppercase tracking-[0.18em] text-[#A8B1BE]">
-                04 · How HORIZON Works
-              </p>
-              <span className="rounded-full border border-[rgba(52,209,191,0.4)] bg-[rgba(52,209,191,0.1)] px-2.5 py-0.5 font-tech text-[0.62rem] uppercase tracking-[0.12em] text-[#6BE5D7]">
-                In the demo
-              </span>
-            </div>
+            <p className="font-tech text-[0.75rem] uppercase tracking-[0.18em] text-[#A8B1BE]">
+              04 · How HORIZON Works
+            </p>
             <h2
               id="how-heading"
               className="font-editorial mt-4 text-[#F3EEE6]"
@@ -203,14 +198,14 @@ export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({ reducedMot
             <div className="rounded-2xl border border-[rgba(243,238,230,0.14)] bg-[rgba(12,16,25,0.86)] p-6 sm:p-8 shadow-[0_24px_70px_-28px_rgba(0,0,0,0.8)]">
               <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(243,238,230,0.1)] pb-4">
                 <span className="font-tech text-xs uppercase tracking-[0.15em] text-[#A8B1BE]">
-                  Preview ·{' '}
+                  Step{' '}
                   {activeStage === 'sketch'
-                    ? '01 Act 1 — The sketch'
+                    ? '01 — The sketch'
                     : activeStage === 'conversation'
-                      ? '02 Act 2 — The Guide'
+                      ? '02 — The conversation'
                       : activeStage === 'review'
-                        ? '03 Act 3 — Here’s what I understood'
-                        : '04 Top-3 Discover & Confirm'}
+                        ? '03 — Here’s what I understood'
+                        : '04 — Discovery & confirmation'}
                 </span>
                 <div className="flex gap-1.5" role="group" aria-label="Switch workflow step">
                   {STAGES.map((s) => (

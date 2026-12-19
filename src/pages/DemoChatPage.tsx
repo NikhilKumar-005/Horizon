@@ -3,19 +3,12 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { DemoShell } from '@/app/DemoShell';
 import { OrbAvatar } from '@/components/ui/OrbAvatar';
 import { findStudentById } from '@/data/demoStudents';
-import { evaluateComplementaryDynamics } from '@/engine/complementaryDynamics';
-import { evaluatePairConfidence } from '@/engine/confidence';
-import { evaluateConstraints } from '@/engine/constraints';
-import { buildMatchExplanationCard } from '@/engine/explanation';
-import { evaluatePhilosophicalAlignment } from '@/engine/philosophicalAlignment';
-import { evaluatePracticalFit } from '@/engine/practicalFit';
-import { evaluateSharedGround } from '@/engine/sharedGround';
 import { ChatComposer } from '@/features/chat/ChatComposer';
 import { ChatMessageThread } from '@/features/chat/ChatMessageThread';
+import { useInitialDiscoveryQuery } from '@/features/demo/useDiscoveryQueries';
 import { requestPersonaChatReply } from '@/lib/chatClient';
 import { resolveEffectiveAnchor, useDemoStore } from '@/lib/demoStore';
 import { useDeviceCapabilities } from '@/lib/useDeviceCapabilities';
-import type { StageDiagnostics } from '@/types/horizon';
 
 export const DemoChatPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -26,6 +19,7 @@ export const DemoChatPage: React.FC = () => {
   const customProfile = useDemoStore((s) => s.customProfile);
   const profileOverrides = useDemoStore((s) => s.profileOverrides);
   const selectedMode = useDemoStore((s) => s.selectedMode);
+  const discoveredResult = useDemoStore((s) => s.discoveredResult);
   const savedChats = useDemoStore((s) => s.savedChats);
   const appendChatMessage = useDemoStore((s) => s.appendChatMessage);
   const judgeMode = useDemoStore((s) => s.judgeMode);
@@ -62,19 +56,23 @@ export const DemoChatPage: React.FC = () => {
       : 'Simulated Chat | HORIZON Demo';
   }, [candidate]);
 
+  const storedMatch = candidate
+    ? discoveredResult?.matches.find((m) => m.candidate.id === candidate.id)
+    : undefined;
+  const fallbackQuery = useInitialDiscoveryQuery(
+    anchor ?? null,
+    selectedMode,
+    false,
+    null,
+    Boolean(anchor && candidate && !storedMatch)
+  );
   const starters = useMemo(() => {
-    if (!anchor || !candidate) return [];
-    const cRes = evaluateConstraints(anchor, candidate, selectedMode);
-    const sg = evaluateSharedGround(anchor, candidate);
-    const pa = evaluatePhilosophicalAlignment(anchor, candidate);
-    const cd = evaluateComplementaryDynamics(anchor, candidate);
-    const pf = evaluatePracticalFit(anchor, candidate, cRes.sharedModes);
-    const evidenceCount =
-      sg.evidence.length + pa.evidence.length + cd.evidence.length + pf.evidence.length;
-    const conf = evaluatePairConfidence(anchor, candidate, evidenceCount);
-    const stages: StageDiagnostics[] = [cRes.stage, sg, pa, cd, pf, conf];
-    return buildMatchExplanationCard(anchor, candidate, stages).conversationStarters;
-  }, [anchor, candidate, selectedMode]);
+    if (!candidate) return [];
+    const match =
+      storedMatch ??
+      fallbackQuery.data?.discovery.matches.find((m) => m.candidate.id === candidate.id);
+    return match?.card.conversationStarters ?? [];
+  }, [candidate, storedMatch, fallbackQuery.data]);
 
   const messages = candidate ? savedChats[candidate.id] ?? [] : [];
 

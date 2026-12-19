@@ -6,19 +6,14 @@ import { MatchLensTabsPanel } from '@/features/demo/MatchLensTabsPanel';
 import { MobileWhatIfSheet } from '@/features/demo/MobileWhatIfSheet';
 import { OrbAvatar } from '@/components/ui/OrbAvatar';
 import { WhatIfLabPanel } from '@/features/demo/WhatIfLabPanel';
-import { DEMO_STUDENTS, findStudentById } from '@/data/demoStudents';
-import { evaluateComplementaryDynamics } from '@/engine/complementaryDynamics';
-import { evaluatePairConfidence } from '@/engine/confidence';
-import { evaluateConstraints } from '@/engine/constraints';
-import { buildMatchExplanationCard } from '@/engine/explanation';
-import { evaluatePhilosophicalAlignment } from '@/engine/philosophicalAlignment';
-import { evaluatePracticalFit } from '@/engine/practicalFit';
-import { evaluateDiscoveryMatches } from '@/engine/ranker';
-import { evaluateSharedGround } from '@/engine/sharedGround';
-import type { StageDiagnostics } from '@/types/horizon';
+import {
+  useInitialDiscoveryQuery,
+  usePersonaSignalAnalysisQuery,
+} from '@/features/demo/useDiscoveryQueries';
+import { findStudentById } from '@/data/demoStudents';
 import { useDeviceCapabilities } from '@/lib/useDeviceCapabilities';
 import { requestConfirm } from '@/lib/confirmStore';
-import { resolveEffectiveAnchor, useDemoStore, type ProfileOverrides } from '@/lib/demoStore';
+import { resolveEffectiveAnchor, useDemoStore } from '@/lib/demoStore';
 
 export const DemoMatchPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -29,7 +24,10 @@ export const DemoMatchPage: React.FC = () => {
   const customProfile = useDemoStore((s) => s.customProfile);
   const profileOverrides = useDemoStore((s) => s.profileOverrides);
   const selectedMode = useDemoStore((s) => s.selectedMode);
+  const discoveredResult = useDemoStore((s) => s.discoveredResult);
+  const activeWhatIfPresetKey = useDemoStore((s) => s.activeWhatIfPresetKey);
   const judgeMode = useDemoStore((s) => s.judgeMode);
+  const ruleFeedback = useDemoStore((s) => s.ruleFeedback);
   const setInspectingStudentId = useDemoStore((s) => s.setInspectingStudentId);
 
   const baseAnchor = useMemo(
@@ -41,6 +39,7 @@ export const DemoMatchPage: React.FC = () => {
     [activeUserId, customProfile, profileOverrides]
   );
   const candidate = id ? findStudentById(id) : undefined;
+  const hasOverrides = Object.keys(profileOverrides).length > 0;
 
   const [hoodOpen, setHoodOpen] = useState(false);
   const [mobileWhatIfOpen, setMobileWhatIfOpen] = useState(false);
@@ -60,45 +59,33 @@ export const DemoMatchPage: React.FC = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, [mobileWhatIfOpen]);
 
-  const pool = useMemo(() => {
-    if (!baseAnchor) return [];
-    return DEMO_STUDENTS.filter((s) => s.id !== baseAnchor.id);
-  }, [baseAnchor]);
+  const baselineQuery = useInitialDiscoveryQuery(
+    baseAnchor,
+    selectedMode,
+    false,
+    null,
+    Boolean(baseAnchor)
+  );
+  const liveQuery = useInitialDiscoveryQuery(
+    effectiveAnchor,
+    selectedMode,
+    hasOverrides,
+    activeWhatIfPresetKey,
+    Boolean(effectiveAnchor) && hasOverrides
+  );
+  const analyzeQuery = usePersonaSignalAnalysisQuery(effectiveAnchor);
 
-  const baselineDiscovery = useMemo(() => {
-    if (!baseAnchor) return null;
-    return evaluateDiscoveryMatches(baseAnchor, pool, selectedMode);
-  }, [baseAnchor, pool, selectedMode]);
+  const activeDiscovery = hasOverrides
+    ? discoveredResult ?? liveQuery.data?.discovery
+    : discoveredResult ?? baselineQuery.data?.discovery;
 
-  const liveDiscovery = useMemo(() => {
-    if (!effectiveAnchor) return null;
-    return evaluateDiscoveryMatches(effectiveAnchor, pool, selectedMode);
-  }, [effectiveAnchor, pool, selectedMode]);
+  const baselineMatches = baselineQuery.data?.discovery.matches ?? [];
+  const liveMatches = activeDiscovery?.matches ?? baselineMatches;
 
-  const evaluateProposed = (overrides: ProfileOverrides) => {
-    if (!baseAnchor) return [];
-    const proposedAnchor = { ...baseAnchor, ...overrides };
-    return evaluateDiscoveryMatches(proposedAnchor, pool, selectedMode).matches;
-  };
-
-  // Compute pair card & 6-stage diagnostics directly between effectiveAnchor & candidate
   const pairMatch = useMemo(() => {
     if (!effectiveAnchor || !candidate) return null;
-    const existingTop = liveDiscovery?.matches.find((m) => m.candidate.id === candidate.id);
-    if (existingTop) return existingTop;
-
-    const cRes = evaluateConstraints(effectiveAnchor, candidate, selectedMode);
-    const sg = evaluateSharedGround(effectiveAnchor, candidate);
-    const pa = evaluatePhilosophicalAlignment(effectiveAnchor, candidate);
-    const cd = evaluateComplementaryDynamics(effectiveAnchor, candidate);
-    const pf = evaluatePracticalFit(effectiveAnchor, candidate, cRes.sharedModes);
-    const evidenceCount =
-      sg.evidence.length + pa.evidence.length + cd.evidence.length + pf.evidence.length;
-    const conf = evaluatePairConfidence(effectiveAnchor, candidate, evidenceCount);
-    const stages: StageDiagnostics[] = [cRes.stage, sg, pa, cd, pf, conf];
-    const card = buildMatchExplanationCard(effectiveAnchor, candidate, stages);
-    return { candidate, card, stages, internalRankComposite: 0 };
-  }, [effectiveAnchor, candidate, liveDiscovery, selectedMode]);
+    return liveMatches.find((m) => m.candidate.id === candidate.id) ?? null;
+  }, [effectiveAnchor, candidate, liveMatches]);
 
   if (!baseAnchor || !effectiveAnchor || !candidate || !pairMatch) {
     return (
@@ -153,7 +140,6 @@ export const DemoMatchPage: React.FC = () => {
   return (
     <DemoShell>
       <div className="mx-auto w-full min-w-0 max-w-[1180px] grid gap-6 lg:grid-cols-[minmax(0,1.22fr)_minmax(345px,0.92fr)] lg:items-start">
-        {/* LEFT COLUMN: Identity + Tabbed 5-Lens Match Card */}
         <div className="min-w-0 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Link
@@ -185,7 +171,6 @@ export const DemoMatchPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Mobile/Tablet inline What-If Lab trigger (opens bottom sheet cleanly) */}
           <div className="lg:hidden flex items-center justify-between gap-3 rounded-2xl border border-[rgba(52,209,191,0.3)] bg-[rgba(14,19,29,0.85)] px-4 py-3">
             <span className="text-xs text-[#C5CDD8]">
               Test how different answers shift your Top 3 live
@@ -199,12 +184,10 @@ export const DemoMatchPage: React.FC = () => {
             </button>
           </div>
 
-          {/* Hero Match Card Container */}
           <article
             aria-label={`Match explanation for ${candidate.displayName}`}
             className="min-w-0 overflow-hidden rounded-3xl border border-[rgba(243,238,230,0.16)] bg-[rgba(14,19,29,0.9)] shadow-[0_24px_70px_-24px_rgba(0,0,0,0.75)]"
           >
-            {/* Card Identity Header */}
             <header className="border-b border-[rgba(243,238,230,0.1)] p-6 sm:p-8">
               <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex items-start gap-4">
@@ -250,7 +233,6 @@ export const DemoMatchPage: React.FC = () => {
           </article>
         </div>
 
-        {/* RIGHT STICKY SIDEBAR (Desktop What-If Lab) */}
         <aside
           aria-label="What-If simulation panel"
           className="hidden lg:block sticky top-20 rounded-3xl border border-[rgba(243,238,230,0.14)] bg-[rgba(14,19,29,0.88)] p-6 max-h-[calc(100vh-6.5rem)] overflow-y-auto"
@@ -259,9 +241,9 @@ export const DemoMatchPage: React.FC = () => {
             baseAnchor={baseAnchor}
             effectiveAnchor={effectiveAnchor}
             currentCandidateId={candidate.id}
-            baselineTop3={baselineDiscovery?.matches ?? []}
-            liveTop3={liveDiscovery?.matches ?? []}
-            evaluateProposed={evaluateProposed}
+            baselineTop3={baselineMatches}
+            liveTop3={liveMatches}
+            selectedMode={selectedMode}
             reducedMotion={reducedMotion}
           />
         </aside>
@@ -273,13 +255,12 @@ export const DemoMatchPage: React.FC = () => {
         baseAnchor={baseAnchor}
         effectiveAnchor={effectiveAnchor}
         currentCandidateId={candidate.id}
-        baselineTop3={baselineDiscovery?.matches ?? []}
-        liveTop3={liveDiscovery?.matches ?? []}
-        evaluateProposed={evaluateProposed}
+        baselineTop3={baselineMatches}
+        liveTop3={liveMatches}
+        selectedMode={selectedMode}
         reducedMotion={reducedMotion}
       />
 
-      {/* Judge Mode Under-the-Hood 6-Stage Drawer */}
       <JudgeUnderHoodDrawer
         open={hoodOpen}
         onClose={() => setHoodOpen(false)}
@@ -287,6 +268,11 @@ export const DemoMatchPage: React.FC = () => {
         anchorName={effectiveAnchor.displayName}
         stages={stages}
         reducedMotion={reducedMotion}
+        signalAnalysis={analyzeQuery.data?.analysis ?? null}
+        engineSource={
+          (hasOverrides ? liveQuery.data?.source : baselineQuery.data?.source) ?? 'precomputed'
+        }
+        ruleFeedback={ruleFeedback}
       />
     </DemoShell>
   );

@@ -51,14 +51,9 @@ export const EnginePipelineSection: React.FC<EnginePipelineSectionProps> = ({ re
       <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
           <div>
-            <div className="flex flex-wrap items-center gap-3">
-              <p className="font-tech text-[0.75rem] uppercase tracking-[0.18em] text-[#A8B1BE]">
-                05 · The Six-Stage Engine
-              </p>
-              <span className="rounded-full border border-[rgba(52,209,191,0.4)] bg-[rgba(52,209,191,0.1)] px-2.5 py-0.5 font-tech text-[0.62rem] uppercase tracking-[0.12em] text-[#6BE5D7]">
-                In the demo
-              </span>
-            </div>
+            <p className="font-tech text-[0.75rem] uppercase tracking-[0.18em] text-[#A8B1BE]">
+              05 · The Six-Stage Engine
+            </p>
             <h2
               id="engine-heading"
               className="font-editorial mt-4 text-[#F3EEE6]"
@@ -74,8 +69,9 @@ export const EnginePipelineSection: React.FC<EnginePipelineSectionProps> = ({ re
           </div>
 
           <p className="max-w-[40ch] text-sm leading-relaxed text-[#C5CDD8]">
-            Scores exist strictly internally for ordering up to three introductions. Students never
-            see compatibility percentages, rankings, or confidence numbers.
+            A deterministic Python rule engine evaluates signals strictly in memory — nothing is
+            stored, and no LLMs or sentiment models run. Students never see compatibility
+            percentages, rankings, or confidence numbers.
           </p>
         </div>
 
@@ -91,7 +87,7 @@ export const EnginePipelineSection: React.FC<EnginePipelineSectionProps> = ({ re
                 onClick={() => setInsufficientPreview((v) => !v)}
                 className="min-h-[38px] rounded-full border border-[rgba(243,238,230,0.2)] px-4 py-1 text-xs text-[#F3EEE6] hover:border-[#FF8552] transition-colors"
               >
-                State: {insufficientPreview ? 'Thin profile (Sam)' : 'Rich reflections (Aarav)'}
+                State: {insufficientPreview ? 'Example: thin profile' : 'Example: rich reflections'}
               </button>
             </div>
 
