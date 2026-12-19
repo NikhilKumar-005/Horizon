@@ -1,0 +1,254 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+.font-tech {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Native dialog rules per Modern Web Guidance */
+dialog.horizon-dialog {
+  margin: auto;
+  max-width: min(32rem, calc(100vw - 2rem));
+  width: 100%;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 1.125rem;
+  background-color: var(--night-slate);
+  color: var(--dawn-paper);
+  padding: 0;
+  box-shadow: 0 32px 90px -24px rgba(0, 0, 0, 0.78);
+}
+
+dialog.horizon-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.horizon-dialog::backdrop {
+  background: rgba(5, 7, 12, 0.76);
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+dialog.horizon-confirm-dialog {
+  border: 1px solid rgba(235, 107, 58, 0.36);
+  background: radial-gradient(
+      ellipse 120% 80% at 50% -15%,
+      rgba(235, 107, 58, 0.14),
+      transparent 55%
+    ),
+    #0e131d;
+  box-shadow:
+    0 34px 96px -22px rgba(0, 0, 0, 0.86),
+    0 0 0 1px rgba(243, 238, 230, 0.08),
+    0 0 42px -16px rgba(235, 107, 58, 0.32);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.horizon-confirm-dialog[open] {
+    animation: horizon-dialog-in 0.24s var(--ease-horizon) both;
+  }
+
+  dialog.horizon-confirm-dialog[open]::backdrop {
+    animation: horizon-backdrop-in 0.22s var(--ease-horizon) both;
+  }
+}
+
+@keyframes horizon-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes horizon-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Mask line reveal for Hero headline */
+.mask-line-outer {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.mask-line-inner {
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mask-line-inner.is-revealed {
+    animation: horizon-line-rise 0.72s var(--ease-horizon) both;
+    animation-delay: var(--reveal-delay, 0s);
+  }
+
+  .fade-soft.is-revealed {
+    animation: horizon-fade-soft 0.65s var(--ease-horizon) both;
+    animation-delay: var(--reveal-delay, 0s);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mask-line-inner,
+  .fade-soft {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+.fade-soft {
+  opacity: 1;
+}
+
+@keyframes horizon-line-rise {
+  from {
+    transform: translateY(28%);
+    opacity: 0.96;
+  }
+  to {
+    transform: translateY(0%);
+    opacity: 1;
+  }
+}
+
+@keyframes horizon-fade-soft {
+  from {
+    transform: translateY(10px);
+    opacity: 0.98;
+  }
+  to {
+    transform: translateY(0%);
+    opacity: 1;
+  }
+}
+
+/* Keyboard accessible focus ring */
+:where(a, button, input, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--ember-bright);
+  outline-offset: 3px;
+}
+
+/* Visibly hidden skip link */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 90;
+  padding: 0.65rem 1rem;
+  border-radius: 9999px;
+  background-color: var(--dawn-paper);
+  color: var(--night);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transform: translateY(-200%);
+  transition: transform 0.2s var(--ease-horizon);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* Film grain overlay fallback on reduced motion / subtle atmosphere */
+.horizon-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+/* Desktop custom cursor */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  body.has-studio-cursor,
+  body.has-studio-cursor a,
+  body.has-studio-cursor button {
+    cursor: none;
+  }
+}
+
+/* Marquee strips with soft masked edges */
+.marquee-mask {
+  mask-image: linear-gradient(90deg, transparent 0%, black 8%, black 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 8%, black 92%, transparent 100%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-track {
+    animation-name: horizon-marquee;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    will-change: transform;
+  }
+}
+
+@keyframes horizon-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Smooth accordion expansion via grid rows */
+.accordion-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+}
+
+.accordion-grid[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .accordion-grid {
+    transition: grid-template-rows 0.42s var(--ease-horizon);
+  }
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .tab-scroll-mask {
+    mask-image: linear-gradient(90deg, black 0%, black 88%, transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, black 0%, black 88%, transparent 100%);
+  }
+}
+
+.sr-only-input {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+input[type="radio"].sr-only-input:focus-visible + label {
+  outline: 2px solid var(--ember-bright);
+  outline-offset: 2px;
+}
+

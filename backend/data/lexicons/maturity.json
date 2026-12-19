@@ -1,0 +1,83 @@
+[
+  {
+    "id": "maturity:perspective-taking:01",
+    "signal": "perspective-taking",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "i can see why",
+      "can see why",
+      "from their side",
+      "from their side of the table",
+      "from their perspective",
+      "maybe they were"
+    ]
+  },
+  {
+    "id": "maturity:ownership:01",
+    "signal": "ownership",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "my mistake",
+      "i should have",
+      "i overreacted",
+      "own my error",
+      "owned that",
+      "overreacted in the slack thread and owned that"
+    ]
+  },
+  {
+    "id": "maturity:repair-after-conflict:01",
+    "signal": "repair-after-conflict",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "apologized for interrupting and checked in the next day",
+      "i apologized",
+      "i apologised",
+      "we talked later",
+      "checked in after",
+      "checked in the next day"
+    ]
+  },
+  {
+    "id": "maturity:boundary-setting:01",
+    "signal": "boundary-setting",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "i said no clearly",
+      "i said no",
+      "log off after ten pm",
+      "i told them i need"
+    ]
+  },
+  {
+    "id": "maturity:asking-for-help:01",
+    "signal": "asking-for-help",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "asked my lab partner",
+      "ask my labmate for help",
+      "reached out to the tutoring drop-in",
+      "asked my friend for help"
+    ],
+    "tokenPatterns": [
+      [{"LEMMA": "ask"}, {"LOWER": {"IN": ["my", "a"]}}, {"OP": "?"}, {"LOWER": {"IN": ["partner", "labmate", "friend", "ta"]}}, {"LOWER": {"IN": ["for", "to"]}}, {"LOWER": {"IN": ["help", "walk"]}}],
+      [{"LEMMA": "reach"}, {"LOWER": "out"}, {"LOWER": "to"}, {"LOWER": {"IN": ["my", "the", "a"]}}]
+    ]
+  },
+  {
+    "id": "maturity:tolerance-of-disagreement:01",
+    "signal": "tolerance-of-disagreement",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "agreed to disagree",
+      "respect friends who value",
+      "i respect that they"
+    ]
+  }
+]

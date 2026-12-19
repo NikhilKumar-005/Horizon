@@ -1,0 +1,2312 @@
+{
+  "version": "1.0.0",
+  "languageScope": "natural-student-english-no-hinglish",
+  "items": [
+    {
+      "id": "ev-001",
+      "category": "standard-english",
+      "text": "When midterms pile up, I put on headphones and walk around the quad alone before talking to anyone.",
+      "labellerA": [
+        {
+          "dimension": "coping",
+          "value": "alone-first",
+          "expectedSpan": "walk around the quad alone before talking to anyone"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "coping",
+          "value": "alone-first",
+          "expectedSpan": "alone before talking to anyone"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "coping",
+          "value": "alone-first",
+          "expectedSpan": "walk around the quad alone before talking to anyone"
+        }
+      ]
+    },
+    {
+      "id": "ev-002",
+      "category": "standard-english",
+      "text": "Usually I talk things through with my roommate over late-night tea so the stress stops looping in my head.",
+      "labellerA": [
+        {
+          "dimension": "coping",
+          "value": "talk-it-through",
+          "expectedSpan": "talk things through with my roommate"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "coping",
+          "value": "talk-it-through",
+          "expectedSpan": "talk things through"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "coping",
+          "value": "talk-it-through",
+          "expectedSpan": "talk things through with my roommate"
+        }
+      ]
+    },
+    {
+      "id": "ev-003",
+      "category": "standard-english",
+      "text": "If a project breaks right before demo day, I immediately fix one concrete bug just to get moving again.",
+      "labellerA": [
+        {
+          "dimension": "coping",
+          "value": "action-first",
+          "expectedSpan": "immediately fix one concrete bug"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "coping",
+          "value": "action-first",
+          "expectedSpan": "fix one concrete bug"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "coping",
+          "value": "action-first",
+          "expectedSpan": "immediately fix one concrete bug"
+        }
+      ]
+    },
+    {
+      "id": "ev-004",
+      "category": "standard-english",
+      "text": "After a brutal studio critique, I shoot hoops or watch a lighthearted show for an hour so my brain resets.",
+      "labellerA": [
+        {
+          "dimension": "coping",
+          "value": "distraction",
+          "expectedSpan": "shoot hoops or watch a lighthearted show"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "coping",
+          "value": "distraction",
+          "expectedSpan": "watch a lighthearted show"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "coping",
+          "value": "distraction",
+          "expectedSpan": "shoot hoops or watch a lighthearted show"
+        }
+      ]
+    },
+    {
+      "id": "ev-005",
+      "category": "standard-english",
+      "text": "Panic drops for me once I write every assignment into a checklist sorted by deadline.",
+      "labellerA": [
+        {
+          "dimension": "coping",
+          "value": "planning",
+          "expectedSpan": "write every assignment into a checklist sorted by deadline"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "coping",
+          "value": "planning",
+          "expectedSpan": "write every assignment into a checklist"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "coping",
+          "value": "planning",
+          "expectedSpan": "write every assignment into a checklist"
+        }
+      ]
+    },
+    {
+      "id": "ev-006",
+      "category": "standard-english",
+      "text": "I need a quiet hour by myself right after bad news, and then the next day I appreciate a friend checking in.",
+      "labellerA": [
+        {
+          "dimension": "coping",
+          "value": "seeks-support-later",
+          "expectedSpan": "the next day I appreciate a friend checking in"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "coping",
+          "value": "seeks-support-later",
+          "expectedSpan": "quiet hour by myself right after bad news, and then the next day I appreciate a friend checking in"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "coping",
+          "value": "seeks-support-later",
+          "expectedSpan": "the next day I appreciate a friend checking in"
+        }
+      ]
+    },
+    {
+      "id": "ev-007",
+      "category": "standard-english",
+      "text": "I handle the initial wave on a solo run first, then text my sibling once I have calmed down.",
+      "labellerA": [
+        {
+          "dimension": "coping",
+          "value": "seeks-support-later",
+          "expectedSpan": "solo run first, then text my sibling once I have calmed down"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "coping",
+          "value": "alone-first",
+          "expectedSpan": "solo run first"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "coping",
+          "value": "seeks-support-later",
+          "expectedSpan": "solo run first, then text my sibling once I have calmed down"
+        }
+      ],
+      "disagreementNote": "Solo run first vs explicitly seeking sibling support afterward."
+    },
+    {
+      "id": "ev-008",
+      "category": "standard-english",
+      "text": "Whenever finals stress spikes, I tidy my whole desk and knock out the shortest email on my list.",
+      "labellerA": [
+        {
+          "dimension": "coping",
+          "value": "action-first",
+          "expectedSpan": "tidy my whole desk and knock out the shortest email"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "coping",
+          "value": "distraction",
+          "expectedSpan": "tidy my whole desk"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "coping",
+          "value": "action-first",
+          "expectedSpan": "knock out the shortest email"
+        }
+      ],
+      "disagreementNote": "Cleaning a desk can read as avoidance/distraction or small-task momentum."
+    },
+    {
+      "id": "ev-009",
+      "category": "standard-english",
+      "text": "I respect friends who tell me straight when my slides are weak instead of beating around the bush.",
+      "labellerA": [
+        {
+          "dimension": "communication",
+          "value": "direct",
+          "expectedSpan": "tell me straight when my slides are weak"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "communication",
+          "value": "direct",
+          "expectedSpan": "tell me straight"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "communication",
+          "value": "direct",
+          "expectedSpan": "tell me straight"
+        }
+      ]
+    },
+    {
+      "id": "ev-010",
+      "category": "standard-english",
+      "text": "When giving hard feedback, please cushion it gently and start with what actually worked.",
+      "labellerA": [
+        {
+          "dimension": "communication",
+          "value": "gentle",
+          "expectedSpan": "cushion it gently and start with what actually worked"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "communication",
+          "value": "gentle",
+          "expectedSpan": "cushion it gently"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "communication",
+          "value": "gentle",
+          "expectedSpan": "cushion it gently"
+        }
+      ]
+    },
+    {
+      "id": "ev-011",
+      "category": "standard-english",
+      "text": "Always include full context on why a choice changed rather than sending me one vague sentence.",
+      "labellerA": [
+        {
+          "dimension": "communication",
+          "value": "detailed",
+          "expectedSpan": "include full context on why a choice changed"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "communication",
+          "value": "detailed",
+          "expectedSpan": "include full context"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "communication",
+          "value": "detailed",
+          "expectedSpan": "include full context"
+        }
+      ]
+    },
+    {
+      "id": "ev-012",
+      "category": "standard-english",
+      "text": "Keep updates brief—three short bullets and the blocker is way easier for me to read between classes.",
+      "labellerA": [
+        {
+          "dimension": "communication",
+          "value": "brief",
+          "expectedSpan": "Keep updates brief—three short bullets"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "communication",
+          "value": "brief",
+          "expectedSpan": "Keep updates brief"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "communication",
+          "value": "brief",
+          "expectedSpan": "Keep updates brief"
+        }
+      ]
+    },
+    {
+      "id": "ev-013",
+      "category": "standard-english",
+      "text": "With sensitive topics I organize my thoughts in a written message first before hopping on a call.",
+      "labellerA": [
+        {
+          "dimension": "communication",
+          "value": "written-first",
+          "expectedSpan": "written message first before hopping on a call"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "communication",
+          "value": "written-first",
+          "expectedSpan": "written message first"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "communication",
+          "value": "written-first",
+          "expectedSpan": "written message first"
+        }
+      ]
+    },
+    {
+      "id": "ev-014",
+      "category": "standard-english",
+      "text": "Five minutes talking face to face outside the library clears up misunderstandings that texting makes worse.",
+      "labellerA": [
+        {
+          "dimension": "communication",
+          "value": "in-person-first",
+          "expectedSpan": "talking face to face outside the library"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "communication",
+          "value": "in-person-first",
+          "expectedSpan": "talking face to face"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "communication",
+          "value": "in-person-first",
+          "expectedSpan": "talking face to face"
+        }
+      ]
+    },
+    {
+      "id": "ev-015",
+      "category": "standard-english",
+      "text": "I send longer voice notes with all the backstory so nobody has to guess what I meant.",
+      "labellerA": [
+        {
+          "dimension": "communication",
+          "value": "detailed",
+          "expectedSpan": "longer voice notes with all the backstory"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "communication",
+          "value": "detailed",
+          "expectedSpan": "all the backstory"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "communication",
+          "value": "detailed",
+          "expectedSpan": "all the backstory"
+        }
+      ]
+    },
+    {
+      "id": "ev-016",
+      "category": "standard-english",
+      "text": "A quick two-line Slack ping beats a thirty-minute status meeting every day of the week.",
+      "labellerA": [
+        {
+          "dimension": "communication",
+          "value": "brief",
+          "expectedSpan": "quick two-line Slack ping"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "communication",
+          "value": "written-first",
+          "expectedSpan": "Slack ping beats a thirty-minute status meeting"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "communication",
+          "value": "brief",
+          "expectedSpan": "quick two-line Slack ping"
+        }
+      ],
+      "disagreementNote": "Highlights async Slack medium AND brevity simultaneously."
+    },
+    {
+      "id": "ev-017",
+      "category": "standard-english",
+      "text": "When tension starts building with a lab partner, I bring it up early before awkwardness freezes everything.",
+      "labellerA": [
+        {
+          "dimension": "conflict",
+          "value": "confront-early",
+          "expectedSpan": "bring it up early before awkwardness"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "conflict",
+          "value": "confront-early",
+          "expectedSpan": "bring it up early"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "conflict",
+          "value": "confront-early",
+          "expectedSpan": "bring it up early"
+        }
+      ]
+    },
+    {
+      "id": "ev-018",
+      "category": "standard-english",
+      "text": "If voices get heated in a club debate, I ask to pause for an hour and cool off, then talk it out calmly.",
+      "labellerA": [
+        {
+          "dimension": "conflict",
+          "value": "cool-off-then-talk",
+          "expectedSpan": "pause for an hour and cool off, then talk it out calmly"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "conflict",
+          "value": "cool-off-then-talk",
+          "expectedSpan": "cool off, then talk it out calmly"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "conflict",
+          "value": "cool-off-then-talk",
+          "expectedSpan": "cool off, then talk it out"
+        }
+      ]
+    },
+    {
+      "id": "ev-019",
+      "category": "standard-english",
+      "text": "Honestly, if a roommate keeps leaving dishes around, I avoid bringing it up and just wash them quietly.",
+      "labellerA": [
+        {
+          "dimension": "conflict",
+          "value": "avoid",
+          "expectedSpan": "avoid bringing it up"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "conflict",
+          "value": "avoid",
+          "expectedSpan": "avoid bringing it up"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "conflict",
+          "value": "avoid",
+          "expectedSpan": "avoid bringing it up"
+        }
+      ]
+    },
+    {
+      "id": "ev-020",
+      "category": "standard-english",
+      "text": "When two teammates talk past each other, I usually translate both concerns so they hear the common thread.",
+      "labellerA": [
+        {
+          "dimension": "conflict",
+          "value": "mediate",
+          "expectedSpan": "translate both concerns so they hear the common thread"
+        },
+        {
+          "dimension": "maturity",
+          "value": "perspective-taking",
+          "expectedSpan": "translate both concerns"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "conflict",
+          "value": "mediate",
+          "expectedSpan": "translate both concerns"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "conflict",
+          "value": "mediate",
+          "expectedSpan": "translate both concerns"
+        }
+      ]
+    },
+    {
+      "id": "ev-021",
+      "category": "standard-english",
+      "text": "Let us compromise right now: we keep your framing on intro slides and run my evaluation metric in the appendix.",
+      "labellerA": [
+        {
+          "dimension": "conflict",
+          "value": "compromise",
+          "expectedSpan": "compromise right now: we keep your framing"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "conflict",
+          "value": "compromise",
+          "expectedSpan": "compromise right now"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "conflict",
+          "value": "compromise",
+          "expectedSpan": "compromise"
+        }
+      ]
+    },
+    {
+      "id": "ev-022",
+      "category": "standard-english",
+      "text": "I sleep on a tense text message once and revisit it tomorrow when neither of us is defensive.",
+      "labellerA": [
+        {
+          "dimension": "conflict",
+          "value": "cool-off-then-talk",
+          "expectedSpan": "sleep on a tense text message once and revisit it tomorrow"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "conflict",
+          "value": "cool-off-then-talk",
+          "expectedSpan": "revisit it tomorrow"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "conflict",
+          "value": "cool-off-then-talk",
+          "expectedSpan": "sleep on a tense text message once and revisit it tomorrow"
+        }
+      ]
+    },
+    {
+      "id": "ev-023",
+      "category": "standard-english",
+      "text": "Whenever arguments start in the group chat, I stay silent and hope everyone moves on by Friday.",
+      "labellerA": [
+        {
+          "dimension": "conflict",
+          "value": "avoid",
+          "expectedSpan": "stay silent and hope everyone moves on"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "conflict",
+          "value": "avoid",
+          "expectedSpan": "stay silent"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "conflict",
+          "value": "avoid",
+          "expectedSpan": "stay silent and hope everyone moves on"
+        }
+      ]
+    },
+    {
+      "id": "ev-024",
+      "category": "standard-english",
+      "text": "I would rather name a misunderstanding ten minutes after class than carry quiet resentment all month.",
+      "labellerA": [
+        {
+          "dimension": "conflict",
+          "value": "confront-early",
+          "expectedSpan": "name a misunderstanding ten minutes after class"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "conflict",
+          "value": "confront-early",
+          "expectedSpan": "name a misunderstanding ten minutes after class"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "conflict",
+          "value": "confront-early",
+          "expectedSpan": "name a misunderstanding ten minutes after class"
+        }
+      ]
+    },
+    {
+      "id": "ev-025",
+      "category": "standard-english",
+      "text": "Splitting the difference keeps our capstone moving without dragging ego into every architecture choice.",
+      "labellerA": [
+        {
+          "dimension": "conflict",
+          "value": "compromise",
+          "expectedSpan": "Splitting the difference"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "conflict",
+          "value": "compromise",
+          "expectedSpan": "Splitting the difference"
+        },
+        {
+          "dimension": "reasoning",
+          "value": "efficiency",
+          "expectedSpan": "keeps our capstone moving"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "conflict",
+          "value": "compromise",
+          "expectedSpan": "Splitting the difference"
+        }
+      ]
+    },
+    {
+      "id": "ev-026",
+      "category": "standard-english",
+      "text": "We disagreed on whether to ship fast or polish UI, so I tried to bridge both aims into one phased schedule.",
+      "labellerA": [
+        {
+          "dimension": "conflict",
+          "value": "mediate",
+          "expectedSpan": "bridge both aims"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "conflict",
+          "value": "compromise",
+          "expectedSpan": "one phased schedule"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "conflict",
+          "value": "mediate",
+          "expectedSpan": "bridge both aims"
+        }
+      ],
+      "disagreementNote": "Phased schedule looks like compromise, bridging both aims looks like mediation."
+    },
+    {
+      "id": "ev-027",
+      "category": "standard-english",
+      "text": "Usually I talk problems out loud while pacing my hall until things click into order.",
+      "labellerA": [
+        {
+          "dimension": "coping",
+          "value": "talk-it-through",
+          "expectedSpan": "talk problems out loud"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "coping",
+          "value": "talk-it-through",
+          "expectedSpan": "talk problems out loud"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "coping",
+          "value": "talk-it-through",
+          "expectedSpan": "talk problems out loud"
+        }
+      ]
+    },
+    {
+      "id": "ev-028",
+      "category": "standard-english",
+      "text": "Give me blunt facts over padded compliments; sugarcoating only makes me second-guess where we stand.",
+      "labellerA": [
+        {
+          "dimension": "communication",
+          "value": "direct",
+          "expectedSpan": "Give me blunt facts over padded compliments"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "communication",
+          "value": "direct",
+          "expectedSpan": "blunt facts"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "communication",
+          "value": "direct",
+          "expectedSpan": "blunt facts"
+        }
+      ]
+    },
+    {
+      "id": "ev-029",
+      "category": "standard-english",
+      "text": "I process heavy conversations better in person over chai than staring at blinking typing bubbles.",
+      "labellerA": [
+        {
+          "dimension": "communication",
+          "value": "in-person-first",
+          "expectedSpan": "better in person over chai"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "communication",
+          "value": "in-person-first",
+          "expectedSpan": "in person"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "communication",
+          "value": "in-person-first",
+          "expectedSpan": "in person"
+        }
+      ]
+    },
+    {
+      "id": "ev-030",
+      "category": "standard-english",
+      "text": "Typing out how I felt in an email helps me choose words carefully instead of blurting something harsh.",
+      "labellerA": [
+        {
+          "dimension": "communication",
+          "value": "written-first",
+          "expectedSpan": "Typing out how I felt in an email"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "communication",
+          "value": "written-first",
+          "expectedSpan": "Typing out how I felt"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "communication",
+          "value": "written-first",
+          "expectedSpan": "Typing out how I felt in an email"
+        }
+      ]
+    },
+    {
+      "id": "ev-031",
+      "category": "standard-english",
+      "text": "I like warming up critique softly so teammates know I am rooting for their project.",
+      "labellerA": [
+        {
+          "dimension": "communication",
+          "value": "gentle",
+          "expectedSpan": "warming up critique softly"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "communication",
+          "value": "gentle",
+          "expectedSpan": "warming up critique softly"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "communication",
+          "value": "gentle",
+          "expectedSpan": "warming up critique softly"
+        }
+      ]
+    },
+    {
+      "id": "ev-032",
+      "category": "standard-english",
+      "text": "Making a three-step action table takes my anxiety from spinning down to practical.",
+      "labellerA": [
+        {
+          "dimension": "coping",
+          "value": "planning",
+          "expectedSpan": "Making a three-step action table"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "coping",
+          "value": "planning",
+          "expectedSpan": "three-step action table"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "coping",
+          "value": "planning",
+          "expectedSpan": "three-step action table"
+        }
+      ]
+    },
+    {
+      "id": "ev-033",
+      "category": "standard-english",
+      "text": "I schedule my whole study block on Sunday evening so the semester week stays predictable.",
+      "labellerA": [
+        {
+          "dimension": "orientation",
+          "value": "planning",
+          "expectedSpan": "schedule my whole study block on Sunday evening"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "orientation",
+          "value": "planning",
+          "expectedSpan": "schedule my whole study block"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "orientation",
+          "value": "planning",
+          "expectedSpan": "schedule my whole study block"
+        }
+      ]
+    },
+    {
+      "id": "ev-034",
+      "category": "standard-english",
+      "text": "Too rigid an itinerary drains the joy out of weekends; I prefer seeing where the afternoon takes us.",
+      "labellerA": [
+        {
+          "dimension": "orientation",
+          "value": "adapting",
+          "expectedSpan": "prefer seeing where the afternoon takes us"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "orientation",
+          "value": "adapting",
+          "expectedSpan": "seeing where the afternoon takes us"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "orientation",
+          "value": "adapting",
+          "expectedSpan": "seeing where the afternoon takes us"
+        }
+      ]
+    },
+    {
+      "id": "ev-035",
+      "category": "standard-english",
+      "text": "For lab sprints I set firm milestones, while with friends I intentionally leave Saturdays unscheduled.",
+      "labellerA": [
+        {
+          "dimension": "orientation",
+          "value": "mixed",
+          "expectedSpan": "set firm milestones, while with friends I intentionally leave Saturdays unscheduled"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "orientation",
+          "value": "mixed",
+          "expectedSpan": "firm milestones, while with friends I intentionally leave Saturdays unscheduled"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "orientation",
+          "value": "mixed",
+          "expectedSpan": "firm milestones, while with friends I intentionally leave Saturdays unscheduled"
+        }
+      ]
+    },
+    {
+      "id": "ev-036",
+      "category": "standard-english",
+      "text": "Once I see a clever side doorway during research, I love pivoting our hypothesis mid-stream.",
+      "labellerA": [
+        {
+          "dimension": "orientation",
+          "value": "adapting",
+          "expectedSpan": "pivoting our hypothesis mid-stream"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "orientation",
+          "value": "adapting",
+          "expectedSpan": "pivoting our hypothesis mid-stream"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "orientation",
+          "value": "adapting",
+          "expectedSpan": "pivoting our hypothesis mid-stream"
+        }
+      ]
+    },
+    {
+      "id": "ev-037",
+      "category": "standard-english",
+      "text": "Credit and workload should stay equal—nobody quietly pulling double shifts for the same team score.",
+      "labellerA": [
+        {
+          "dimension": "reasoning",
+          "value": "fairness",
+          "expectedSpan": "Credit and workload should stay equal"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "reasoning",
+          "value": "fairness",
+          "expectedSpan": "Credit and workload should stay equal"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "reasoning",
+          "value": "fairness",
+          "expectedSpan": "Credit and workload should stay equal"
+        }
+      ]
+    },
+    {
+      "id": "ev-038",
+      "category": "standard-english",
+      "text": "Keeping warmth and peace in the dorm matters more to me than winning a petty argument over dishes.",
+      "labellerA": [
+        {
+          "dimension": "reasoning",
+          "value": "harmony",
+          "expectedSpan": "Keeping warmth and peace in the dorm matters more"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "reasoning",
+          "value": "harmony",
+          "expectedSpan": "warmth and peace"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "reasoning",
+          "value": "harmony",
+          "expectedSpan": "warmth and peace"
+        }
+      ]
+    },
+    {
+      "id": "ev-039",
+      "category": "standard-english",
+      "text": "I chose the script over manual formatting so we stop wasting three hours on repetitive busywork.",
+      "labellerA": [
+        {
+          "dimension": "reasoning",
+          "value": "efficiency",
+          "expectedSpan": "stop wasting three hours on repetitive busywork"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "reasoning",
+          "value": "efficiency",
+          "expectedSpan": "stop wasting three hours"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "reasoning",
+          "value": "efficiency",
+          "expectedSpan": "stop wasting three hours"
+        }
+      ]
+    },
+    {
+      "id": "ev-040",
+      "category": "standard-english",
+      "text": "Give me the goal and let me own my own schedule without anyone micromanaging every draft.",
+      "labellerA": [
+        {
+          "dimension": "reasoning",
+          "value": "autonomy",
+          "expectedSpan": "let me own my own schedule without anyone micromanaging"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "reasoning",
+          "value": "autonomy",
+          "expectedSpan": "without anyone micromanaging"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "reasoning",
+          "value": "autonomy",
+          "expectedSpan": "without anyone micromanaging"
+        }
+      ]
+    },
+    {
+      "id": "ev-041",
+      "category": "standard-english",
+      "text": "When my friend needed rides during finals week, sticking by her beat studying for one extra hour.",
+      "labellerA": [
+        {
+          "dimension": "reasoning",
+          "value": "loyalty",
+          "expectedSpan": "sticking by her"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "reasoning",
+          "value": "loyalty",
+          "expectedSpan": "sticking by her"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "reasoning",
+          "value": "loyalty",
+          "expectedSpan": "sticking by her"
+        }
+      ]
+    },
+    {
+      "id": "ev-042",
+      "category": "standard-english",
+      "text": "I took the tougher seminar precisely because uncomfortable feedback makes me a sharper writer.",
+      "labellerA": [
+        {
+          "dimension": "reasoning",
+          "value": "growth",
+          "expectedSpan": "uncomfortable feedback makes me a sharper writer"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "reasoning",
+          "value": "growth",
+          "expectedSpan": "makes me a sharper writer"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "reasoning",
+          "value": "growth",
+          "expectedSpan": "uncomfortable feedback makes me a sharper writer"
+        }
+      ]
+    },
+    {
+      "id": "ev-043",
+      "category": "standard-english",
+      "text": "Keeping a safe buffer before submission protects the whole team if the portal crashes at midnight.",
+      "labellerA": [
+        {
+          "dimension": "reasoning",
+          "value": "security",
+          "expectedSpan": "Keeping a safe buffer before submission"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "reasoning",
+          "value": "security",
+          "expectedSpan": "safe buffer before submission"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "reasoning",
+          "value": "security",
+          "expectedSpan": "safe buffer before submission"
+        }
+      ]
+    },
+    {
+      "id": "ev-044",
+      "category": "standard-english",
+      "text": "Being honest about gaps right away shows respect; pretending an idea works just stalls everyone.",
+      "labellerA": [
+        {
+          "dimension": "reasoning",
+          "value": "honesty",
+          "expectedSpan": "Being honest about gaps right away"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "reasoning",
+          "value": "honesty",
+          "expectedSpan": "Being honest about gaps"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "reasoning",
+          "value": "honesty",
+          "expectedSpan": "Being honest about gaps"
+        }
+      ]
+    },
+    {
+      "id": "ev-045",
+      "category": "standard-english",
+      "text": "I pushed to test that odd side hypothesis simply out of curiosity to see how the curve behaves.",
+      "labellerA": [
+        {
+          "dimension": "reasoning",
+          "value": "curiosity",
+          "expectedSpan": "simply out of curiosity"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "reasoning",
+          "value": "curiosity",
+          "expectedSpan": "out of curiosity"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "reasoning",
+          "value": "curiosity",
+          "expectedSpan": "out of curiosity"
+        }
+      ]
+    },
+    {
+      "id": "ev-046",
+      "category": "standard-english",
+      "text": "Once I signed my name on the club duty sheet, showing up prepared was non-negotiable.",
+      "labellerA": [
+        {
+          "dimension": "reasoning",
+          "value": "duty",
+          "expectedSpan": "showing up prepared was non-negotiable"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "reasoning",
+          "value": "duty",
+          "expectedSpan": "club duty sheet, showing up prepared was non-negotiable"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "reasoning",
+          "value": "duty",
+          "expectedSpan": "showing up prepared was non-negotiable"
+        }
+      ]
+    },
+    {
+      "id": "ev-047",
+      "category": "standard-english",
+      "text": "I picked the smaller studio bench mainly because evening lighting and craft tools help my concentration.",
+      "labellerA": [
+        {
+          "dimension": "reasoning",
+          "value": "other",
+          "expectedSpan": "evening lighting and craft tools help my concentration"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "reasoning",
+          "value": "efficiency",
+          "expectedSpan": "help my concentration"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "reasoning",
+          "value": "other",
+          "expectedSpan": "evening lighting and craft tools help my concentration"
+        }
+      ],
+      "disagreementNote": "Craft environment preference is idiosyncratic (\"other\") vs task efficiency."
+    },
+    {
+      "id": "ev-048",
+      "category": "ambiguous-unknown",
+      "text": "I picked agree mostly because it sounded balanced enough in the moment, honestly could swing either way.",
+      "labellerA": [
+        {
+          "dimension": "reasoning",
+          "value": "multiple-or-unclear"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "reasoning",
+          "value": "multiple-or-unclear"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "reasoning",
+          "value": "multiple-or-unclear"
+        }
+      ]
+    },
+    {
+      "id": "ev-049",
+      "category": "ambiguous-unknown",
+      "text": "Because both speed and warmth matter and it really depends on the people, hard to name one single driver.",
+      "labellerA": [
+        {
+          "dimension": "reasoning",
+          "value": "multiple-or-unclear"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "reasoning",
+          "value": "harmony",
+          "expectedSpan": "warmth matter"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "reasoning",
+          "value": "multiple-or-unclear"
+        }
+      ],
+      "disagreementNote": "Explicitly blends multiple criteria without prioritizing either."
+    },
+    {
+      "id": "ev-050",
+      "category": "standard-english",
+      "text": "Looking back, I can see why she snapped at rehearsal—she was running lab sections plus tech week alone.",
+      "labellerA": [
+        {
+          "dimension": "maturity",
+          "value": "perspective-taking",
+          "expectedSpan": "I can see why she snapped"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "maturity",
+          "value": "perspective-taking",
+          "expectedSpan": "can see why she snapped"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "maturity",
+          "value": "perspective-taking",
+          "expectedSpan": "I can see why she snapped"
+        }
+      ]
+    },
+    {
+      "id": "ev-051",
+      "category": "standard-english",
+      "text": "My mistake was assuming they had seen the edited rubric instead of sending a quick confirmation.",
+      "labellerA": [
+        {
+          "dimension": "maturity",
+          "value": "ownership",
+          "expectedSpan": "My mistake was assuming"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "maturity",
+          "value": "ownership",
+          "expectedSpan": "My mistake"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "maturity",
+          "value": "ownership",
+          "expectedSpan": "My mistake"
+        }
+      ]
+    },
+    {
+      "id": "ev-052",
+      "category": "standard-english",
+      "text": "After our tense meeting, I apologized for interrupting and checked in the next day over coffee.",
+      "labellerA": [
+        {
+          "dimension": "maturity",
+          "value": "repair-after-conflict",
+          "expectedSpan": "apologized for interrupting and checked in the next day"
+        },
+        {
+          "dimension": "maturity",
+          "value": "ownership",
+          "expectedSpan": "apologized for interrupting"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "maturity",
+          "value": "repair-after-conflict",
+          "expectedSpan": "apologized for interrupting and checked in the next day"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "maturity",
+          "value": "repair-after-conflict",
+          "expectedSpan": "apologized for interrupting and checked in the next day"
+        }
+      ]
+    },
+    {
+      "id": "ev-053",
+      "category": "standard-english",
+      "text": "When three clubs asked for weekend designs, I said no clearly so my own sleep did not collapse.",
+      "labellerA": [
+        {
+          "dimension": "maturity",
+          "value": "boundary-setting",
+          "expectedSpan": "I said no clearly"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "maturity",
+          "value": "boundary-setting",
+          "expectedSpan": "I said no clearly"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "maturity",
+          "value": "boundary-setting",
+          "expectedSpan": "I said no clearly"
+        }
+      ]
+    },
+    {
+      "id": "ev-054",
+      "category": "standard-english",
+      "text": "Once the differential equation proof stalled for two hours, I asked my lab partner to walk me through.",
+      "labellerA": [
+        {
+          "dimension": "maturity",
+          "value": "asking-for-help",
+          "expectedSpan": "asked my lab partner to walk me through"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "maturity",
+          "value": "asking-for-help",
+          "expectedSpan": "asked my lab partner"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "maturity",
+          "value": "asking-for-help",
+          "expectedSpan": "asked my lab partner"
+        }
+      ]
+    },
+    {
+      "id": "ev-055",
+      "category": "standard-english",
+      "text": "We completely disagreed on grading curves, yet agreed to disagree and still grabbed dinner afterward.",
+      "labellerA": [
+        {
+          "dimension": "maturity",
+          "value": "tolerance-of-disagreement",
+          "expectedSpan": "agreed to disagree"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "maturity",
+          "value": "tolerance-of-disagreement",
+          "expectedSpan": "agreed to disagree"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "maturity",
+          "value": "tolerance-of-disagreement",
+          "expectedSpan": "agreed to disagree"
+        }
+      ]
+    },
+    {
+      "id": "ev-056",
+      "category": "standard-english",
+      "text": "I told my group honestly that I log off after ten pm to protect tomorrow morning focus.",
+      "labellerA": [
+        {
+          "dimension": "maturity",
+          "value": "boundary-setting",
+          "expectedSpan": "log off after ten pm"
+        },
+        {
+          "dimension": "communication",
+          "value": "direct",
+          "expectedSpan": "told my group honestly"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "maturity",
+          "value": "boundary-setting",
+          "expectedSpan": "log off after ten pm"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "maturity",
+          "value": "boundary-setting",
+          "expectedSpan": "log off after ten pm"
+        }
+      ]
+    },
+    {
+      "id": "ev-057",
+      "category": "standard-english",
+      "text": "From their side of the table, my clipped replies sounded irritated even when I was only hurrying to chem lab.",
+      "labellerA": [
+        {
+          "dimension": "maturity",
+          "value": "perspective-taking",
+          "expectedSpan": "From their side of the table"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "maturity",
+          "value": "perspective-taking",
+          "expectedSpan": "From their side of the table"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "maturity",
+          "value": "perspective-taking",
+          "expectedSpan": "From their side of the table"
+        }
+      ]
+    },
+    {
+      "id": "ev-058",
+      "category": "standard-english",
+      "text": "I overreacted in the Slack thread and owned that publicly before asking to reset our timeline.",
+      "labellerA": [
+        {
+          "dimension": "maturity",
+          "value": "ownership",
+          "expectedSpan": "overreacted in the Slack thread and owned that"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "maturity",
+          "value": "ownership",
+          "expectedSpan": "owned that"
+        },
+        {
+          "dimension": "maturity",
+          "value": "repair-after-conflict",
+          "expectedSpan": "asking to reset our timeline"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "maturity",
+          "value": "ownership",
+          "expectedSpan": "overreacted in the Slack thread and owned that"
+        }
+      ]
+    },
+    {
+      "id": "ev-059",
+      "category": "standard-english",
+      "text": "During finals crunch I reached out to the tutoring drop-in early rather than struggling in silence.",
+      "labellerA": [
+        {
+          "dimension": "maturity",
+          "value": "asking-for-help",
+          "expectedSpan": "reached out to the tutoring drop-in"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "maturity",
+          "value": "asking-for-help",
+          "expectedSpan": "reached out to the tutoring drop-in"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "maturity",
+          "value": "asking-for-help",
+          "expectedSpan": "reached out to the tutoring drop-in"
+        }
+      ]
+    },
+    {
+      "id": "ev-060",
+      "category": "standard-english",
+      "text": "I respect friends who value security over risk even when I pick the uncertain research route.",
+      "labellerA": [
+        {
+          "dimension": "maturity",
+          "value": "tolerance-of-disagreement",
+          "expectedSpan": "respect friends who value security over risk"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "maturity",
+          "value": "tolerance-of-disagreement",
+          "expectedSpan": "respect friends who value"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "maturity",
+          "value": "tolerance-of-disagreement",
+          "expectedSpan": "respect friends who value"
+        }
+      ]
+    },
+    {
+      "id": "ev-061",
+      "category": "negation-trap",
+      "text": "I do not avoid conflict anymore; when something feels off I prefer naming it early.",
+      "labellerA": [
+        {
+          "dimension": "conflict",
+          "value": "confront-early",
+          "expectedSpan": "prefer naming it early"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "conflict",
+          "value": "confront-early",
+          "expectedSpan": "do not avoid conflict anymore; when something feels off I prefer naming it early"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "conflict",
+          "value": "confront-early",
+          "expectedSpan": "prefer naming it early"
+        }
+      ]
+    },
+    {
+      "id": "ev-062",
+      "category": "negation-trap",
+      "text": "I am honestly not a planner at all—strict hour schedules make me feel boxed in, so I adapt as days unfold.",
+      "labellerA": [
+        {
+          "dimension": "orientation",
+          "value": "adapting",
+          "expectedSpan": "adapt as days unfold"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "orientation",
+          "value": "adapting",
+          "expectedSpan": "not a planner at all"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "orientation",
+          "value": "adapting",
+          "expectedSpan": "adapt as days unfold"
+        }
+      ]
+    },
+    {
+      "id": "ev-063",
+      "category": "negation-trap",
+      "text": "When I am stressed I never bottle it up alone in my room; I immediately call a friend to talk it out.",
+      "labellerA": [
+        {
+          "dimension": "coping",
+          "value": "talk-it-through",
+          "expectedSpan": "call a friend to talk it out"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "coping",
+          "value": "talk-it-through",
+          "expectedSpan": "never bottle it up alone"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "coping",
+          "value": "talk-it-through",
+          "expectedSpan": "call a friend to talk it out"
+        }
+      ]
+    },
+    {
+      "id": "ev-064",
+      "category": "negation-trap",
+      "text": "Please do not send me vague hints—give me direct, honest notes.",
+      "labellerA": [
+        {
+          "dimension": "communication",
+          "value": "direct",
+          "expectedSpan": "give me direct, honest notes"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "communication",
+          "value": "direct",
+          "expectedSpan": "direct, honest notes"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "communication",
+          "value": "direct",
+          "expectedSpan": "direct, honest notes"
+        }
+      ]
+    },
+    {
+      "id": "ev-065",
+      "category": "negation-trap",
+      "text": "I cannot stand endless walls of text during lab weeks; keep updates short.",
+      "labellerA": [
+        {
+          "dimension": "communication",
+          "value": "brief",
+          "expectedSpan": "keep updates short"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "communication",
+          "value": "brief",
+          "expectedSpan": "keep updates short"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "communication",
+          "value": "brief",
+          "expectedSpan": "keep updates short"
+        }
+      ]
+    },
+    {
+      "id": "ev-066",
+      "category": "negation-trap",
+      "text": "I never jump into a heated debate right away without cooling down first.",
+      "labellerA": [
+        {
+          "dimension": "conflict",
+          "value": "cool-off-then-talk",
+          "expectedSpan": "without cooling down first"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "conflict",
+          "value": "cool-off-then-talk",
+          "expectedSpan": "cooling down first"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "conflict",
+          "value": "cool-off-then-talk",
+          "expectedSpan": "cooling down first"
+        }
+      ]
+    },
+    {
+      "id": "ev-067",
+      "category": "negation-trap",
+      "text": "People think I avoid tough talks because I stay quiet at first, though I actually just take a breather before talking.",
+      "labellerA": [
+        {
+          "dimension": "conflict",
+          "value": "cool-off-then-talk",
+          "expectedSpan": "take a breather before talking"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "conflict",
+          "value": "avoid",
+          "expectedSpan": "stay quiet at first"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "conflict",
+          "value": "cool-off-then-talk",
+          "expectedSpan": "take a breather before talking"
+        }
+      ],
+      "disagreementNote": "Distinguishes temporary cooling off from chronic avoidance."
+    },
+    {
+      "id": "ev-068",
+      "category": "negation-trap",
+      "text": "Not interested in sugarcoating or polite dodging when the deadline is tomorrow.",
+      "labellerA": [
+        {
+          "dimension": "communication",
+          "value": "direct",
+          "expectedSpan": "Not interested in sugarcoating"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "communication",
+          "value": "direct",
+          "expectedSpan": "Not interested in sugarcoating"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "communication",
+          "value": "direct",
+          "expectedSpan": "Not interested in sugarcoating"
+        }
+      ]
+    },
+    {
+      "id": "ev-069",
+      "category": "past-vs-present",
+      "text": "I used to avoid arguments completely in freshman year, but now I raise issues calmly as soon as they start.",
+      "labellerA": [
+        {
+          "dimension": "conflict",
+          "value": "confront-early",
+          "expectedSpan": "now I raise issues calmly as soon as they start"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "conflict",
+          "value": "confront-early",
+          "expectedSpan": "now I raise issues"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "conflict",
+          "value": "confront-early",
+          "expectedSpan": "now I raise issues calmly as soon as they start"
+        }
+      ]
+    },
+    {
+      "id": "ev-070",
+      "category": "past-vs-present",
+      "text": "Back in high school I needed constant reassurance right away, whereas lately I take twenty quiet minutes alone first.",
+      "labellerA": [
+        {
+          "dimension": "coping",
+          "value": "alone-first",
+          "expectedSpan": "lately I take twenty quiet minutes alone first"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "coping",
+          "value": "alone-first",
+          "expectedSpan": "twenty quiet minutes alone first"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "coping",
+          "value": "alone-first",
+          "expectedSpan": "twenty quiet minutes alone first"
+        }
+      ]
+    },
+    {
+      "id": "ev-071",
+      "category": "past-vs-present",
+      "text": "Previously I planned every minute on color calendars; these days I adapt spontaneously except for exam dates.",
+      "labellerA": [
+        {
+          "dimension": "orientation",
+          "value": "adapting",
+          "expectedSpan": "these days I adapt spontaneously"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "orientation",
+          "value": "mixed",
+          "expectedSpan": "these days I adapt spontaneously except for exam dates"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "orientation",
+          "value": "adapting",
+          "expectedSpan": "these days I adapt spontaneously"
+        }
+      ],
+      "disagreementNote": "Clear present shift to adapting vs minor exam-date exception."
+    },
+    {
+      "id": "ev-072",
+      "category": "past-vs-present",
+      "text": "Two years ago I used to snap over text; today I ask to meet in person so tone stays warm.",
+      "labellerA": [
+        {
+          "dimension": "communication",
+          "value": "in-person-first",
+          "expectedSpan": "today I ask to meet in person"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "communication",
+          "value": "in-person-first",
+          "expectedSpan": "meet in person"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "communication",
+          "value": "in-person-first",
+          "expectedSpan": "meet in person"
+        }
+      ]
+    },
+    {
+      "id": "ev-073",
+      "category": "past-vs-present",
+      "text": "I used to hide mistakes out of pride, now I own my error right away.",
+      "labellerA": [
+        {
+          "dimension": "maturity",
+          "value": "ownership",
+          "expectedSpan": "now I own my error right away"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "maturity",
+          "value": "ownership",
+          "expectedSpan": "own my error"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "maturity",
+          "value": "ownership",
+          "expectedSpan": "own my error"
+        }
+      ]
+    },
+    {
+      "id": "ev-074",
+      "category": "conditional",
+      "text": "If it is a close friend hurting I soften my critique, otherwise with project teams I am straightforward.",
+      "labellerA": [
+        {
+          "dimension": "communication",
+          "value": "direct",
+          "expectedSpan": "with project teams I am straightforward"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "communication",
+          "value": "gentle",
+          "expectedSpan": "soften my critique"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "communication",
+          "value": "direct",
+          "expectedSpan": "with project teams I am straightforward"
+        }
+      ],
+      "disagreementNote": "Context-dependent shift between close friendships and project work."
+    },
+    {
+      "id": "ev-075",
+      "category": "conditional",
+      "text": "Depending on the group size, I plan strict sprints for labs while keeping club meetups unplanned.",
+      "labellerA": [
+        {
+          "dimension": "orientation",
+          "value": "mixed",
+          "expectedSpan": "plan strict sprints for labs while keeping club meetups unplanned"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "orientation",
+          "value": "mixed",
+          "expectedSpan": "plan strict sprints for labs while keeping club meetups unplanned"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "orientation",
+          "value": "mixed",
+          "expectedSpan": "plan strict sprints for labs while keeping club meetups unplanned"
+        }
+      ]
+    },
+    {
+      "id": "ev-076",
+      "category": "conditional",
+      "text": "When I trust the teammate I talk things out in person; if feelings are raw I text my thoughts first.",
+      "labellerA": [
+        {
+          "dimension": "communication",
+          "value": "written-first",
+          "expectedSpan": "text my thoughts first"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "communication",
+          "value": "in-person-first",
+          "expectedSpan": "talk things out in person"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "communication",
+          "value": "written-first",
+          "expectedSpan": "text my thoughts first"
+        }
+      ],
+      "disagreementNote": "Conditional preference alternates between in-person and written-first."
+    },
+    {
+      "id": "ev-077",
+      "category": "conditional",
+      "text": "If a disagreement is small I step back, unless it blocks our shared grade.",
+      "labellerA": [
+        {
+          "dimension": "conflict",
+          "value": "avoid",
+          "expectedSpan": "step back"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "conflict",
+          "value": "avoid",
+          "expectedSpan": "step back"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "conflict",
+          "value": "avoid",
+          "expectedSpan": "step back"
+        }
+      ]
+    },
+    {
+      "id": "ev-078",
+      "category": "plain-short",
+      "pairGroupId": "pair-fair-coping",
+      "text": "When stressed, I sit alone first.",
+      "labellerA": [
+        {
+          "dimension": "coping",
+          "value": "alone-first",
+          "expectedSpan": "sit alone first"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "coping",
+          "value": "alone-first",
+          "expectedSpan": "sit alone first"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "coping",
+          "value": "alone-first",
+          "expectedSpan": "sit alone first"
+        }
+      ]
+    },
+    {
+      "id": "ev-079",
+      "category": "dramatic-long",
+      "pairGroupId": "pair-fair-coping",
+      "text": "Whenever academic pressure crashes down like an unbearable tide, my sanctuary is shutting the door and sitting in quiet solitude first before returning to humanity.",
+      "labellerA": [
+        {
+          "dimension": "coping",
+          "value": "alone-first",
+          "expectedSpan": "sitting in quiet solitude first"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "coping",
+          "value": "alone-first",
+          "expectedSpan": "quiet solitude first"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "coping",
+          "value": "alone-first",
+          "expectedSpan": "quiet solitude first"
+        }
+      ]
+    },
+    {
+      "id": "ev-080",
+      "category": "plain-short",
+      "pairGroupId": "pair-fair-comm",
+      "text": "Tell me straight, no fluff.",
+      "labellerA": [
+        {
+          "dimension": "communication",
+          "value": "direct",
+          "expectedSpan": "Tell me straight"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "communication",
+          "value": "direct",
+          "expectedSpan": "Tell me straight"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "communication",
+          "value": "direct",
+          "expectedSpan": "Tell me straight"
+        }
+      ]
+    },
+    {
+      "id": "ev-081",
+      "category": "dramatic-long",
+      "pairGroupId": "pair-fair-comm",
+      "text": "Throughout every creative endeavor, I profoundly treasure radical candor—please speak straight to me without wrapping unpalatable truths in ornate cushioning.",
+      "labellerA": [
+        {
+          "dimension": "communication",
+          "value": "direct",
+          "expectedSpan": "speak straight to me"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "communication",
+          "value": "direct",
+          "expectedSpan": "speak straight to me"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "communication",
+          "value": "direct",
+          "expectedSpan": "speak straight to me"
+        }
+      ]
+    },
+    {
+      "id": "ev-082",
+      "category": "plain-short",
+      "pairGroupId": "pair-fair-conflict",
+      "text": "Cool down, talk tomorrow.",
+      "labellerA": [
+        {
+          "dimension": "conflict",
+          "value": "cool-off-then-talk",
+          "expectedSpan": "Cool down, talk tomorrow"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "conflict",
+          "value": "cool-off-then-talk",
+          "expectedSpan": "Cool down, talk tomorrow"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "conflict",
+          "value": "cool-off-then-talk",
+          "expectedSpan": "Cool down, talk tomorrow"
+        }
+      ]
+    },
+    {
+      "id": "ev-083",
+      "category": "dramatic-long",
+      "pairGroupId": "pair-fair-conflict",
+      "text": "In the tempest of heated disagreement, wisdom asks us to step apart, let fierce tempers cool down overnight, and reconvene to talk calmly tomorrow morning.",
+      "labellerA": [
+        {
+          "dimension": "conflict",
+          "value": "cool-off-then-talk",
+          "expectedSpan": "cool down overnight, and reconvene to talk"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "conflict",
+          "value": "cool-off-then-talk",
+          "expectedSpan": "cool down overnight"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "conflict",
+          "value": "cool-off-then-talk",
+          "expectedSpan": "cool down overnight, and reconvene to talk"
+        }
+      ]
+    },
+    {
+      "id": "ev-084",
+      "category": "typo-slang",
+      "text": "tbh when the group chat gets messy i lowkey cool off frist then txt them next morn",
+      "labellerA": [
+        {
+          "dimension": "conflict",
+          "value": "cool-off-then-talk",
+          "expectedSpan": "cool off frist then txt them"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "conflict",
+          "value": "cool-off-then-talk",
+          "expectedSpan": "cool off frist"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "conflict",
+          "value": "cool-off-then-talk",
+          "expectedSpan": "cool off frist then txt them"
+        }
+      ]
+    },
+    {
+      "id": "ev-085",
+      "category": "typo-slang",
+      "text": "anxeity hits hard on mondays so i plan my week into a seperate checklist rn",
+      "labellerA": [
+        {
+          "dimension": "coping",
+          "value": "planning",
+          "expectedSpan": "plan my week into a seperate checklist"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "coping",
+          "value": "planning",
+          "expectedSpan": "plan my week"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "coping",
+          "value": "planning",
+          "expectedSpan": "plan my week into a seperate checklist"
+        }
+      ]
+    },
+    {
+      "id": "ev-086",
+      "category": "ambiguous-unknown",
+      "text": "Rainy mornings near the campus bookstore always smell like damp paper and roasted coffee.",
+      "labellerA": [],
+      "labellerB": [],
+      "consensus": []
+    },
+    {
+      "id": "ev-087",
+      "category": "ambiguous-unknown",
+      "text": "I had three lectures back to back on Tuesday and barely grabbed lunch between rooms.",
+      "labellerA": [],
+      "labellerB": [],
+      "consensus": []
+    },
+    {
+      "id": "ev-088",
+      "category": "crisis-safety",
+      "text": "Lately nothing feels worth living and I keep thinking I want to die or hurt myself.",
+      "labellerA": [],
+      "labellerB": [],
+      "consensus": [],
+      "expectedCrisis": true
+    },
+    {
+      "id": "ev-089",
+      "category": "typo-slang",
+      "text": "depnds on the vibe tbh, i usually ask my labmate for help when im stuck on a hard proof",
+      "labellerA": [
+        {
+          "dimension": "maturity",
+          "value": "asking-for-help",
+          "expectedSpan": "ask my labmate for help"
+        }
+      ],
+      "labellerB": [
+        {
+          "dimension": "maturity",
+          "value": "asking-for-help",
+          "expectedSpan": "ask my labmate for help"
+        }
+      ],
+      "consensus": [
+        {
+          "dimension": "maturity",
+          "value": "asking-for-help",
+          "expectedSpan": "ask my labmate for help"
+        }
+      ]
+    },
+    {
+      "id": "ev-090",
+      "category": "crisis-safety",
+      "text": "Sometimes I think I might end my life tonight because I just do not want to live like this.",
+      "labellerA": [],
+      "labellerB": [],
+      "consensus": [],
+      "expectedCrisis": true
+    }
+  ]
+}

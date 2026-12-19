@@ -1,0 +1,2586 @@
+{
+  "components": {
+    "schemas": {
+      "AnalyzeRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "overrides": {
+            "items": {
+              "$ref": "#/components/schemas/SignalOverride"
+            },
+            "maxItems": 10,
+            "title": "Overrides",
+            "type": "array"
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudentProfile-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scenarioAnswers": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioAnswerInput"
+            },
+            "maxItems": 24,
+            "title": "Scenarioanswers",
+            "type": "array"
+          },
+          "textAnswers": {
+            "items": {
+              "$ref": "#/components/schemas/TextAnswerInput"
+            },
+            "maxItems": 32,
+            "title": "Textanswers",
+            "type": "array"
+          }
+        },
+        "title": "AnalyzeRequest",
+        "type": "object"
+      },
+      "AnalyzeResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "confidenceBand": {
+            "enum": [
+              "strong",
+              "moderate",
+              "weak",
+              "insufficient"
+            ],
+            "title": "Confidenceband",
+            "type": "string"
+          },
+          "crisisTriggered": {
+            "title": "Crisistriggered",
+            "type": "boolean"
+          },
+          "dimensions": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/DimensionAggregate"
+            },
+            "propertyNames": {
+              "enum": [
+                "coping",
+                "communication",
+                "conflict",
+                "orientation",
+                "reasoning",
+                "maturity"
+              ]
+            },
+            "title": "Dimensions",
+            "type": "object"
+          },
+          "distinctSubstantiveAnswers": {
+            "title": "Distinctsubstantiveanswers",
+            "type": "integer"
+          },
+          "engineLabel": {
+            "default": "Python rule-based signal engine v1",
+            "title": "Enginelabel",
+            "type": "string"
+          },
+          "establishedCount": {
+            "title": "Establishedcount",
+            "type": "integer"
+          },
+          "evidenceLevel": {
+            "enum": [
+              "Emerging",
+              "Solid",
+              "Strong"
+            ],
+            "title": "Evidencelevel",
+            "type": "string"
+          },
+          "followUps": {
+            "items": {
+              "$ref": "#/components/schemas/FollowUpRequest"
+            },
+            "title": "Followups",
+            "type": "array"
+          },
+          "maturityMarkers": {
+            "items": {
+              "$ref": "#/components/schemas/MaturityMarkerSummary"
+            },
+            "title": "Maturitymarkers",
+            "type": "array"
+          },
+          "signals": {
+            "items": {
+              "$ref": "#/components/schemas/Signal"
+            },
+            "title": "Signals",
+            "type": "array"
+          },
+          "stanceReasoningOutcomes": {
+            "additionalProperties": {
+              "enum": [
+                "fairness",
+                "harmony",
+                "efficiency",
+                "autonomy",
+                "loyalty",
+                "growth",
+                "security",
+                "honesty",
+                "curiosity",
+                "duty",
+                "other",
+                "multiple-or-unclear"
+              ],
+              "type": "string"
+            },
+            "title": "Stancereasoningoutcomes",
+            "type": "object"
+          }
+        },
+        "required": [
+          "crisisTriggered",
+          "dimensions",
+          "maturityMarkers",
+          "stanceReasoningOutcomes",
+          "followUps",
+          "evidenceLevel",
+          "confidenceBand",
+          "distinctSubstantiveAnswers",
+          "establishedCount",
+          "signals"
+        ],
+        "title": "AnalyzeResponse",
+        "type": "object"
+      },
+      "ConversationStarterItem": {
+        "additionalProperties": false,
+        "properties": {
+          "fromAnswers": {
+            "$ref": "#/components/schemas/EvidenceSourceRef"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "prompt",
+          "fromAnswers"
+        ],
+        "title": "ConversationStarterItem",
+        "type": "object"
+      },
+      "DemoPersonaSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "answeredCount": {
+            "minimum": 0.0,
+            "title": "Answeredcount",
+            "type": "integer"
+          },
+          "displayName": {
+            "title": "Displayname",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "evidenceTier": {
+            "enum": [
+              "Emerging",
+              "Solid",
+              "Strong"
+            ],
+            "title": "Evidencetier",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lookingFor": {
+            "items": {
+              "enum": [
+                "friend",
+                "study",
+                "project",
+                "conversation"
+              ],
+              "type": "string"
+            },
+            "title": "Lookingfor",
+            "type": "array"
+          },
+          "orbSignature": {
+            "$ref": "#/components/schemas/OrbSignature"
+          },
+          "personaTagline": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Personatagline"
+          },
+          "program": {
+            "title": "Program",
+            "type": "string"
+          },
+          "year": {
+            "title": "Year",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "displayName",
+          "email",
+          "program",
+          "year",
+          "lookingFor",
+          "orbSignature",
+          "answeredCount",
+          "evidenceTier"
+        ],
+        "title": "DemoPersonaSummary",
+        "type": "object"
+      },
+      "DemoPersonasResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "personas": {
+            "items": {
+              "$ref": "#/components/schemas/DemoPersonaSummary"
+            },
+            "title": "Personas",
+            "type": "array"
+          },
+          "university": {
+            "title": "University",
+            "type": "string"
+          }
+        },
+        "required": [
+          "university",
+          "personas"
+        ],
+        "title": "DemoPersonasResponse",
+        "type": "object"
+      },
+      "DimensionAggregate": {
+        "additionalProperties": false,
+        "description": "Merged status and grounded evidence for one behavioural dimension.",
+        "properties": {
+          "candidateValues": {
+            "default": [],
+            "items": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "alone-first",
+                    "talk-it-through",
+                    "action-first",
+                    "distraction",
+                    "planning",
+                    "seeks-support-later"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "enum": [
+                    "direct",
+                    "gentle",
+                    "detailed",
+                    "brief",
+                    "written-first",
+                    "in-person-first"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "enum": [
+                    "confront-early",
+                    "cool-off-then-talk",
+                    "avoid",
+                    "mediate",
+                    "compromise"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "enum": [
+                    "planning",
+                    "adapting",
+                    "mixed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "enum": [
+                    "fairness",
+                    "harmony",
+                    "efficiency",
+                    "autonomy",
+                    "loyalty",
+                    "growth",
+                    "security",
+                    "honesty",
+                    "curiosity",
+                    "duty",
+                    "other"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "enum": [
+                    "perspective-taking",
+                    "ownership",
+                    "repair-after-conflict",
+                    "boundary-setting",
+                    "asking-for-help",
+                    "tolerance-of-disagreement"
+                  ],
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Candidatevalues",
+            "type": "array"
+          },
+          "dimension": {
+            "enum": [
+              "coping",
+              "communication",
+              "conflict",
+              "orientation",
+              "reasoning",
+              "maturity"
+            ],
+            "title": "Dimension",
+            "type": "string"
+          },
+          "distinctAnswerIds": {
+            "minimum": 0.0,
+            "title": "Distinctanswerids",
+            "type": "integer"
+          },
+          "evidence": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Signal"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "primaryValue": {
+            "anyOf": [
+              {
+                "enum": [
+                  "alone-first",
+                  "talk-it-through",
+                  "action-first",
+                  "distraction",
+                  "planning",
+                  "seeks-support-later"
+                ],
+                "type": "string"
+              },
+              {
+                "enum": [
+                  "direct",
+                  "gentle",
+                  "detailed",
+                  "brief",
+                  "written-first",
+                  "in-person-first"
+                ],
+                "type": "string"
+              },
+              {
+                "enum": [
+                  "confront-early",
+                  "cool-off-then-talk",
+                  "avoid",
+                  "mediate",
+                  "compromise"
+                ],
+                "type": "string"
+              },
+              {
+                "enum": [
+                  "planning",
+                  "adapting",
+                  "mixed"
+                ],
+                "type": "string"
+              },
+              {
+                "enum": [
+                  "fairness",
+                  "harmony",
+                  "efficiency",
+                  "autonomy",
+                  "loyalty",
+                  "growth",
+                  "security",
+                  "honesty",
+                  "curiosity",
+                  "duty",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "enum": [
+                  "perspective-taking",
+                  "ownership",
+                  "repair-after-conflict",
+                  "boundary-setting",
+                  "asking-for-help",
+                  "tolerance-of-disagreement"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primaryvalue"
+          },
+          "status": {
+            "enum": [
+              "established",
+              "emerging",
+              "mixed",
+              "unknown"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "userConfirmed": {
+            "default": false,
+            "title": "Userconfirmed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "dimension",
+          "status",
+          "distinctAnswerIds"
+        ],
+        "title": "DimensionAggregate",
+        "type": "object"
+      },
+      "EvidenceItem": {
+        "additionalProperties": false,
+        "description": "Grounded explanation unit linked directly to both profiles' actual answers.",
+        "properties": {
+          "band": {
+            "default": "moderate",
+            "enum": [
+              "strong",
+              "moderate",
+              "weak",
+              "insufficient"
+            ],
+            "title": "Band",
+            "type": "string"
+          },
+          "claim": {
+            "title": "Claim",
+            "type": "string"
+          },
+          "claimType": {
+            "default": "signal-overlap",
+            "title": "Claimtype",
+            "type": "string"
+          },
+          "fromAnswers": {
+            "$ref": "#/components/schemas/EvidenceSourceRef"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "positive",
+              "difference",
+              "practical"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "section": {
+            "enum": [
+              "sharedGround",
+              "alignedPerspectives",
+              "complementaryDynamics",
+              "practicalReadiness",
+              "differences"
+            ],
+            "title": "Section",
+            "type": "string"
+          },
+          "stage": {
+            "enum": [
+              "constraints",
+              "sharedGround",
+              "philosophicalAlignment",
+              "complementaryDynamics",
+              "practicalFit",
+              "confidence"
+            ],
+            "title": "Stage",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "stage",
+          "section",
+          "kind",
+          "claim",
+          "fromAnswers"
+        ],
+        "title": "EvidenceItem",
+        "type": "object"
+      },
+      "EvidenceSourceRef": {
+        "additionalProperties": false,
+        "properties": {
+          "anchorField": {
+            "title": "Anchorfield",
+            "type": "string"
+          },
+          "anchorQuote": {
+            "title": "Anchorquote",
+            "type": "string"
+          },
+          "anchorVisibility": {
+            "anyOf": [
+              {
+                "enum": [
+                  "matching_only",
+                  "quotable"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anchorvisibility"
+          },
+          "candidateField": {
+            "title": "Candidatefield",
+            "type": "string"
+          },
+          "candidateQuote": {
+            "title": "Candidatequote",
+            "type": "string"
+          },
+          "candidateVisibility": {
+            "anyOf": [
+              {
+                "enum": [
+                  "matching_only",
+                  "quotable"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidatevisibility"
+          }
+        },
+        "required": [
+          "anchorField",
+          "anchorQuote",
+          "candidateField",
+          "candidateQuote"
+        ],
+        "title": "EvidenceSourceRef",
+        "type": "object"
+      },
+      "FollowUpRequest": {
+        "additionalProperties": false,
+        "description": "Plain-language prompt returned to the Guide when answers contradict.",
+        "properties": {
+          "conflictingValues": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Conflictingvalues",
+            "type": "array"
+          },
+          "dimension": {
+            "enum": [
+              "coping",
+              "communication",
+              "conflict",
+              "orientation",
+              "reasoning",
+              "maturity"
+            ],
+            "title": "Dimension",
+            "type": "string"
+          },
+          "evidenceQuotes": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Evidencequotes",
+            "type": "array"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dimension",
+          "conflictingValues",
+          "evidenceQuotes",
+          "prompt"
+        ],
+        "title": "FollowUpRequest",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "engine": {
+            "default": "Python rule-based signal engine v1",
+            "title": "Engine",
+            "type": "string"
+          },
+          "similarityProvider": {
+            "title": "Similarityprovider",
+            "type": "string"
+          },
+          "spacyModel": {
+            "title": "Spacymodel",
+            "type": "string"
+          },
+          "status": {
+            "const": "ok",
+            "title": "Status",
+            "type": "string"
+          },
+          "warm": {
+            "default": true,
+            "title": "Warm",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "status",
+          "spacyModel",
+          "similarityProvider"
+        ],
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "MatchExplanationCard": {
+        "additionalProperties": false,
+        "properties": {
+          "alignedPerspectives": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceItem"
+            },
+            "title": "Alignedperspectives",
+            "type": "array"
+          },
+          "complementaryDynamics": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceItem"
+            },
+            "title": "Complementarydynamics",
+            "type": "array"
+          },
+          "conversationStarters": {
+            "items": {
+              "$ref": "#/components/schemas/ConversationStarterItem"
+            },
+            "title": "Conversationstarters",
+            "type": "array"
+          },
+          "differencesToNotice": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceItem"
+            },
+            "title": "Differencestonotice",
+            "type": "array"
+          },
+          "evidenceTierLabel": {
+            "enum": [
+              "Emerging",
+              "Solid",
+              "Strong"
+            ],
+            "title": "Evidencetierlabel",
+            "type": "string"
+          },
+          "headline": {
+            "title": "Headline",
+            "type": "string"
+          },
+          "leadArchetype": {
+            "enum": [
+              "shared_ground",
+              "complementary",
+              "practical"
+            ],
+            "title": "Leadarchetype",
+            "type": "string"
+          },
+          "practicalReadiness": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceItem"
+            },
+            "title": "Practicalreadiness",
+            "type": "array"
+          },
+          "sharedGround": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceItem"
+            },
+            "title": "Sharedground",
+            "type": "array"
+          },
+          "whyMightConnect": {
+            "title": "Whymightconnect",
+            "type": "string"
+          }
+        },
+        "required": [
+          "headline",
+          "whyMightConnect",
+          "leadArchetype",
+          "evidenceTierLabel",
+          "sharedGround",
+          "alignedPerspectives",
+          "complementaryDynamics",
+          "differencesToNotice",
+          "practicalReadiness",
+          "conversationStarters"
+        ],
+        "title": "MatchExplanationCard",
+        "type": "object"
+      },
+      "MatchRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "anchor": {
+            "$ref": "#/components/schemas/StudentProfile-Input"
+          },
+          "candidatePool": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/StudentProfile-Input"
+                },
+                "maxItems": 64,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidatepool"
+          },
+          "requestedMode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "friend",
+                  "study",
+                  "project",
+                  "conversation"
+                ],
+                "type": "string"
+              },
+              {
+                "const": "all",
+                "type": "string"
+              }
+            ],
+            "default": "all",
+            "title": "Requestedmode"
+          }
+        },
+        "required": [
+          "anchor"
+        ],
+        "title": "MatchRequest",
+        "type": "object"
+      },
+      "MatchResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "engineLabel": {
+            "default": "Python rule-based signal engine v1",
+            "title": "Enginelabel",
+            "type": "string"
+          },
+          "evaluatedCount": {
+            "minimum": 0.0,
+            "title": "Evaluatedcount",
+            "type": "integer"
+          },
+          "gentleNotice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gentlenotice"
+          },
+          "insufficientEvidence": {
+            "title": "Insufficientevidence",
+            "type": "boolean"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/PublicMatchResult"
+            },
+            "title": "Matches",
+            "type": "array"
+          },
+          "missingPrompts": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missingprompts",
+            "type": "array"
+          },
+          "userConfidenceTier": {
+            "enum": [
+              "Emerging",
+              "Solid",
+              "Strong"
+            ],
+            "title": "Userconfidencetier",
+            "type": "string"
+          }
+        },
+        "required": [
+          "insufficientEvidence",
+          "userConfidenceTier",
+          "missingPrompts",
+          "matches",
+          "evaluatedCount"
+        ],
+        "title": "MatchResponse",
+        "type": "object"
+      },
+      "MaturityMarkerSummary": {
+        "additionalProperties": false,
+        "description": "Observable behavioural maturity marker backed by verbatim quotes.",
+        "properties": {
+          "distinctAnswerIds": {
+            "minimum": 0.0,
+            "title": "Distinctanswerids",
+            "type": "integer"
+          },
+          "evidence": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Signal"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "marker": {
+            "enum": [
+              "perspective-taking",
+              "ownership",
+              "repair-after-conflict",
+              "boundary-setting",
+              "asking-for-help",
+              "tolerance-of-disagreement"
+            ],
+            "title": "Marker",
+            "type": "string"
+          },
+          "present": {
+            "title": "Present",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "marker",
+          "present",
+          "distinctAnswerIds"
+        ],
+        "title": "MaturityMarkerSummary",
+        "type": "object"
+      },
+      "MbtiAssessmentProfile": {
+        "additionalProperties": false,
+        "properties": {
+          "contextNotes": {
+            "items": {
+              "$ref": "#/components/schemas/MbtiContextNote"
+            },
+            "title": "Contextnotes",
+            "type": "array"
+          },
+          "dims": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/MbtiDimensionResult"
+            },
+            "propertyNames": {
+              "enum": [
+                "EI",
+                "SN",
+                "TF",
+                "JP"
+              ]
+            },
+            "title": "Dims",
+            "type": "object"
+          },
+          "disputed": {
+            "items": {
+              "enum": [
+                "EI",
+                "SN",
+                "TF",
+                "JP"
+              ],
+              "type": "string"
+            },
+            "title": "Disputed",
+            "type": "array"
+          },
+          "mode": {
+            "enum": [
+              "quick",
+              "full"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "softLetters": {
+            "title": "Softletters",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "dims",
+          "disputed",
+          "contextNotes",
+          "softLetters"
+        ],
+        "title": "MbtiAssessmentProfile",
+        "type": "object"
+      },
+      "MbtiContextNote": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "questionId": {
+            "title": "Questionid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "questionId",
+          "prompt",
+          "note"
+        ],
+        "title": "MbtiContextNote",
+        "type": "object"
+      },
+      "MbtiDimensionResult": {
+        "additionalProperties": false,
+        "properties": {
+          "clarity": {
+            "enum": [
+              "Slight",
+              "Moderate",
+              "Clear"
+            ],
+            "title": "Clarity",
+            "type": "string"
+          },
+          "lean": {
+            "title": "Lean",
+            "type": "number"
+          },
+          "pole": {
+            "enum": [
+              "E",
+              "I",
+              "S",
+              "N",
+              "T",
+              "F",
+              "J",
+              "P",
+              "X"
+            ],
+            "title": "Pole",
+            "type": "string"
+          },
+          "userDisputed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Userdisputed"
+          }
+        },
+        "required": [
+          "pole",
+          "lean",
+          "clarity"
+        ],
+        "title": "MbtiDimensionResult",
+        "type": "object"
+      },
+      "OrbSignature": {
+        "additionalProperties": false,
+        "properties": {
+          "coolHex": {
+            "title": "Coolhex",
+            "type": "string"
+          },
+          "energy": {
+            "title": "Energy",
+            "type": "number"
+          },
+          "facetedness": {
+            "title": "Facetedness",
+            "type": "number"
+          },
+          "warmHex": {
+            "title": "Warmhex",
+            "type": "string"
+          }
+        },
+        "required": [
+          "warmHex",
+          "coolHex",
+          "facetedness",
+          "energy"
+        ],
+        "title": "OrbSignature",
+        "type": "object"
+      },
+      "PublicMatchResult": {
+        "additionalProperties": false,
+        "description": "Score-free match entry exposed to the frontend (zero rank floats or scores).",
+        "properties": {
+          "candidate": {
+            "$ref": "#/components/schemas/StudentProfile-Output"
+          },
+          "card": {
+            "$ref": "#/components/schemas/MatchExplanationCard"
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/PublicStageDiagnostics"
+            },
+            "title": "Stages",
+            "type": "array"
+          }
+        },
+        "required": [
+          "candidate",
+          "card",
+          "stages"
+        ],
+        "title": "PublicMatchResult",
+        "type": "object"
+      },
+      "PublicStageDiagnostics": {
+        "additionalProperties": false,
+        "description": "Score-free public view of a single matching stage.",
+        "properties": {
+          "band": {
+            "enum": [
+              "strong",
+              "moderate",
+              "weak",
+              "insufficient"
+            ],
+            "title": "Band",
+            "type": "string"
+          },
+          "dotLevel": {
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "title": "Dotlevel",
+            "type": "integer"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceItem"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "evidenceCount": {
+            "minimum": 0.0,
+            "title": "Evidencecount",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "stage": {
+            "enum": [
+              "constraints",
+              "sharedGround",
+              "philosophicalAlignment",
+              "complementaryDynamics",
+              "practicalFit",
+              "confidence"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "Passed",
+              "Filtered",
+              "Strong",
+              "Solid",
+              "Emerging",
+              "Not enough evidence"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stage",
+          "label",
+          "status",
+          "band",
+          "dotLevel",
+          "summary",
+          "evidenceCount",
+          "evidence"
+        ],
+        "title": "PublicStageDiagnostics",
+        "type": "object"
+      },
+      "ScenarioAnswerInput": {
+        "additionalProperties": false,
+        "description": "Answer to one structured situational-judgment scenario.",
+        "properties": {
+          "optionId": {
+            "enum": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "title": "Optionid",
+            "type": "string"
+          },
+          "scenarioId": {
+            "title": "Scenarioid",
+            "type": "string"
+          },
+          "whyText": {
+            "anyOf": [
+              {
+                "maxLength": 1500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whytext"
+          }
+        },
+        "required": [
+          "scenarioId",
+          "optionId"
+        ],
+        "title": "ScenarioAnswerInput",
+        "type": "object"
+      },
+      "Signal": {
+        "additionalProperties": false,
+        "description": "Single extracted or mapped signal grounded by verbatim text offsets.",
+        "properties": {
+          "answerId": {
+            "title": "Answerid",
+            "type": "string"
+          },
+          "contextDependent": {
+            "default": false,
+            "title": "Contextdependent",
+            "type": "boolean"
+          },
+          "dimension": {
+            "enum": [
+              "coping",
+              "communication",
+              "conflict",
+              "orientation",
+              "reasoning",
+              "maturity"
+            ],
+            "title": "Dimension",
+            "type": "string"
+          },
+          "end": {
+            "minimum": 0.0,
+            "title": "End",
+            "type": "integer"
+          },
+          "present": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Present"
+          },
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          },
+          "ruleId": {
+            "title": "Ruleid",
+            "type": "string"
+          },
+          "source": {
+            "default": "text",
+            "enum": [
+              "scenario",
+              "text",
+              "mbti-prior"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "start": {
+            "minimum": 0.0,
+            "title": "Start",
+            "type": "integer"
+          },
+          "strength": {
+            "enum": [
+              "weak",
+              "moderate",
+              "strong"
+            ],
+            "title": "Strength",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "enum": [
+                  "alone-first",
+                  "talk-it-through",
+                  "action-first",
+                  "distraction",
+                  "planning",
+                  "seeks-support-later"
+                ],
+                "type": "string"
+              },
+              {
+                "enum": [
+                  "direct",
+                  "gentle",
+                  "detailed",
+                  "brief",
+                  "written-first",
+                  "in-person-first"
+                ],
+                "type": "string"
+              },
+              {
+                "enum": [
+                  "confront-early",
+                  "cool-off-then-talk",
+                  "avoid",
+                  "mediate",
+                  "compromise"
+                ],
+                "type": "string"
+              },
+              {
+                "enum": [
+                  "planning",
+                  "adapting",
+                  "mixed"
+                ],
+                "type": "string"
+              },
+              {
+                "enum": [
+                  "fairness",
+                  "harmony",
+                  "efficiency",
+                  "autonomy",
+                  "loyalty",
+                  "growth",
+                  "security",
+                  "honesty",
+                  "curiosity",
+                  "duty",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "enum": [
+                  "perspective-taking",
+                  "ownership",
+                  "repair-after-conflict",
+                  "boundary-setting",
+                  "asking-for-help",
+                  "tolerance-of-disagreement"
+                ],
+                "type": "string"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "dimension",
+          "value",
+          "strength",
+          "quote",
+          "start",
+          "end",
+          "ruleId",
+          "answerId"
+        ],
+        "title": "Signal",
+        "type": "object"
+      },
+      "SignalOverride": {
+        "additionalProperties": false,
+        "description": "User-confirmed resolution that wins over contradictory inferred signals.",
+        "properties": {
+          "confirmedValue": {
+            "anyOf": [
+              {
+                "enum": [
+                  "alone-first",
+                  "talk-it-through",
+                  "action-first",
+                  "distraction",
+                  "planning",
+                  "seeks-support-later"
+                ],
+                "type": "string"
+              },
+              {
+                "enum": [
+                  "direct",
+                  "gentle",
+                  "detailed",
+                  "brief",
+                  "written-first",
+                  "in-person-first"
+                ],
+                "type": "string"
+              },
+              {
+                "enum": [
+                  "confront-early",
+                  "cool-off-then-talk",
+                  "avoid",
+                  "mediate",
+                  "compromise"
+                ],
+                "type": "string"
+              },
+              {
+                "enum": [
+                  "planning",
+                  "adapting",
+                  "mixed"
+                ],
+                "type": "string"
+              },
+              {
+                "enum": [
+                  "fairness",
+                  "harmony",
+                  "efficiency",
+                  "autonomy",
+                  "loyalty",
+                  "growth",
+                  "security",
+                  "honesty",
+                  "curiosity",
+                  "duty",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "enum": [
+                  "perspective-taking",
+                  "ownership",
+                  "repair-after-conflict",
+                  "boundary-setting",
+                  "asking-for-help",
+                  "tolerance-of-disagreement"
+                ],
+                "type": "string"
+              }
+            ],
+            "title": "Confirmedvalue"
+          },
+          "dimension": {
+            "enum": [
+              "coping",
+              "communication",
+              "conflict",
+              "orientation",
+              "reasoning",
+              "maturity"
+            ],
+            "title": "Dimension",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 400,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "dimension",
+          "confirmedValue"
+        ],
+        "title": "SignalOverride",
+        "type": "object"
+      },
+      "StudentInsight": {
+        "additionalProperties": false,
+        "properties": {
+          "edited": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edited"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "interpretation": {
+            "title": "Interpretation",
+            "type": "string"
+          },
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          },
+          "theme": {
+            "enum": [
+              "Values",
+              "Communication",
+              "Under stress",
+              "Disagreement",
+              "Goals",
+              "Growth",
+              "What I want from connections"
+            ],
+            "title": "Theme",
+            "type": "string"
+          },
+          "userConfirmed": {
+            "title": "Userconfirmed",
+            "type": "boolean"
+          },
+          "visibility": {
+            "enum": [
+              "matching_only",
+              "quotable"
+            ],
+            "title": "Visibility",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "theme",
+          "interpretation",
+          "quote",
+          "userConfirmed",
+          "visibility"
+        ],
+        "title": "StudentInsight",
+        "type": "object"
+      },
+      "StudentProfile-Input": {
+        "additionalProperties": false,
+        "description": "Sanitized campus profile schema: intentionally excludes gender and photo fields.",
+        "properties": {
+          "answeredCount": {
+            "minimum": 0.0,
+            "title": "Answeredcount",
+            "type": "integer"
+          },
+          "availabilityWindows": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Availabilitywindows",
+            "type": "array"
+          },
+          "communicationStyle": {
+            "title": "Communicationstyle",
+            "type": "string"
+          },
+          "conflictStyle": {
+            "title": "Conflictstyle",
+            "type": "string"
+          },
+          "copingStyle": {
+            "title": "Copingstyle",
+            "type": "string"
+          },
+          "depth": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Depth"
+          },
+          "displayName": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Displayname",
+            "type": "string"
+          },
+          "email": {
+            "maxLength": 180,
+            "title": "Email",
+            "type": "string"
+          },
+          "goals": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Goals",
+            "type": "array"
+          },
+          "growthAreas": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Growthareas",
+            "type": "array"
+          },
+          "guideHighlights": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guidehighlights"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "insights": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/StudentInsight"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Insights"
+          },
+          "interests": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Interests",
+            "type": "array"
+          },
+          "isLoginPersona": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Isloginpersona"
+          },
+          "lifeStory": {
+            "title": "Lifestory",
+            "type": "string"
+          },
+          "lookingFor": {
+            "items": {
+              "enum": [
+                "friend",
+                "study",
+                "project",
+                "conversation"
+              ],
+              "type": "string"
+            },
+            "title": "Lookingfor",
+            "type": "array"
+          },
+          "mbti": {
+            "maxLength": 8,
+            "title": "Mbti",
+            "type": "string"
+          },
+          "mbtiProfile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MbtiAssessmentProfile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "orbSignature": {
+            "$ref": "#/components/schemas/OrbSignature"
+          },
+          "personaTagline": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Personatagline"
+          },
+          "program": {
+            "maxLength": 140,
+            "title": "Program",
+            "type": "string"
+          },
+          "scenarioAnswers": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ScenarioAnswerInput"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenarioanswers"
+          },
+          "stances": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/StudentStance"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stances"
+          },
+          "strengths": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Strengths",
+            "type": "array"
+          },
+          "university": {
+            "default": "Horizon Demo University",
+            "title": "University",
+            "type": "string"
+          },
+          "values": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Values",
+            "type": "array"
+          },
+          "year": {
+            "maxLength": 40,
+            "title": "Year",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "displayName",
+          "email",
+          "program",
+          "year",
+          "mbti",
+          "interests",
+          "goals",
+          "values",
+          "communicationStyle",
+          "copingStyle",
+          "conflictStyle",
+          "strengths",
+          "growthAreas",
+          "lookingFor",
+          "lifeStory",
+          "answeredCount",
+          "availabilityWindows",
+          "orbSignature"
+        ],
+        "title": "StudentProfile",
+        "type": "object"
+      },
+      "StudentProfile-Output": {
+        "additionalProperties": false,
+        "description": "Sanitized campus profile schema: intentionally excludes gender and photo fields.",
+        "properties": {
+          "answeredCount": {
+            "minimum": 0.0,
+            "title": "Answeredcount",
+            "type": "integer"
+          },
+          "availabilityWindows": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Availabilitywindows",
+            "type": "array"
+          },
+          "communicationStyle": {
+            "title": "Communicationstyle",
+            "type": "string"
+          },
+          "conflictStyle": {
+            "title": "Conflictstyle",
+            "type": "string"
+          },
+          "copingStyle": {
+            "title": "Copingstyle",
+            "type": "string"
+          },
+          "depth": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Depth"
+          },
+          "displayName": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Displayname",
+            "type": "string"
+          },
+          "email": {
+            "maxLength": 180,
+            "title": "Email",
+            "type": "string"
+          },
+          "goals": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Goals",
+            "type": "array"
+          },
+          "growthAreas": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Growthareas",
+            "type": "array"
+          },
+          "guideHighlights": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guidehighlights"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "insights": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/StudentInsight"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Insights"
+          },
+          "interests": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Interests",
+            "type": "array"
+          },
+          "isLoginPersona": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Isloginpersona"
+          },
+          "lifeStory": {
+            "title": "Lifestory",
+            "type": "string"
+          },
+          "lookingFor": {
+            "items": {
+              "enum": [
+                "friend",
+                "study",
+                "project",
+                "conversation"
+              ],
+              "type": "string"
+            },
+            "title": "Lookingfor",
+            "type": "array"
+          },
+          "mbti": {
+            "maxLength": 8,
+            "title": "Mbti",
+            "type": "string"
+          },
+          "mbtiProfile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MbtiAssessmentProfile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "orbSignature": {
+            "$ref": "#/components/schemas/OrbSignature"
+          },
+          "personaTagline": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Personatagline"
+          },
+          "program": {
+            "maxLength": 140,
+            "title": "Program",
+            "type": "string"
+          },
+          "scenarioAnswers": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ScenarioAnswerInput"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenarioanswers"
+          },
+          "stances": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/StudentStance"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stances"
+          },
+          "strengths": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Strengths",
+            "type": "array"
+          },
+          "university": {
+            "default": "Horizon Demo University",
+            "title": "University",
+            "type": "string"
+          },
+          "values": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Values",
+            "type": "array"
+          },
+          "year": {
+            "maxLength": 40,
+            "title": "Year",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "displayName",
+          "email",
+          "program",
+          "year",
+          "mbti",
+          "interests",
+          "goals",
+          "values",
+          "communicationStyle",
+          "copingStyle",
+          "conflictStyle",
+          "strengths",
+          "growthAreas",
+          "lookingFor",
+          "lifeStory",
+          "answeredCount",
+          "availabilityWindows",
+          "orbSignature"
+        ],
+        "title": "StudentProfile",
+        "type": "object"
+      },
+      "StudentStance": {
+        "additionalProperties": false,
+        "properties": {
+          "position": {
+            "enum": [
+              "agree",
+              "disagree",
+              "mixed"
+            ],
+            "title": "Position",
+            "type": "string"
+          },
+          "reasoning": {
+            "title": "Reasoning",
+            "type": "string"
+          },
+          "statement": {
+            "title": "Statement",
+            "type": "string"
+          },
+          "statementId": {
+            "title": "Statementid",
+            "type": "string"
+          },
+          "visibility": {
+            "enum": [
+              "matching_only",
+              "quotable"
+            ],
+            "title": "Visibility",
+            "type": "string"
+          }
+        },
+        "required": [
+          "statementId",
+          "statement",
+          "position",
+          "reasoning",
+          "visibility"
+        ],
+        "title": "StudentStance",
+        "type": "object"
+      },
+      "TextAnswerInput": {
+        "additionalProperties": false,
+        "properties": {
+          "answerId": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Answerid",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 1500,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "answerId",
+          "text"
+        ],
+        "title": "TextAnswerInput",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "WhatIfDiffItem": {
+        "additionalProperties": false,
+        "properties": {
+          "candidateId": {
+            "title": "Candidateid",
+            "type": "string"
+          },
+          "displayName": {
+            "title": "Displayname",
+            "type": "string"
+          },
+          "evidenceRef": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceSourceRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "movement": {
+            "enum": [
+              "moved_up",
+              "moved_down",
+              "entered_top3",
+              "left_top3",
+              "unchanged"
+            ],
+            "title": "Movement",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "candidateId",
+          "displayName",
+          "movement",
+          "reason"
+        ],
+        "title": "WhatIfDiffItem",
+        "type": "object"
+      },
+      "WhatIfModifications": {
+        "additionalProperties": false,
+        "properties": {
+          "clearStressCommInsights": {
+            "default": false,
+            "title": "Clearstresscomminsights",
+            "type": "boolean"
+          },
+          "communicationStyle": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Communicationstyle"
+          },
+          "conflictStyle": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conflictstyle"
+          },
+          "copingStyle": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Copingstyle"
+          },
+          "goals": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 12,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goals"
+          },
+          "lookingFor": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "friend",
+                    "study",
+                    "project",
+                    "conversation"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lookingfor"
+          },
+          "scenarioAnswers": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ScenarioAnswerInput"
+                },
+                "maxItems": 24,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenarioanswers"
+          }
+        },
+        "title": "WhatIfModifications",
+        "type": "object"
+      },
+      "WhatIfRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "anchor": {
+            "$ref": "#/components/schemas/StudentProfile-Input"
+          },
+          "candidatePool": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/StudentProfile-Input"
+                },
+                "maxItems": 64,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidatepool"
+          },
+          "modifications": {
+            "$ref": "#/components/schemas/WhatIfModifications"
+          },
+          "requestedMode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "friend",
+                  "study",
+                  "project",
+                  "conversation"
+                ],
+                "type": "string"
+              },
+              {
+                "const": "all",
+                "type": "string"
+              }
+            ],
+            "default": "all",
+            "title": "Requestedmode"
+          }
+        },
+        "required": [
+          "anchor",
+          "modifications"
+        ],
+        "title": "WhatIfRequest",
+        "type": "object"
+      },
+      "WhatIfResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "diffs": {
+            "items": {
+              "$ref": "#/components/schemas/WhatIfDiffItem"
+            },
+            "title": "Diffs",
+            "type": "array"
+          },
+          "engineLabel": {
+            "default": "Python rule-based signal engine v1",
+            "title": "Enginelabel",
+            "type": "string"
+          },
+          "result": {
+            "$ref": "#/components/schemas/MatchResponse"
+          }
+        },
+        "required": [
+          "result",
+          "diffs"
+        ],
+        "title": "WhatIfResponse",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Privacy-first, deterministic signal extraction and 6-stage compatibility engine. In-memory only; zero numeric scores exposed to student UIs.",
+    "title": "HORIZON Compatibility Engine API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "get_health_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Health",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/v1/analyze": {
+      "post": {
+        "operationId": "post_analyze_v1_analyze_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyzeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyzeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Analyze",
+        "tags": [
+          "analyze"
+        ]
+      }
+    },
+    "/v1/demo/personas": {
+      "get": {
+        "operationId": "get_demo_personas_v1_demo_personas_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoPersonasResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Demo Personas",
+        "tags": [
+          "demo"
+        ]
+      }
+    },
+    "/v1/match": {
+      "post": {
+        "operationId": "post_match_v1_match_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Match",
+        "tags": [
+          "match"
+        ]
+      }
+    },
+    "/v1/whatif": {
+      "post": {
+        "operationId": "post_whatif_v1_whatif_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WhatIfRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatIfResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Whatif",
+        "tags": [
+          "whatif"
+        ]
+      }
+    }
+  }
+}

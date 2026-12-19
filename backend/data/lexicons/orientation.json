@@ -1,0 +1,47 @@
+[
+  {
+    "id": "orient:mixed:01",
+    "signal": "mixed",
+    "weight": "normal",
+    "lang": "en",
+    "tokenPatterns": [
+      [{"LOWER": {"IN": ["firm", "strict"]}}, {"LOWER": {"IN": ["milestones", "sprints", "hours"]}}, {"OP": "*"}, {"LOWER": {"IN": ["unscheduled", "unplanned"]}}]
+    ],
+    "phrases": [
+      "firm milestones, while with friends i intentionally leave saturdays unscheduled",
+      "plan strict sprints for labs while keeping club meetups unplanned"
+    ]
+  },
+  {
+    "id": "orient:planning:01",
+    "signal": "planning",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "schedule my whole study block",
+      "schedule my study block",
+      "block our study hours",
+      "a planner",
+      "planned every minute",
+      "planned every hour"
+    ]
+  },
+  {
+    "id": "orient:adapting:01",
+    "signal": "adapting",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "adapt as days unfold",
+      "adapt spontaneously",
+      "seeing where the afternoon takes us",
+      "pivoting our hypothesis mid-stream",
+      "keep things flexible",
+      "keep plans flexible"
+    ],
+    "tokenPatterns": [
+      [{"LEMMA": "pivot"}, {"OP": "*"}, {"LOWER": "mid-stream"}],
+      [{"LEMMA": "adapt"}, {"LOWER": {"IN": ["spontaneously", "dynamically"]}}]
+    ]
+  }
+]

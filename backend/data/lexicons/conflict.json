@@ -1,0 +1,89 @@
+[
+  {
+    "id": "conflict:confront-early:01",
+    "signal": "confront-early",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "bring it up early",
+      "prefer naming it early",
+      "name it early",
+      "raise issues calmly as soon as they start",
+      "name a misunderstanding ten minutes after class",
+      "bring up crossed wires right away"
+    ],
+    "tokenPatterns": [
+      [{"LEMMA": {"IN": ["bring", "name", "raise"]}}, {"LOWER": {"IN": ["it", "issues", "a"]}}, {"OP": "*"}, {"LOWER": "early"}]
+    ]
+  },
+  {
+    "id": "conflict:cool-off-then-talk:01",
+    "signal": "cool-off-then-talk",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "cool off, then talk it out",
+      "cool off then talk",
+      "cool down, talk tomorrow",
+      "cool down overnight",
+      "sleep on a tense text message once and revisit it tomorrow",
+      "revisit it tomorrow",
+      "take a breather before talking",
+      "cool off first then text them"
+    ],
+    "tokenPatterns": [
+      [{"LEMMA": "cool"}, {"LOWER": {"IN": ["off", "down"]}}, {"OP": "*"}, {"LEMMA": {"IN": ["talk", "text", "revisit", "reconvene"]}}]
+    ]
+  },
+  {
+    "id": "conflict:cool-off-then-talk:02",
+    "signal": "cool-off-then-talk",
+    "weight": "normal",
+    "lang": "en",
+    "exemptFromNegation": true,
+    "phrases": [
+      "without cooling down first"
+    ]
+  },
+  {
+    "id": "conflict:avoid:01",
+    "signal": "avoid",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "avoid bringing it up",
+      "avoid conflict",
+      "avoid arguments",
+      "stay silent and hope everyone moves on",
+      "stay quiet at first",
+      "step back",
+      "pull back"
+    ]
+  },
+  {
+    "id": "conflict:mediate:01",
+    "signal": "mediate",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "translate both concerns",
+      "bridge both aims",
+      "bridge both sides",
+      "summarize both sides",
+      "translate worries"
+    ]
+  },
+  {
+    "id": "conflict:compromise:01",
+    "signal": "compromise",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "compromise",
+      "splitting the difference",
+      "split the difference",
+      "find middle ground",
+      "trade concessions"
+    ]
+  }
+]

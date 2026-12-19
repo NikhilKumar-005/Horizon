@@ -1,0 +1,527 @@
+{
+  "version": "1.0.0",
+  "scenarios": [
+    {
+      "id": "sc-01",
+      "topic": "coping-under-stress",
+      "title": "After a rough exam",
+      "prompt": "You walk out of an exam knowing a key section went sideways, and your friends are already trading answers outside the hall. What feels closest to your real instinct?",
+      "optionalWhyPrompt": "Optional: what usually helps (or makes it worse) right after pressure hits?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Slip out quietly with headphones for a solo walk until my head settles.",
+          "signalMap": {
+            "primary": { "dimension": "coping", "value": "alone-first" },
+            "rationale": "Chooses quiet solo recovery before interacting with peers after stress."
+          }
+        },
+        {
+          "id": "b",
+          "label": "Grab coffee with one trusted friend right away and talk the frustration out.",
+          "signalMap": {
+            "primary": { "dimension": "coping", "value": "talk-it-through" },
+            "secondary": { "dimension": "communication", "value": "in-person-first" },
+            "rationale": "Processes acute frustration immediately by speaking with a trusted friend."
+          }
+        },
+        {
+          "id": "c",
+          "label": "Switch straight to my next assignment or tidy my desk so I regain momentum.",
+          "signalMap": {
+            "primary": { "dimension": "coping", "value": "action-first" },
+            "rationale": "Restores equilibrium through immediate concrete action."
+          }
+        },
+        {
+          "id": "d",
+          "label": "Shut my notes for the evening and spend an hour at sports, music, or cooking.",
+          "signalMap": {
+            "primary": { "dimension": "coping", "value": "distraction" },
+            "rationale": "Shifts into an unrelated restorative activity before revisiting."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sc-02",
+      "topic": "coping-under-stress",
+      "title": "Three deadlines in forty-eight hours",
+      "prompt": "Midterm week piles up three competing deliverables into two days and sleep starts slipping. How do you usually steady yourself?",
+      "optionalWhyPrompt": "Optional: why does that response work for you on stacked weeks?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Map everything onto an hour-by-hour checklist before touching any single file.",
+          "signalMap": {
+            "primary": { "dimension": "coping", "value": "planning" },
+            "secondary": { "dimension": "orientation", "value": "planning" },
+            "rationale": "Uses explicit sequencing and checklists to lower cognitive load."
+          }
+        },
+        {
+          "id": "b",
+          "label": "Deal with the loudest piece alone tonight, then reach out to a friend tomorrow afternoon.",
+          "signalMap": {
+            "primary": { "dimension": "coping", "value": "seeks-support-later" },
+            "secondary": { "dimension": "coping", "value": "alone-first" },
+            "rationale": "Handles initial impact independently and welcomes support later."
+          }
+        },
+        {
+          "id": "c",
+          "label": "Start shipping the easiest small deliverable in fifteen minutes to break the freeze.",
+          "signalMap": {
+            "primary": { "dimension": "coping", "value": "action-first" },
+            "rationale": "Breaks paralysis by completing an immediate tangible piece."
+          }
+        },
+        {
+          "id": "d",
+          "label": "Call someone close while organizing my desk so I do not carry the weight silently.",
+          "signalMap": {
+            "primary": { "dimension": "coping", "value": "talk-it-through" },
+            "secondary": { "dimension": "maturity", "value": "asking-for-help" },
+            "rationale": "Shares pressure aloud rather than isolating during peak load."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sc-03",
+      "topic": "communication-hard-moments",
+      "title": "Carrying disappointing news",
+      "prompt": "You have to tell a close teammate that a shared pitch or prototype missed the shortlist. How would you rather open that conversation?",
+      "optionalWhyPrompt": "Optional: what makes hard news feel respectful rather than cold or overwhelming?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Meet face to face after studio or grab coffee so neither of us misreads tone.",
+          "signalMap": {
+            "primary": { "dimension": "communication", "value": "in-person-first" },
+            "rationale": "Prefers live voice and presence when delivering sensitive setbacks."
+          }
+        },
+        {
+          "id": "b",
+          "label": "Send a thoughtful written note first so they can absorb it privately before we talk.",
+          "signalMap": {
+            "primary": { "dimension": "communication", "value": "written-first" },
+            "rationale": "Gives recipient private breathing room via written note first."
+          }
+        },
+        {
+          "id": "c",
+          "label": "Lead cleanly with the outcome in the first sentence, then share what we learned.",
+          "signalMap": {
+            "primary": { "dimension": "communication", "value": "direct" },
+            "secondary": { "dimension": "reasoning", "value": "honesty" },
+            "rationale": "States outcome cleanly upfront before unpacking next steps."
+          }
+        },
+        {
+          "id": "d",
+          "label": "Open warmly with appreciation for their effort before easing into the outcome.",
+          "signalMap": {
+            "primary": { "dimension": "communication", "value": "gentle" },
+            "secondary": { "dimension": "reasoning", "value": "harmony" },
+            "rationale": "Cushions hard outcomes with affirmation and warm pacing."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sc-04",
+      "topic": "communication-hard-moments",
+      "title": "When a teammate goes quiet",
+      "prompt": "You suspect someone in your study pair is stressed and falling behind on their section. What style of update helps you most when roles are reversed?",
+      "optionalWhyPrompt": "Optional: how much context is helpful vs tiring when someone checks in on you?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Three brief lines naming the blocker and when they will pick it up again.",
+          "signalMap": {
+            "primary": { "dimension": "communication", "value": "brief" },
+            "rationale": "Prefers concise updates focused strictly on blockers and timing."
+          }
+        },
+        {
+          "id": "b",
+          "label": "Full context on what happened, what they tried, and what feels tangled.",
+          "signalMap": {
+            "primary": { "dimension": "communication", "value": "detailed" },
+            "rationale": "Wants complete reasoning context to understand real bottlenecks."
+          }
+        },
+        {
+          "id": "c",
+          "label": "A plain, no-sugarcoating head-start so we can adjust early without guessing.",
+          "signalMap": {
+            "primary": { "dimension": "communication", "value": "direct" },
+            "secondary": { "dimension": "conflict", "value": "confront-early" },
+            "rationale": "Values candid early warning over polite hesitation."
+          }
+        },
+        {
+          "id": "d",
+          "label": "A gentle check-in inviting a five-minute voice chat whenever they are ready.",
+          "signalMap": {
+            "primary": { "dimension": "communication", "value": "gentle" },
+            "secondary": { "dimension": "communication", "value": "in-person-first" },
+            "rationale": "Offers low-pressure room for a live check-in around bandwidth."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sc-05",
+      "topic": "conflict-approach",
+      "title": "Friction in the group chat",
+      "prompt": "Two messages in your club chat turn sharp late at night over credit for a poster design. What is your genuine move?",
+      "optionalWhyPrompt": "Optional: what usually decides whether you step in early or wait?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Ask everyone to pause until tomorrow afternoon, then clear it up calmly with fresh heads.",
+          "signalMap": {
+            "primary": { "dimension": "conflict", "value": "cool-off-then-talk" },
+            "rationale": "Introduces a cooling window before resolving friction."
+          }
+        },
+        {
+          "id": "b",
+          "label": "Suggest hopping on a quick ten-minute call right away so resentment does not linger overnight.",
+          "signalMap": {
+            "primary": { "dimension": "conflict", "value": "confront-early" },
+            "secondary": { "dimension": "communication", "value": "in-person-first" },
+            "rationale": "Addresses friction promptly before rumination compounds."
+          }
+        },
+        {
+          "id": "c",
+          "label": "Message each side briefly to translate what the other person actually seemed worried about.",
+          "signalMap": {
+            "primary": { "dimension": "conflict", "value": "mediate" },
+            "secondary": { "dimension": "maturity", "value": "perspective-taking" },
+            "rationale": "Translates worries across sides to lower tension."
+          }
+        },
+        {
+          "id": "d",
+          "label": "Hold back for a day and see if the irritation settles once the event passes.",
+          "signalMap": {
+            "primary": { "dimension": "conflict", "value": "avoid" },
+            "rationale": "Steps back from escalation hoping minor friction passes."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sc-06",
+      "topic": "conflict-approach",
+      "title": "Deadlock on project direction",
+      "prompt": "You and a research partner disagree strongly on whether to chase a safer analysis or a risky novel framing with four days left.",
+      "optionalWhyPrompt": "Optional: what feels fair when two people disagree near a deadline?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Propose trading concessions right now—safer core results plus one compact exploratory appendix.",
+          "signalMap": {
+            "primary": { "dimension": "conflict", "value": "compromise" },
+            "secondary": { "dimension": "reasoning", "value": "efficiency" },
+            "rationale": "Trades scope concessions to break stalemate and ship."
+          }
+        },
+        {
+          "id": "b",
+          "label": "Sit down and compare every assumption openly until the stronger reasoning stands clear.",
+          "signalMap": {
+            "primary": { "dimension": "conflict", "value": "confront-early" },
+            "secondary": { "dimension": "reasoning", "value": "honesty" },
+            "rationale": "Brings competing assumptions into direct discussion."
+          }
+        },
+        {
+          "id": "c",
+          "label": "Ask what outcome each of us is protecting so we design a path both can sign off on.",
+          "signalMap": {
+            "primary": { "dimension": "conflict", "value": "mediate" },
+            "secondary": { "dimension": "maturity", "value": "perspective-taking" },
+            "rationale": "Surfaces underlying goals to align on a shared route."
+          }
+        },
+        {
+          "id": "d",
+          "label": "Give their angle space today rather than burning half the sprint debating.",
+          "signalMap": {
+            "primary": { "dimension": "conflict", "value": "avoid" },
+            "secondary": { "dimension": "reasoning", "value": "harmony" },
+            "rationale": "Yields preference temporarily to avoid burning deadline energy."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sc-07",
+      "topic": "planning-vs-adapting",
+      "title": "Saturday field trip or hackathon",
+      "prompt": "Your small group is heading out for a full-day inter-college workshop and evening city explore. How do you prefer the day structured?",
+      "optionalWhyPrompt": "Optional: where do you like firm plans vs open room?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Sketch train timings, workshop slots, and a dinner spot the night before.",
+          "signalMap": {
+            "primary": { "dimension": "orientation", "value": "planning" },
+            "rationale": "Prefers logistics and schedule blocks settled ahead of time."
+          }
+        },
+        {
+          "id": "b",
+          "label": "Lock only the first train and leave the rest open to energy and weather.",
+          "signalMap": {
+            "primary": { "dimension": "orientation", "value": "adapting" },
+            "rationale": "Anchors only essentials so the day stays fluid."
+          }
+        },
+        {
+          "id": "c",
+          "label": "Keep workshop hours scheduled strictly, then treat the evening completely unplanned.",
+          "signalMap": {
+            "primary": { "dimension": "orientation", "value": "mixed" },
+            "rationale": "Applies firm planning to anchors and flexibility afterward."
+          }
+        },
+        {
+          "id": "d",
+          "label": "Wait to decide food and detours until we see who clicks and how tired we feel.",
+          "signalMap": {
+            "primary": { "dimension": "orientation", "value": "adapting" },
+            "rationale": "Responds dynamically to energy rather than fixed itineraries."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sc-08",
+      "topic": "planning-vs-adapting",
+      "title": "Scope shifts mid-semester",
+      "prompt": "Halfway through a term design build, your advisor suggests pivoting to a cleaner problem that invalidates two weeks of notes.",
+      "optionalWhyPrompt": "Optional: how do sudden pivots usually land for you?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Excited—rework the board tonight and chase the sharper question while ideas are fresh.",
+          "signalMap": {
+            "primary": { "dimension": "orientation", "value": "adapting" },
+            "secondary": { "dimension": "reasoning", "value": "curiosity" },
+            "rationale": "Energized by pivoting quickly toward a stronger question."
+          }
+        },
+        {
+          "id": "b",
+          "label": "Pause to rebuild milestones and task dependencies before retiring the old scope.",
+          "signalMap": {
+            "primary": { "dimension": "orientation", "value": "planning" },
+            "secondary": { "dimension": "reasoning", "value": "security" },
+            "rationale": "Rebuilds milestone dependencies carefully before pivoting."
+          }
+        },
+        {
+          "id": "c",
+          "label": "Preserve a firm submission buffer while keeping daily experiments flexible inside it.",
+          "signalMap": {
+            "primary": { "dimension": "orientation", "value": "mixed" },
+            "rationale": "Pairs a firm deadline guardrail with flexible iteration."
+          }
+        },
+        {
+          "id": "d",
+          "label": "Test one rough prototype in the new direction for forty-eight hours before locking a schedule.",
+          "signalMap": {
+            "primary": { "dimension": "orientation", "value": "adapting" },
+            "secondary": { "dimension": "coping", "value": "action-first" },
+            "rationale": "Tests new direction via quick prototype before rigid scheduling."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sc-09",
+      "topic": "decision-basis",
+      "title": "Choosing between two real pulls",
+      "prompt": "Your close roommate asks for last-minute help preparing a make-or-break presentation on the same evening your lab team scheduled its only rehearsal.",
+      "optionalWhyPrompt": "Optional: which principle tipped your choice when both pulls were real?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Honor the lab rehearsal—everyone blocked that hour based on your earlier word.",
+          "signalMap": {
+            "primary": { "dimension": "reasoning", "value": "duty" },
+            "rationale": "Prioritizes standing group commitment and reliability."
+          }
+        },
+        {
+          "id": "b",
+          "label": "Stand by your roommate—a personal loyalty crisis outweighs a routine practice run.",
+          "signalMap": {
+            "primary": { "dimension": "reasoning", "value": "loyalty" },
+            "rationale": "Prioritizes loyalty to a close peer facing acute need."
+          }
+        },
+        {
+          "id": "c",
+          "label": "Check which group actually lacks backup so total team time and risk stay balanced.",
+          "signalMap": {
+            "primary": { "dimension": "reasoning", "value": "efficiency" },
+            "rationale": "Weighs net slack and backup capacity before allocating effort."
+          }
+        },
+        {
+          "id": "d",
+          "label": "Tell both sides transparently what you can offer rather than quietly overpromising one.",
+          "signalMap": {
+            "primary": { "dimension": "reasoning", "value": "honesty" },
+            "secondary": { "dimension": "maturity", "value": "boundary-setting" },
+            "rationale": "Sets honest expectations around limits instead of silent overcommitment."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sc-10",
+      "topic": "feedback-style",
+      "title": "Reviewing a first draft",
+      "prompt": "You finished an early essay or code module at midnight and ask a peer to look it over before morning section. What kind of feedback helps most?",
+      "optionalWhyPrompt": "Optional: what kind of critique shuts you down vs sparks revision?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Blunt inline marks pointing straight at weak logic so nothing wastes time tomorrow.",
+          "signalMap": {
+            "primary": { "dimension": "communication", "value": "direct" },
+            "secondary": { "dimension": "reasoning", "value": "efficiency" },
+            "rationale": "Wants unpadded critique targeting logic gaps immediately."
+          }
+        },
+        {
+          "id": "b",
+          "label": "Encouraging framing first on what holds together, then gentle pointers on what to revise.",
+          "signalMap": {
+            "primary": { "dimension": "communication", "value": "gentle" },
+            "secondary": { "dimension": "reasoning", "value": "growth" },
+            "rationale": "Absorbs revision pointers best when anchored warmly."
+          }
+        },
+        {
+          "id": "c",
+          "label": "Paragraph-level comments explaining why a reader might stumble on each transition.",
+          "signalMap": {
+            "primary": { "dimension": "communication", "value": "detailed" },
+            "rationale": "Needs thorough explanatory context over terse bullets."
+          }
+        },
+        {
+          "id": "d",
+          "label": "Written notes I can read alone first with coffee instead of an on-the-spot call.",
+          "signalMap": {
+            "primary": { "dimension": "communication", "value": "written-first" },
+            "secondary": { "dimension": "coping", "value": "alone-first" },
+            "rationale": "Processes written critique privately before live discussion."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sc-11",
+      "topic": "collaboration-role",
+      "title": "Day one of a four-person sprint",
+      "prompt": "A new project team meets for the first time with an open prompt and no assigned leader. Which seat do you naturally gravitate toward?",
+      "optionalWhyPrompt": "Optional: what role brings out your best work without draining you?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Organizing goals, timeline checkpoints, and who owns which interface cleanly.",
+          "signalMap": {
+            "primary": { "dimension": "orientation", "value": "planning" },
+            "collaborationRole": "coordinator",
+            "rationale": "Steps into framing milestones, interfaces, and alignment."
+          }
+        },
+        {
+          "id": "b",
+          "label": "Building an early working slice or experiment quickly so the team has something tangible.",
+          "signalMap": {
+            "primary": { "dimension": "coping", "value": "action-first" },
+            "collaborationRole": "builder",
+            "rationale": "Moves teams forward by building tangible early slices."
+          }
+        },
+        {
+          "id": "c",
+          "label": "Notice quiet voices, clarify misunderstandings, and keep everybody pulling together.",
+          "signalMap": {
+            "primary": { "dimension": "conflict", "value": "mediate" },
+            "secondary": { "dimension": "maturity", "value": "perspective-taking" },
+            "collaborationRole": "mediator",
+            "rationale": "Attends to team cohesion and surfaces quieter angles."
+          }
+        },
+        {
+          "id": "d",
+          "label": "Question the obvious angle and sketch unfamiliar alternatives before narrowing down.",
+          "signalMap": {
+            "primary": { "dimension": "reasoning", "value": "curiosity" },
+            "secondary": { "dimension": "orientation", "value": "adapting" },
+            "collaborationRole": "explorer",
+            "rationale": "Widens problem framing and tests assumptions early."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sc-12",
+      "topic": "group-work-expectations",
+      "title": "What makes a group partner reliable",
+      "prompt": "Think of the best study or project partnership you have had. Which habit from the other person mattered most?",
+      "optionalWhyPrompt": "Optional: what single habit breaks trust fastest for you in group work?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Equal effort and transparent credit so nobody quietly carries extra load.",
+          "signalMap": {
+            "primary": { "dimension": "reasoning", "value": "fairness" },
+            "rationale": "Anchors group trust in balanced effort and shared credit."
+          }
+        },
+        {
+          "id": "b",
+          "label": "Consistent follow-through on agreed times—showing up when they said they would.",
+          "signalMap": {
+            "primary": { "dimension": "reasoning", "value": "duty" },
+            "secondary": { "dimension": "orientation", "value": "planning" },
+            "rationale": "Bases reliability on steady follow-through on agreed hours."
+          }
+        },
+        {
+          "id": "c",
+          "label": "Room for each person to work independently without constant status pings.",
+          "signalMap": {
+            "primary": { "dimension": "reasoning", "value": "autonomy" },
+            "secondary": { "dimension": "communication", "value": "brief" },
+            "rationale": "Prefers autonomous execution with light coordination overhead."
+          }
+        },
+        {
+          "id": "d",
+          "label": "Smooth shared rhythm where disagreements stay warm and focused on learning.",
+          "signalMap": {
+            "primary": { "dimension": "reasoning", "value": "growth" },
+            "secondary": { "dimension": "maturity", "value": "tolerance-of-disagreement" },
+            "rationale": "Seeks intellectual growth without interpersonal friction."
+          }
+        }
+      ]
+    }
+  ]
+}

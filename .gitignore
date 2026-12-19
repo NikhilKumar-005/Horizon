@@ -1,11 +1,41 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+build/
+.vercel/
+*.tsbuildinfo
+test-results/
+playwright-report/
+
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+
+# OS, editor & agent tooling caches
+.DS_Store
+Thumbs.db
+*.log
+*.swp
+.vscode/
+.idea/
+.agent/
+.agents/
+.gemini/
+.opencode/
+.impeccable/
+scratch/
+*.png
+!public/*.png
+*.mp4
+*.zip
+
+# Python / leftover runtime files if present locally
 .venv/
+backend/.venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
-horizon.db
-horizon.db-*
-web/node_modules/
-web/.next/
-web/out/
-web/test-results/
-web/playwright-report/
+.mypy_cache/
+.ruff_cache/
+horizon.db*

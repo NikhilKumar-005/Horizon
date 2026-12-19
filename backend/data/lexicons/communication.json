@@ -1,0 +1,110 @@
+[
+  {
+    "id": "comm:direct:01",
+    "signal": "direct",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "tell me straight",
+      "speak straight to me",
+      "blunt facts",
+      "direct, honest notes",
+      "direct honest notes",
+      "i am straightforward",
+      "plain candor",
+      "no fluff"
+    ]
+  },
+  {
+    "id": "comm:direct:02",
+    "signal": "direct",
+    "weight": "normal",
+    "lang": "en",
+    "exemptFromNegation": true,
+    "phrases": [
+      "not interested in sugarcoating",
+      "without sugarcoating",
+      "no sugarcoating",
+      "not one for sugarcoating"
+    ]
+  },
+  {
+    "id": "comm:gentle:01",
+    "signal": "gentle",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "cushion it gently",
+      "warming up critique softly",
+      "soften my critique",
+      "soften the feedback",
+      "gentle tone",
+      "start with what actually worked"
+    ]
+  },
+  {
+    "id": "comm:detailed:01",
+    "signal": "detailed",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "include full context",
+      "all the backstory",
+      "full reasoning",
+      "background context",
+      "longer voice notes"
+    ]
+  },
+  {
+    "id": "comm:detailed:02",
+    "signal": "detailed",
+    "weight": "weak",
+    "lang": "en-slang",
+    "phrases": [
+      "walls of text"
+    ]
+  },
+  {
+    "id": "comm:brief:01",
+    "signal": "brief",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "keep updates brief",
+      "keep updates short",
+      "three short bullets",
+      "quick two-line ping",
+      "quick two-line slack ping",
+      "short messages",
+      "short bullets"
+    ]
+  },
+  {
+    "id": "comm:written-first:01",
+    "signal": "written-first",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "written message first",
+      "written note first",
+      "typing out how i felt",
+      "text my thoughts first",
+      "write my thoughts first",
+      "drop the agenda in chat first"
+    ]
+  },
+  {
+    "id": "comm:in-person-first:01",
+    "signal": "in-person-first",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "talking face to face",
+      "face to face",
+      "meet in person",
+      "better in person",
+      "talk things out in person",
+      "in person"
+    ]
+  }
+]

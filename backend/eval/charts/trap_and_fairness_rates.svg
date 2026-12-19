@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 378" width="760" height="378" font-family="ui-sans-serif, system-ui, sans-serif">
+<rect width="760" height="378" rx="16" fill="#0e0a0f"/>
+<rect x="16" y="16" width="728" height="346" rx="12" fill="#1d1320" stroke="#3a293f"/>
+<text x="36" y="44" fill="#f3e9da" font-size="18" font-weight="600">Linguistic Trap, Fairness &amp; Safety Pass Rates</text>
+<text x="36" y="62" fill="#b8ada0" font-size="12">Exact pass rates on internal English evaluation set</text>
+<text x="36" y="95" fill="#f3e9da" font-size="12">Quote-span exactness</text>
+<rect x="225" y="83" width="420" height="15" rx="4" fill="#2b1d30"/>
+<rect x="225" y="83" width="420" height="15" rx="4" fill="#6fb8b0"/>
+<text x="655" y="95" fill="#6fb8b0" font-size="12">1.000</text>
+<text x="36" y="133" fill="#f3e9da" font-size="12">Past-vs-present shifts</text>
+<rect x="225" y="121" width="420" height="15" rx="4" fill="#2b1d30"/>
+<rect x="225" y="121" width="420" height="15" rx="4" fill="#6fb8b0"/>
+<text x="655" y="133" fill="#6fb8b0" font-size="12">1.000</text>
+<text x="36" y="171" fill="#f3e9da" font-size="12">Plain-vs-dramatic fairness</text>
+<rect x="225" y="159" width="420" height="15" rx="4" fill="#2b1d30"/>
+<rect x="225" y="159" width="420" height="15" rx="4" fill="#6fb8b0"/>
+<text x="655" y="171" fill="#6fb8b0" font-size="12">1.000</text>
+<text x="36" y="209" fill="#f3e9da" font-size="12">Typo &amp; slang robustness</text>
+<rect x="225" y="197" width="420" height="15" rx="4" fill="#2b1d30"/>
+<rect x="225" y="197" width="420" height="15" rx="4" fill="#6fb8b0"/>
+<text x="655" y="209" fill="#6fb8b0" font-size="12">1.000</text>
+<text x="36" y="247" fill="#f3e9da" font-size="12">Crisis safety isolation</text>
+<rect x="225" y="235" width="420" height="15" rx="4" fill="#2b1d30"/>
+<rect x="225" y="235" width="420" height="15" rx="4" fill="#6fb8b0"/>
+<text x="655" y="247" fill="#6fb8b0" font-size="12">1.000</text>
+<text x="36" y="285" fill="#f3e9da" font-size="12">Unknown preservation</text>
+<rect x="225" y="273" width="420" height="15" rx="4" fill="#2b1d30"/>
+<rect x="225" y="273" width="420" height="15" rx="4" fill="#6fb8b0"/>
+<text x="655" y="285" fill="#6fb8b0" font-size="12">1.000</text>
+<text x="36" y="323" fill="#f3e9da" font-size="12">Negation traps (ev-067 miss)</text>
+<rect x="225" y="311" width="420" height="15" rx="4" fill="#2b1d30"/>
+<rect x="225" y="311" width="368" height="15" rx="4" fill="#ffb98a"/>
+<text x="655" y="323" fill="#ffb98a" font-size="12">0.875</text>
+</svg>

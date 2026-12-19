@@ -1,0 +1,130 @@
+[
+  {
+    "id": "reason:fairness:01",
+    "signal": "fairness",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "credit and workload should stay equal",
+      "pull the same weight",
+      "equal effort"
+    ]
+  },
+  {
+    "id": "reason:harmony:01",
+    "signal": "harmony",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "warmth and peace",
+      "keeping the peace"
+    ]
+  },
+  {
+    "id": "reason:efficiency:01",
+    "signal": "efficiency",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "stop wasting three hours",
+      "stop wasting time",
+      "save time"
+    ],
+    "tokenPatterns": [
+      [{"LEMMA": "stop"}, {"LOWER": "wasting"}, {"OP": "*"}, {"LOWER": {"IN": ["hours", "time", "busywork"]}}]
+    ]
+  },
+  {
+    "id": "reason:efficiency:02",
+    "signal": "efficiency",
+    "weight": "weak",
+    "lang": "en",
+    "phrases": [
+      "keeps our capstone moving"
+    ]
+  },
+  {
+    "id": "reason:autonomy:01",
+    "signal": "autonomy",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "without anyone micromanaging",
+      "own my own schedule",
+      "own my own workflow"
+    ]
+  },
+  {
+    "id": "reason:loyalty:01",
+    "signal": "loyalty",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "sticking by her",
+      "sticking by a friend",
+      "standing by someone"
+    ]
+  },
+  {
+    "id": "reason:growth:01",
+    "signal": "growth",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "makes me a sharper writer",
+      "help me grow",
+      "uncomfortable feedback makes me a sharper writer"
+    ]
+  },
+  {
+    "id": "reason:security:01",
+    "signal": "security",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "safe buffer before submission",
+      "backup plan"
+    ]
+  },
+  {
+    "id": "reason:honesty:01",
+    "signal": "honesty",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "being honest about gaps",
+      "being candid",
+      "admitting when i am unsure"
+    ]
+  },
+  {
+    "id": "reason:curiosity:01",
+    "signal": "curiosity",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "out of curiosity",
+      "want to understand why"
+    ]
+  },
+  {
+    "id": "reason:duty:01",
+    "signal": "duty",
+    "weight": "normal",
+    "lang": "en",
+    "phrases": [
+      "showing up prepared was non-negotiable",
+      "keeping a commitment"
+    ]
+  },
+  {
+    "id": "reason:other:01",
+    "signal": "other",
+    "weight": "weak",
+    "lang": "en",
+    "phrases": [
+      "evening lighting and craft tools help my concentration",
+      "aesthetics and craft matter"
+    ]
+  }
+]
