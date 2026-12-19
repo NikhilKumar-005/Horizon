@@ -5,6 +5,10 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/v1/:path*",
+      "destination": "https://horizon-backend-sqj2.onrender.com/v1/:path*"
+    },
+    {
       "source": "/((?!api/|assets/|demo-data/|favicon|apple-touch-icon|og-image|robots\\.txt|sitemap\\.xml).*)",
       "destination": "/index.html"
     }
