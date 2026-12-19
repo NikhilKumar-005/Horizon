@@ -1,6 +1,3 @@
-# Contributing to HORIZON
-
-Thank you for helping improve HORIZON!
 
 ## Development Workflow
 
