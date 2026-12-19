@@ -1,155 +1,54 @@
-# HORIZON — Campus Compatibility Discovery Platform
+# HORIZON — Concept Landing Page & Interactive Demo Sandbox
 
-HORIZON is a university-centered, non-gender-biased people-discovery web application that helps students find meaningful friends, study partners, project collaborators, creative partners, and peer mentors through deeper compatibility — **without photos, popularity feeds, swiping, or numeric scores**.
+Art-directed WebGL and editorial landing site plus an interactive, sandboxed **Demo Mode** for **HORIZON**, an explainable university peer-discovery concept currently in development.
 
----
-
-## Core Design Principles
-
-1. **Similarity ≠ Compatibility**: Two students can share hobbies yet clash in values, conflict resolution, or communication rhythms. HORIZON evaluates shared interests alongside values, goal complementarity, coping dynamics, and practical schedules.
-2. **Zero Score Leakage to Users**: All compatibility mathematics, dimension weights, and rankings stay strictly server-side (`compatibility/*`). User-facing APIs and the Next.js UI never return or display numeric scores, percentages, or rank positions.
-3. **Evidence-Grounded Match Cards**: Each match card presents qualitative explanations grounded only in shared/verified reflections:
-   - Shared Ground
-   - Aligned Perspectives
-   - Complementary Dynamics & Differences Worth Exploring
-   - Practical Readiness
-   - Thoughtful Conversation Starters
-   - A shared life lesson (only when the owner explicitly enables it and permits showing that section on cards)
-   - A plain-language **"How much we know"** note
-4. **Rule-Based Conversational Onboarding & Privacy Controls**: Questions adapt deterministically via a JSON question bank (`backend/onboarding_bank.json`) without any LLM/AI. Every optional question is skippable with zero penalty, and every profile section has independent **"Use for matching"** and **"Show on match cards"** switches.
-5. **Intentional Discovery Limits**: Each student receives **2 discovery opportunities per year** (persisted in SQLite `discovery_runs` and enforced server-side), returning up to **3 matches** per run. After the second use, discovery locks until exactly 1 year after the second run.
-
----
-
-## Architecture & Database Schema
-
-- **Matching Engine (`compatibility/*`)**: Deterministic Python engine (`dimensions.py`, `scorer.py`, `explainer.py`, `mbti.py`, `context_weights.py`) — single source of truth for scoring and explanation generation.
-- **Backend (`server.py`, `backend/*`)**: FastAPI + SQLAlchemy 2.x + SQLite (`horizon.db` by default).
-  - `users` (`id`, `university_email` unique, `display_name`, `university`, `campus`, `department`, `is_demo_account`, `created_at`)
-  - `sessions` (`id`, `token_hash`, `user_id`, `created_at`, `expires_at` — `httpOnly` cookie auth)
-  - `auth_challenges` (`id`, `university_email`, `display_name`, `code`, `created_at`, `expires_at`, `consumed_at` — demo verification code `123456`)
-  - `profiles` (`user_id`, `profile_json` = serialized `UnifiedProfile`, `assessment_state_json`, `updated_at`)
-  - `privacy_settings` (`user_id`, `section_name`, `use_for_matching`, `show_on_match_cards`, `updated_at`)
-  - `discovery_runs` (`id`, `user_id`, `mode`, `created_at`, `results_json`)
-  - `saved_matches` (`user_id`, `matched_user_id`, `mode`, `discovery_run_id`, `created_at`)
-- **Frontend (`/web`)**: Next.js (App Router) + TypeScript + Tailwind CSS + shadcn/ui primitives + Framer Motion (`reducedMotion="user"`) + TanStack Query, typed via `openapi-typescript` from FastAPI's OpenAPI schema (`web/src/lib/api-types.ts`). Design spec lives in [web/DESIGN.md](web/DESIGN.md).
-- **Developer Lab (`/lab`)**: Legacy internal diagnostics UI and `/api/lab/*` endpoints are disabled (`404`) unless `HORIZON_LAB=1`.
-
----
-
-## Quick Start (One Command Each)
-
-### 0. Install dependencies (first-time setup)
-```bash
-# Backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-
-# Frontend
-cd web && npm install && cd ..
-```
-
-### 1. Seed the 25 demo accounts (Horizon University)
-```bash
-.venv/bin/python -m scripts.seed_demo
-# To wipe & re-seed demo accounts:
-# .venv/bin/python -m scripts.seed_demo --reset
-```
-
-### 2. Run the FastAPI backend (port 8000)
-```bash
-HORIZON_DEMO=1 .venv/bin/uvicorn server:app --reload --port 8000
-```
-*(Set `HORIZON_LAB=1` too if you want developer diagnostics at `/lab`.)*
-
-### 3. Run the Next.js frontend (port 3000)
-```bash
-cd web && npm run dev
-```
-Open **http://localhost:3000** (or `http://127.0.0.1:3000`).
-
----
-
-## API Endpoints
-
-### User-Facing Endpoints (Zero Numeric Scores or Ranks)
-- `GET /api/health` — Service status, allowed email domains, and `demo_mode` / `lab_enabled` flags.
-- `POST /api/auth/request-code` — Validates university email domain (`HORIZON_ALLOWED_DOMAINS`, default `demo-university.edu`) and creates a demo verification challenge (`123456`).
-- `POST /api/auth/verify` — Verifies code, creates/fetches user & profile, sets `httpOnly` session cookie.
-- `GET /api/auth/demo-accounts` & `POST /api/auth/demo-login` — Available only when `HORIZON_DEMO=1` for signing into seeded accounts.
-- `POST /api/auth/logout` — Clears session cookie and deletes session token.
-- `GET /api/me` — Current user summary, onboarding completion status, opted-in modes, and discovery quota (`runs_used`, `runs_remaining`, `is_locked`, `unlock_at`).
-- `GET /api/onboarding/next` — Returns next unanswered/adaptive question (or `done: true`), `"learned_summary"`, and plain-language completion guidance.
-- `POST /api/onboarding/answer` — Persists an answer or skip (`"Prefer not to say"`) and returns the next adaptive question.
-- `GET /api/profile` & `PATCH /api/profile` — View/update profile sections and per-section privacy switches (`use_for_matching`, `show_on_match_cards`).
-- `DELETE /api/profile/data` — Clears profile reflections, onboarding state, privacy overrides, and saved matches (preserves discovery quota).
-- `DELETE /api/account` — Permanently deletes the account and all associated rows.
-- `POST /api/discover` — Runs compatibility matching for a selected opted-in mode (enforces the 2-use / 1-year rule server-side) and saves up to 3 matches.
-- `GET /api/discover/latest` — Returns the latest saved discovery run (rehydrated against owners' current `show_on_match_cards` settings; never spends a discovery).
-- `GET /api/matches`, `POST /api/matches`, `DELETE /api/matches/{matched_user_id}` — Manage saved match cards.
-
-### Developer Lab Endpoints (Hidden unless `HORIZON_LAB=1`)
-- `GET /lab`, `GET /api/lab/profiles`, `GET /api/lab/profiles/{profile_id}`, `GET /api/lab/modes`, `POST /api/lab/evaluate`, `GET /api/lab/rank/{user_id}`, `GET /api/lab/top/{user_id}`, `GET /api/lab/mbti/questions`, `POST /api/lab/mbti/score`.
-
----
-
-## Automated Tests & Benchmark
+## Stack & Commands
+- **React 18 + Vite + TypeScript + Tailwind CSS v4**
+- **React Three Fiber + Three.js + `@react-three/postprocessing`** (selective desktop Bloom only, custom GLSL sky/film-grain/point-field & organic vertex noise shaders)
+- **GSAP + ScrollTrigger + Lenis** smooth night-to-sunrise progression
+- **Framer Motion + Zustand (`sessionStorage`-persisted state)**
+- **Optional Serverless LLM Guide Endpoint (`/api/guide`)**: Vercel Edge/Node handler (`api/guide.ts`) + matching Vite dev middleware (`vite.config.ts`) with strict 4-second abort timeout & deterministic scripted fallback
 
 ```bash
-# Backend + Engine + API tests (42 tests)
-.venv/bin/pytest -v
-
-# CLI heuristic benchmark (24 synthetic candidates against Alex Chen in project_collaborator mode)
-.venv/bin/python run_experiment.py
-
-# End-to-end Playwright smoke test (in /web)
-cd web && npm run build && NO_PROXY=127.0.0.1,localhost npm run test:e2e
+cd landing
+npm install
+npm run dev      # http://127.0.0.1:5173/
+npm test         # Vitest unit test suite
+npm run build    # Type-check (tsc -b) + production bundle in dist/
+npm run preview  # Serve built bundle at http://127.0.0.1:5173/
 ```
 
----
+To enable the live LLM Guide in local dev or serverless deployment, set server-side `GEMINI_API_KEY` (or `OPENAI_API_KEY`) in `.env` or deployment environment variables. **Never prefix keys with `VITE_`** — keys remain strictly server-side, and the Guide falls back seamlessly to scripted branching mode when absent or when a call exceeds 4 seconds.
 
-## 25-Profile Benchmark Summary
+## 3-Act Assessment Flow (`/demo/onboarding`)
+HORIZON treats fixed scale scores as a rough starting hypothesis rather than a final verdict:
+1. **Act 1 — MBTI-Style Tendencies Sketch:** Quick (20 situational dilemmas, ~3 min) or Full (40 dilemmas, ~7 min) covering `E/I`, `S/N`, `T/F`, and `J/P` without copying any commercial instrument. Each item includes a 5-point behavioral spectrum plus an *"It depends"* toggle that captures a context note instead of coercing a score. Results display four qualitative spectrum bars (`Slight` / `Moderate` / `Clear` lean) with per-dimension *"Feels right / Not quite"* confirmation flags.
+2. **Act 2 — The Guide (Conversational Agent + Live Evidence Panel):** A split-pane conversation covering 7 core themes (*Values, Under stress, Communication, Disagreement, Growth, What I want from connections, Goals*), interleaved with 4–6 **Agree / Mixed / Disagree** Stance Cards that capture *reasoning* alongside position.
+   - Gently cross-checks any Act 1 axis marked *"Not quite"* or contradicted by a story — letting the student's lived voice override the checklist.
+   - Live Evidence Panel lights up a 7-star theme constellation and renders editable quote-backed cards (*Edit*, *Remove*, *"That’s not quite right"*), turning into a mobile bottom sheet on small viewports.
+   - **Safety First:** Crisis or self-harm phrasing halts assessment collection immediately, offers compassionate campus / `988` resources, and stores zero profile traits.
+3. **Act 3 — *"Here’s what I understood"* Review & Consent:** Summarizes your MBTI-style sketch, Guide insights, stances, and qualitative **Evidence Level** (`Emerging` / `Solid` / `Strong`). Requires explicit confirmation dialogs (`<ConfirmDialog />`) before leaving mid-draft, quoting an answer to matches, removing insights/stances, resetting, switching accounts, or spending one of two annual discovery suns (*hold-to-confirm*).
 
-Running `python run_experiment.py` evaluates all 24 synthetic candidates against **Alex Chen** (INTJ, CS student, opted into `friendship`, `project_collaborator`, and `study_partner`) using mode **`project_collaborator`**.
+## What Is Simulated vs Real
+- **Fictional University & Pool (`HORIZON Demo University`):** All 6 sign-in personas (*Aarav, Meera, Kabir, Zoya, Rohan, Sam*) and 24 pool members in `src/data/` are completely synthetic students with zero gender or photo fields.
+- **Real Client-Side Engine (`src/engine/`):** Constraint filtering, Shared Ground, Philosophical Stance + Reasoning Alignment, Complementary Dynamics (including cross-checked/disputed axis weighting), Practical Fit, Confidence Safeguard (`Sam` triggers insufficient evidence until enriched), and Explanation generation all execute live in TypeScript.
+- **Judge Mode Tools:** Turning on **Judge mode** in the header enables a 5-step guided tour, **"Autofill a sample conversation"** (~4s realistic stream in Act 2, editable afterwards), **"See how {name} answered"** drawers across accounts & match cards, and **"Under the hood · 6 stages"** qualitative stage diagnostics & dot meters on any match card.
+- **Simulated Persistence & Responses:** All state lives strictly in browser `sessionStorage` with automatic 20-minute idle reset cleanup (+30-second countdown notice). When no server LLM API key is set, both `/api/guide` and `/api/chat` return `{ fallback: true }` so deterministic offline branching scripts run cleanly with zero errors.
 
-> **Note:** All compatibility and confidence scores below are **heuristic and unvalidated**, produced by rule-based scoring over synthetic archetypes. Candidates who have not opted into `project_collaborator` are marked `not_opted_in` with `0.0%` prior to scoring.
+## Judge Walkthrough (~2 min)
+1. **Landing (`/`) -> `/demo`:** Toggle **Judge mode** in the top bar for guided highlights.
+2. **Account Picker & Safeguard (`/demo` -> `/demo/discover`):** Enter as *Aarav* to see 3 archetypes (*Shared Ground*, *Complementary Dynamics*, *Practical Fit*), or enter as *Sam (just joined)* to verify the low-evidence safeguard before answering reflections.
+3. **3-Act Assessment (`/demo/onboarding`):** Sketch Act 1 (including *"It depends"* notes & *"Not quite"* axis disputes), run **Autofill a sample conversation** in Act 2, and review private (`matching_only`) vs. `quotable` visibility in Act 3.
+4. **Match Card & What-If Lab (`/demo/match/:id`):** Explore all 5 ARIA tabs + `"from your answers"` proof chips, flip stress/communication answers in the **What-If Lab** to watch live Top-3 reordering, and inspect **Under the hood · 6 stages**.
+5. **Simulated Chat (`/demo/chat/:id`):** Confirm opening chat, tap grounded conversation starter chips, and exchange turns via `/api/chat` or the intent-branching offline fallback (note appears after 6+ messages).
 
-| Candidate | Naive Overlap | HORIZON Score | Confidence | Tier | Status |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| **Blake Vance [ESTP]** | 100.0% | 41.7% | 100.0% | high | BELOW THRESHOLD |
-| **Charlie Moreau [INFJ]** | 0.0% | 89.6% | 100.0% | high | RECOMMENDED |
-| **Dan K. [ISTJ]** | 0.0% | 59.4% | 96.4% | high | RECOMMENDED |
-| **Elena Rostova [ENFP]** | 0.0% | 66.4% | 96.4% | high | RECOMMENDED |
-| **Fiona Minimal [No MBTI]** | 33.3% | 0.0% | 0.0% | preliminary | not_opted_in |
-| **George Sterling [No MBTI]** | 33.3% | 0.0% | 0.0% | preliminary | not_opted_in |
-| **Maya Lin [INTJ]** | 0.0% | 0.0% | 0.0% | preliminary | not_opted_in |
-| **Sam Taylor [No MBTI]** | 33.3% | 60.6% | 77.6% | high | RECOMMENDED |
-| **Jordan Lee [ENTJ]** | 33.3% | 86.2% | 71.9% | high | RECOMMENDED |
-| **Priya Patel [IN??]** | 25.0% | 0.0% | 0.0% | preliminary | not_opted_in |
-| **Liam O'Connor [No MBTI]** | 25.0% | 0.0% | 0.0% | preliminary | not_opted_in |
-| **Zoe Adams [INTJ]** | 100.0% | 97.1% | 95.6% | high | RECOMMENDED |
-| **Noah Green [No MBTI]** | 33.3% | 0.0% | 0.0% | preliminary | not_opted_in |
-| **Chloe Kim [INTP]** | 33.3% | 97.4% | 68.7% | moderate | RECOMMENDED |
-| **Marcus Wright [INTJ]** | 25.0% | 0.0% | 0.0% | preliminary | not_opted_in |
-| **Sofia Rossi [INFP]** | 0.0% | 0.0% | 0.0% | preliminary | not_opted_in |
-| **Ethan Hunt [INTJ]** | 33.3% | 0.0% | 0.0% | preliminary | not_opted_in |
-| **Ava Martinez [No MBTI]** | 33.3% | 0.0% | 0.0% | preliminary | not_opted_in |
-| **Lucas Silva [ENFJ]** | 33.3% | 0.0% | 0.0% | preliminary | not_opted_in |
-| **Harper Davis [ISTP]** | 66.7% | 0.0% | 0.0% | preliminary | not_opted_in |
-| **Oliver Brown [ENFP]** | 25.0% | 86.2% | 94.1% | high | RECOMMENDED |
-| **Emma Wilson [ISFJ]** | 0.0% | 0.0% | 0.0% | preliminary | not_opted_in |
-| **Benjamin Clark [No MBTI]** | 0.0% | 0.0% | 0.0% | preliminary | not_opted_in |
-| **Mia Robinson [INTJ]** | 33.3% | 0.0% | 0.0% | preliminary | not_opted_in |
+## Privacy & Explainability Model
+- **Strict Private-By-Default (`matching_only`):** Every extracted insight and stance defaults to *Used for matching only*. Unless a student explicitly confirms *Can be quoted to a match*, match cards only show grounded paraphrases tagged `from private answers` rather than leaking verbatim quotes.
+- **Grounded Evidence Over Invented Traits:** Both the LLM prompt + runtime quote verifier (`isQuoteGrounded`) and scripted fallback extract only statements anchored in the student's actual words and block unstated inference of sensitive attributes.
+- **Zero Percentages or Scores in UI:** Numeric rankings exist solely inside engine logic for Top-3 selection and are never rendered as percentages or scores in student-facing views.
+- **Deliberate Two-Discovery Cadence:** Every student starts with 2 discovery suns (hold-to-confirm before spending), entering a 12-month lock after the second use (with a *Demo only: reset my account* override in the sandbox).
 
----
-
-## Current Limitations & Out-of-Scope Items
-
-- **Demo authentication only:** Campus emails are domain-checked against `HORIZON_ALLOWED_DOMAINS` using the fixed demo verification code `123456`; no real email is sent.
-- **Rule-based, hand-tuned matching:** Compatibility weights, thresholds, and adaptive onboarding branches are deterministic, manually tuned rules — no LLM or ML-trained ranking is used.
-- **Exact-string matching of interests and skills:** Interests and skill tags use exact case-insensitive string equality without synonym expansion.
-- **Unvalidated MBTI-style reflection:** The 16-item reflection (`compatibility/mbti.py`) is a HORIZON-developed conversational guide, not a psychometrically validated MBTI instrument.
-- **Synthetic demo dataset:** Seeded accounts represent 25 fictional Horizon University students, not real campus users.
-- **No in-app messaging or photos:** Students copy conversation starters to reach out offline or via university channels; photos, gender, and appearance are intentionally not collected.
-- **Developer lab diagnostics:** When `HORIZON_LAB=1`, `/lab` and `/api/lab/*` expose internal numeric diagnostics strictly for developer testing.
+## Key Design & Accessibility Safeguards
+1. **Night-to-Dawn WebGL Progression:** Custom linear-calibrated GLSL sky and receding parabolic student-body field persist behind sections so scrolling moves seamlessly from midnight horizon ember glow to morning sunrise at the waitlist section.
+2. **Reduced GPU Footprint on Mobile:** DPR caps at `1.75`, desktop point density scales down on `<768px`, and selective bloom is omitted on mobile tiers.
+3. **Accessible Controls & Motion:** Honors `prefers-reduced-motion: reduce`, uses accessible `role="alertdialog"` `<ConfirmDialog />` (keyboard/Esc closable, default-focused safe action, backdrop does not confirm), ARIA tabs on Match Card, and contrast-verified dark dusk surfaces (`#07090F` / `#0E131D`).

@@ -1,0 +1,54 @@
+:root {
+  color-scheme: dark;
+  --night: #07090f;
+  --night-deep: #05070c;
+  --night-slate: #0e131d;
+  --night-surface: #131924;
+  --ember: #eb6b3a;
+  --ember-bright: #ff8552;
+  --teal: #34d1bf;
+  --merged: #eab47a;
+  --dawn-paper: #f3eee6;
+  --stone: #a8b1be;
+  --mist: #7c8798;
+  --hairline: rgba(243, 238, 230, 0.12);
+  --hairline-strong: rgba(243, 238, 230, 0.24);
+  --ease-horizon: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-sans: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--night);
+    color: var(--dawn-paper);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--night);
+    color: var(--dawn-paper);
+    line-height: 1.55;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: rgba(235, 107, 58, 0.32);
+    color: var(--dawn-paper);
+  }
+}
